@@ -135,6 +135,24 @@ RSpec.describe SplitUsersByTerritoryService do
       expect(user.reload.referent_agents).to contain_exactly(agent1, agent_both)
       expect(clone.referent_agents).to contain_exactly(agent2, agent_both)
     end
+
+    context "avec un troisième territoire" do
+      let!(:territory3) { create(:territory) }
+      let!(:organisation3) { create(:organisation, territory: territory3) }
+      let!(:agent23) { create(:agent, basic_role_in_organisations: [organisation2, organisation3]) }
+
+      before do
+        user.organisations << organisation3
+        user.referent_agents << agent23
+      end
+
+      it "copie le référent dans chaque territoire où il travaille" do
+        perform
+        expect(user.reload.referent_agents).to contain_exactly(agent1, agent_both)
+        expect(version_of(user, territory2).referent_agents).to contain_exactly(agent2, agent_both, agent23)
+        expect(version_of(user, territory3).referent_agents).to contain_exactly(agent23)
+      end
+    end
   end
 
   describe "références externes" do
