@@ -8,7 +8,7 @@ gem "rails", "8.1.4.1"
 # Deliver assets for Rails
 gem "propshaft"
 # Puma is a simple, fast, threaded, and highly parallel HTTP 1.1 server for Ruby/Rack applications
-gem "puma"
+gem "puma", "< 8.0"
 # Bundle and transpile JavaScript in Rails with esbuild, rollup.js, or Webpack.
 gem "jsbundling-rails"
 # Boot large ruby/rails apps faster
