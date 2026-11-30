@@ -223,6 +223,8 @@ group :development do
   gem "letter_opener_web" # Saves sent emails and serves them on /letter_opener
   # Entity-relationship diagram for your Rails models.
   gem "rails-erd", require: false # Keeps docs/domain_model.svg up-to-date. See .erdconfig
+  # Patch-level verification for Bundler
+  gem "bundler-audit"
 end
 
 group :development, :test do
