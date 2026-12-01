@@ -36,14 +36,41 @@ RSpec.describe "RDV Invitations API" do
       expect(parsed_response_body["rdv_invitations"]).to be_empty
     end
 
-    it "returns the motif, the lieu and the inviting agent" do
-      get "/api/v1/rdv_invitations", headers:, as: :json
+    describe "selecting which associations are returned" do
+      it "does not return any association by default" do
+        get "/api/v1/rdv_invitations", headers:, as: :json
 
-      expect(parsed_response_body["rdv_invitations"].find { _1["id"] == rdv_invitation.id }).to include(
-        "inviting_agent" => include("id" => agent.id, "first_name" => agent.first_name, "last_name" => agent.last_name, "email" => agent.email),
-        "motif" => include("id" => motif.id, "name" => motif.name, "location_type" => motif.location_type),
-        "lieu" => include("id" => lieu.id, "name" => lieu.name, "address" => lieu.address)
-      )
+        invitation = parsed_response_body["rdv_invitations"].find { _1["id"] == rdv_invitation.id }
+        expect(invitation.keys).to contain_exactly("id", "cancelled", "rdv_id", "created_at", "updated_at")
+      end
+
+      it "returns the motif, the lieu and the inviting agent when they are requested" do
+        get "/api/v1/rdv_invitations", headers:, params: { include: %w[motif lieu inviting_agent] }
+
+        expect(parsed_response_body["rdv_invitations"].find { _1["id"] == rdv_invitation.id }).to include(
+          "inviting_agent" => include("id" => agent.id, "first_name" => agent.first_name, "last_name" => agent.last_name, "email" => agent.email),
+          "motif" => include("id" => motif.id, "name" => motif.name, "location_type" => motif.location_type),
+          "lieu" => include("id" => lieu.id, "name" => lieu.name, "address" => lieu.address)
+        )
+      end
+
+      it "only returns the requested associations" do
+        get "/api/v1/rdv_invitations", headers:, params: { include: %w[motif] }
+
+        invitation = parsed_response_body["rdv_invitations"].find { _1["id"] == rdv_invitation.id }
+        expect(invitation["motif"]).to be_present
+        expect(invitation).not_to have_key("lieu")
+        expect(invitation).not_to have_key("inviting_agent")
+      end
+
+      it "supports a comma separated string syntax" do
+        get "/api/v1/rdv_invitations", headers:, params: { include: "motif,inviting_agent" }
+
+        invitation = parsed_response_body["rdv_invitations"].find { _1["id"] == rdv_invitation.id }
+        expect(invitation["motif"]).to be_present
+        expect(invitation["inviting_agent"]).to be_present
+        expect(invitation).not_to have_key("lieu")
+      end
     end
   end
 end
