@@ -345,6 +345,12 @@ Doorkeeper.configure do
     # (voir Agents::SessionsController#destroy)
     controller.session[:connected_oauth_app_ids] ||= []
     controller.session[:connected_oauth_app_ids] << oauth_application.uid
+
+    # À retirer quand les invitations seront ouvertes à tous les agents
+    if oauth_application.name == "La plateforme de l’inclusion"
+      agent = Agent.find(context.issued_token.resource_owner_id)
+      agent.enable_feature!("rdv_invitations") unless agent.feature_enabled?("rdv_invitations")
+    end
   end
 
   # Under some circumstances you might want to have applications auto-approved,
