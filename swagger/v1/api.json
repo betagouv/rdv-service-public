@@ -3,7 +3,7 @@
   "info": {
     "title": "API de RDV Service Public",
     "version": "v1",
-    "description": "L'API de RDV Service Public permet à nos partenaires, comme par exemple Démarche Numérique et RDV Insertion, d'ajouter de la gestion de rendez-vous dans leurs applications métier.\nElle peut aussi être utilisée pour synchroniser les calendriers des agents de votre administration avec ceux qu'ils ont sur leur compte RDV Service Public.\n\nL'API est disponible pour nos trois marques : RDV Service Public, RDV Solidarités, et RDV Aide Numérique.\n\nToutes les fonctionnalités de l'application ne sont pas encore disponibles via l’API. Contactez-nous si vous avez besoin de fonctionnalités qui ne sont pas encore présentes.\n\n# Requêtes\n\nL'API adhère aux principes REST :\n\n- requêtes `GET` : lecture sans modification\n- requêtes `POST` : création de nouvelle ressource\n- requêtes `PATCH` : mise à jour d'une ressource existante\n- requêtes `DELETE` : suppression d'une ressource\n\nLes paramètres des requêtes `GET` doivent être envoyés via les query string de la requête.\n\nLes paramètres des requêtes `POST` doivent être transmis dans le corps de la requête sous un format JSON valide, et doivent contenir le header `Content-Type: application/json`.\n\nLes paramètres doivent respecter les formats suivants :\n- `DATE` : \"YYYY-MM-DD\" par exemple : \"2021-10-21\"\n- `TIME` : H:m[:s], par exemple : \"10:30\"\n\n# Routes\n\nPour la version production, les requêtes doivent être adressées à https://www.rdv-solidarites.fr et non à https://rdv-solidarites.fr.\n\nPour la version démo, les requêtes doivent être adressées à https://demo.rdv-solidarites.fr.\n\n# Authentification par OAuth 2.0\n\nPresque tous les points de terminaison de l'API sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.\nNous proposons uniquement l'authentification via le [protocole standard OAuth 2.0 (documentation en anglais)](https://oauth.net/2/).\n\nPour utiliser l’API via OAuth 2.0, voici les grandes étapes :\n- [Nous contacter](https://rdv.anct.gouv.fr/aide/demande_support/new?role=agent&sujet=OAuth) en nous fournissant l'URI de redirection (`redirect_uri`) de votre application, c'est-à-dire l'URL vers laquelle l'agent sera renvoyé après son consentement. Vous pouvez aussi nous fournir un nom à afficher aux agents et un logo.\n- Nous créons alors pour vous une application OAuth (appelée *client* dans la spécification OAuth 2.0) et nous vous envoyons ses identifiants : le `client_id` et le `client_secret`.\n- Vous implémentez le flux *Authorization Code* (`grant_type=authorization_code`), le seul flux activé chez nous :\n    - `GET/POST /oauth/authorize` — page d'autorisation : après consentement de l'agent, il est renvoyé vers votre `redirect_uri` avec un code d'autorisation (`code`)\n    - `POST /oauth/token` — échange du code d'autorisation contre un jeton d'accès (`access_token`) et un `refresh_token`\n      La requête doit être envoyée en `application/x-www-form-urlencoded` avec `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id` et `client_secret`\n    - `POST /oauth/revoke` — révocation d'un jeton\n    - `GET /oauth/token/info` — informations sur le jeton présenté\n- Vous appelez ensuite l'API en passant le jeton dans le header `Authorization: Bearer <access_token>`\n\nTous les jetons sont délivrés avec le scope `write`.\n\n**À noter :**\nSi vous avez surtout besoin d'être notifié des changements (création, modification, suppression de RDV, plages d'ouvertures, absences ou usagers), notre système de webhooks est plus adapté qu'un appel régulier à l'API : nous envoyons une notification HTTP POST vers votre service à chaque événement.\nVoir la [documentation dédiée aux webhooks](https://github.com/betagouv/rdv-service-public/blob/production/docs/api/webhooks/api-notifications-webhooks.md).\n\n## Permissions\n\nLes rôles et permissions des agents sont les mêmes via l'API que depuis l'interface web.\n\nC'est à dire que les agents classiques ont accès à leur service uniquement, les agents du service secrétariat peuvent accéder aux agendas des agents des autres services, les agents admin ont accès à toute l'organisation, etc.\n\nPar défaut, les requêtes en lecture n'appliquent aucun filtre et retourneront toutes les ressources auxquelles a accès l'agent connecté. Par exemple si un agent admin fait une requête pour accéder à la liste des absences sans filtre, l'API retournera toutes les absences de tous les agents appartenant aux organisations dont fait partie cet agent admin, ce qui peut faire beaucoup.\n\n\n\n# Sérialisation\n\nL'API supporte uniquement le format JSON. Toutes les réponses envoyées par l'API contiendront le header `Content-Type: application/json` et leur contenu est présent dans le body dans un format JSON à désérialiser.\n\n# Pagination des réponses par listes\n\nTous les points de terminaison qui retournent des listes sont paginés. De manière générale, tout point de terminaison qui retourne une liste peut retourner une liste vide.\n\n## Paramètres\n\nLe paramètre (optionnel) `page` permet d'accéder à une page donnée. Sauf précision contraire dans la documentation d'un point de terminaison donné, on retrouve 100 éléments par page.\n\n## Résultats\n\nLa réponse contient en outre un objet meta qui indique le nombre total de pages et d’items, par exemple :\n\n```rb\n{\n  […],\n  \"meta\": {\n      \"current_page\": 1,\n      \"total_count\": 112,\n      \"total_pages\": 2\n  }\n}\n```\n\n# Dépréciations\n\n**ATTENTION le champ `created_by` des `rdvs` et des `participations` est déprécié au profit du champ `created_by_type`.**\n\nL'authentification via l'endpoint api/v1/auth/sign_in` en passant en paramètres JSON l'email et le mot de passe de l'agent est dépréciée en faveur de l'OAuth.\n\n\n# Codes de retour\n\nL'API est susceptible de retourner les codes suivants :\n\n| Code  | Nom                   | Description                                                                   |\n| ----  | --------              | --------                                                                      |\n| `200` | Success               | Succès                                                                        |\n| `204` | No Content            | Succès mais la réponse ne contient pas de données (exemple : suppression)     |\n| `400` | Bad Request           | La requête est invalide                                                       |\n| `401` | Unauthorized          | L'authentification a échoué                                                   |\n| `403` | Forbidden             | Droits insuffisants pour réaliser l'action demandée                           |\n| `404` | Not Found             | La ressource est introuvable                                                  |\n| `422` | Unprocessable Entity  | La donnée transmise est mal formattée                                         |\n| `429` | Too Many Requests     | Trop de requêtes ont été effectuées                                           |\n| `500` | Internal Server Error | Une erreur serveur produite (l'équipe technique est notifiée automatiquement) |\n\n# Erreurs\n\nEn cas d'erreur reconnue par le système (par exemple erreur 422), les champs suivants seront présents dans la réponse pour vous informer sur les problèmes :\n\n- `errors` : liste d'erreurs groupées par attribut problèmatique au format machine\n- `error_messages` : idem mais dans un format plus facilement lisible.\n\n# Principes fonctionnels\n\nDans le cadre des rendez-vous collectifs, chaque participation a un statut, qui peut etre différent de celui du rendez-vous.\nPour plus d'information, voir https://github.com/betagouv/rdv-service-public/blob/production/docs/api/v1/statuts.md.\n"
+    "description": "L'API de RDV Service Public permet à nos partenaires, comme par exemple Démarche Numérique et RDV Insertion, d'ajouter de la gestion de rendez-vous dans leurs applications métier.\nElle peut aussi être utilisée pour synchroniser les calendriers des agents de votre administration avec ceux qu'ils ont sur leur compte RDV Service Public.\n\nToutes les fonctionnalités de l'application ne sont pas encore disponibles via l’API. Contactez-nous si vous avez besoin de fonctionnalités qui ne sont pas encore présentes.\n\n# Requêtes\n\nL'API adhère aux principes REST :\n\n- requêtes `GET` : lecture sans modification\n- requêtes `POST` : création de nouvelle ressource\n- requêtes `PATCH` : mise à jour d'une ressource existante\n- requêtes `DELETE` : suppression d'une ressource\n\nLes paramètres des requêtes `GET` doivent être envoyés via les query string de la requête.\n\nLes paramètres des requêtes `POST` doivent être transmis dans le corps de la requête sous un format JSON valide, et doivent contenir le header `Content-Type: application/json`.\n\nLes paramètres doivent respecter les formats suivants :\n- `DATE` : \"YYYY-MM-DD\" par exemple : \"2021-10-21\"\n- `TIME` : H:m[:s], par exemple : \"10:30\"\n\n# Authentification par OAuth 2.0\n\nPresque tous les points de terminaison de l'API sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.\nNous proposons uniquement l'authentification via le [protocole standard OAuth 2.0 (documentation en anglais)](https://oauth.net/2/).\n\nPour utiliser l’API via OAuth 2.0, voici les grandes étapes :\n- [Nous contacter](https://rdv.anct.gouv.fr/aide/demande_support/new?role=agent&sujet=OAuth) en nous fournissant l'URI de redirection (`redirect_uri`) de votre application, c'est-à-dire l'URL vers laquelle l'agent sera renvoyé après son consentement. Vous pouvez aussi nous fournir un nom à afficher aux agents et un logo.\n- Nous créons alors pour vous une application OAuth (appelée *client* dans la spécification OAuth 2.0) et nous vous envoyons ses identifiants : le `client_id` et le `client_secret`.\n- Vous implémentez le flux *Authorization Code* (`grant_type=authorization_code`), le seul flux activé chez nous :\n    - `GET/POST /oauth/authorize` — page d'autorisation : après consentement de l'agent, il est renvoyé vers votre `redirect_uri` avec un code d'autorisation (`code`)\n    - `POST /oauth/token` — échange du code d'autorisation contre un jeton d'accès (`access_token`) et un `refresh_token`\n      La requête doit être envoyée en `application/x-www-form-urlencoded` avec `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id` et `client_secret`\n    - `POST /oauth/revoke` — révocation d'un jeton\n    - `GET /oauth/token/info` — informations sur le jeton présenté\n- Vous appelez ensuite l'API en passant le jeton dans le header `Authorization: Bearer <access_token>`\n\nTous les jetons sont délivrés avec le scope `write`.\n\n**À noter :**\nSi vous avez surtout besoin d'être notifié des changements (création, modification, suppression de RDV, plages d'ouvertures, absences ou usagers), notre système de webhooks est plus adapté qu'un appel régulier à l'API : nous envoyons une notification HTTP POST vers votre service à chaque événement.\nVoir la [documentation dédiée aux webhooks](https://github.com/betagouv/rdv-service-public/blob/production/docs/api/webhooks/api-notifications-webhooks.md).\n\n## Permissions\n\nLes rôles et permissions des agents sont les mêmes via l'API que depuis l'interface web.\n\nC'est à dire que les agents classiques ont accès à leur service uniquement, les agents du service secrétariat peuvent accéder aux agendas des agents des autres services, les agents admin ont accès à toute l'organisation, etc.\n\nPar défaut, les requêtes en lecture n'appliquent aucun filtre et retourneront toutes les ressources auxquelles a accès l'agent connecté. Par exemple si un agent admin fait une requête pour accéder à la liste des absences sans filtre, l'API retournera toutes les absences de tous les agents appartenant aux organisations dont fait partie cet agent admin, ce qui peut faire beaucoup.\n\n\n\n# Sérialisation\n\nL'API supporte uniquement le format JSON. Toutes les réponses envoyées par l'API contiendront le header `Content-Type: application/json` et leur contenu est présent dans le body dans un format JSON à désérialiser.\n\n# Pagination des réponses par listes\n\nTous les points de terminaison qui retournent des listes sont paginés. De manière générale, tout point de terminaison qui retourne une liste peut retourner une liste vide.\n\n## Paramètres\n\nLe paramètre (optionnel) `page` permet d'accéder à une page donnée. Sauf précision contraire dans la documentation d'un point de terminaison donné, on retrouve 100 éléments par page.\n\n## Résultats\n\nLa réponse contient en outre un objet meta qui indique le nombre total de pages et d’items, par exemple :\n\n```rb\n{\n  […],\n  \"meta\": {\n      \"current_page\": 1,\n      \"total_count\": 112,\n      \"total_pages\": 2\n  }\n}\n```\n\n# Dépréciations\n\n**ATTENTION le champ `created_by` des `rdvs` et des `participations` est déprécié au profit du champ `created_by_type`.**\n\nL'authentification via l'endpoint api/v1/auth/sign_in` en passant en paramètres JSON l'email et le mot de passe de l'agent est dépréciée en faveur de l'OAuth.\n\n\n# Codes de retour\n\nL'API est susceptible de retourner les codes suivants :\n\n| Code  | Nom                   | Description                                                                   |\n| ----  | --------              | --------                                                                      |\n| `200` | Success               | Succès                                                                        |\n| `204` | No Content            | Succès mais la réponse ne contient pas de données (exemple : suppression)     |\n| `400` | Bad Request           | La requête est invalide                                                       |\n| `401` | Unauthorized          | L'authentification a échoué                                                   |\n| `403` | Forbidden             | Droits insuffisants pour réaliser l'action demandée                           |\n| `404` | Not Found             | La ressource est introuvable                                                  |\n| `422` | Unprocessable Entity  | La donnée transmise est mal formattée                                         |\n| `429` | Too Many Requests     | Trop de requêtes ont été effectuées                                           |\n| `500` | Internal Server Error | Une erreur serveur produite (l'équipe technique est notifiée automatiquement) |\n\n# Erreurs\n\nEn cas d'erreur reconnue par le système (par exemple erreur 422), les champs suivants seront présents dans la réponse pour vous informer sur les problèmes :\n\n- `errors` : liste d'erreurs groupées par attribut problèmatique au format machine\n- `error_messages` : idem mais dans un format plus facilement lisible.\n\n# Principes fonctionnels\n\nDans le cadre des rendez-vous collectifs, chaque participation a un statut, qui peut etre différent de celui du rendez-vous.\nPour plus d'information, voir https://github.com/betagouv/rdv-service-public/blob/production/docs/api/v1/statuts.md.\n"
   },
   "components": {
     "schemas": {
@@ -691,7 +691,8 @@
             "type": "integer"
           },
           "motif_category": {
-            "$ref": "#/components/schemas/motif_category"
+            "$ref": "#/components/schemas/motif_category",
+            "nullable": true
           },
           "bookable_publicly": {
             "type": "boolean"
@@ -1290,7 +1291,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find Agent with [WHERE (\"agents\".\"id\" IN (SELECT \"agents\".\"id\" FROM \"agents\" INNER JOIN \"agent_roles\" \"roles_agents_join\" ON \"roles_agents_join\".\"agent_id\" = \"agents\".\"id\" INNER JOIN \"organisations\" ON \"organisations\".\"id\" = \"roles_agents_join\".\"organisation_id\" INNER JOIN \"agent_roles\" ON \"organisations\".\"id\" = \"agent_roles\".\"organisation_id\" WHERE \"agent_roles\".\"agent_id\" = $1 AND \"agent_roles\".\"agent_accueil\" = $2) OR \"agents\".\"id\" IN (SELECT \"agents\".\"id\" FROM \"agents\" INNER JOIN \"agent_roles\" ON \"agent_roles\".\"agent_id\" = \"agents\".\"id\" INNER JOIN \"organisations\" ON \"organisations\".\"id\" = \"agent_roles\".\"organisation_id\" INNER JOIN \"territories\" ON \"organisations\".\"territory_id\" = \"territories\".\"id\" INNER JOIN \"agent_territorial_roles\" ON \"territories\".\"id\" = \"agent_territorial_roles\".\"territory_id\" WHERE \"agent_territorial_roles\".\"agent_id\" = $3) OR \"agents\".\"id\" IN (SELECT \"agents\".\"id\" FROM \"agents\" INNER JOIN \"agent_roles\" \"roles_agents_join\" ON \"roles_agents_join\".\"agent_id\" = \"agents\".\"id\" INNER JOIN \"organisations\" ON \"organisations\".\"id\" = \"roles_agents_join\".\"organisation_id\" INNER JOIN \"agent_roles\" ON \"organisations\".\"id\" = \"agent_roles\".\"organisation_id\" WHERE \"agent_roles\".\"agent_id\" = $4 AND \"agent_roles\".\"access_level\" = $5) OR \"agents\".\"id\" IN (SELECT \"agents\".\"id\" FROM \"agents\" INNER JOIN \"agent_roles\" \"roles_agents_join\" ON \"roles_agents_join\".\"agent_id\" = \"agents\".\"id\" INNER JOIN \"organisations\" ON \"organisations\".\"id\" = \"roles_agents_join\".\"organisation_id\" LEFT OUTER JOIN \"agent_services\" ON \"agent_services\".\"agent_id\" = \"agents\".\"id\" INNER JOIN \"agent_roles\" ON \"organisations\".\"id\" = \"agent_roles\".\"organisation_id\" WHERE \"agent_roles\".\"agent_id\" = $6 AND \"agent_roles\".\"access_level\" = $7 AND (\"agent_services\".\"service_id\" = $8 OR \"agent_services\".\"service_id\" IS NULL)) OR \"agents\".\"id\" IN (SELECT \"agents\".\"id\" FROM \"agents\" INNER JOIN \"agent_roles\" ON \"agent_roles\".\"agent_id\" = \"agents\".\"id\" INNER JOIN \"organisations\" ON \"organisations\".\"id\" = \"agent_roles\".\"organisation_id\" WHERE \"agent_roles\".\"access_level\" = $9 AND \"agent_roles\".\"organisation_id\" IN (SELECT \"organisations\".\"id\" FROM \"organisations\" INNER JOIN \"agent_roles\" ON \"organisations\".\"id\" = \"agent_roles\".\"organisation_id\" WHERE \"agent_roles\".\"agent_id\" = $10 AND \"agent_roles\".\"access_level\" = $11))) AND \"agents\".\"email\" = $12]"
+                        "ActiveRecord::RecordNotFound: Couldn't find Agent"
                       ]
                     }
                   }
@@ -1453,7 +1454,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find Absence with 'id'=\"inconnue\""
+                        "ActiveRecord::RecordNotFound: Couldn't find Absence"
                       ]
                     }
                   }
@@ -1638,7 +1639,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find Absence with 'id'=\"inconnue\""
+                        "ActiveRecord::RecordNotFound: Couldn't find Absence"
                       ]
                     }
                   }
@@ -1744,7 +1745,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find Absence with 'id'=\"inconnue\""
+                        "ActiveRecord::RecordNotFound: Couldn't find Absence"
                       ]
                     }
                   }
@@ -1850,6 +1851,78 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Inviter un agent",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Agent"
+        ],
+        "operationId": "inviteAgent",
+        "description": "Invite un agent dans une ou plusieurs organisations. Si l'agent invité n'a pas encore de compte, il sera créé à la volée.",
+        "responses": {
+          "201": {
+            "description": "Invite et renvoie un agent",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "example": {
+                    "value": {
+                      "agent": {
+                        "id": 84,
+                        "email": "francis.factice@exemple.gouv.fr",
+                        "first_name": null,
+                        "last_name": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organisation_ids": {
+                    "type": "array",
+                    "description": "Un tableau d'ids des organisations dans lesquelles l'agent sera invité.\nL'agent qui envoie l'invitation doit avoir les droits d'administatrion de toutes ces organisations pour que l'appel fonctionne.\", example: [1234, 1235],\n"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "L'adresse email de l'agent à inviter.",
+                    "example": "francis.factice@exemple.gouv.fr"
+                  },
+                  "access_level": {
+                    "type": "string",
+                    "description": "Le nouveau de permission de l'agent à inviter. Les valeurs autorisées sont basic ou admin."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/lieux": {
@@ -1935,76 +2008,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "organisation_id",
-            "in": "query",
-            "description": "ID de l'organisation",
-            "example": 12,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "name",
-            "in": "query",
-            "description": "Le nom de l'organisation",
-            "example": "Maison France Service de Montreuil",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "address",
-            "in": "query",
-            "description": "L'adresse au format 123 Rue Exemple, 12345 Ville",
-            "example": "77 avenue de Ségur, 75015 Paris",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "latitude",
-            "in": "query",
-            "schema": {
-              "type": "float"
-            }
-          },
-          {
-            "name": "longitude",
-            "in": "query",
-            "schema": {
-              "type": "float"
-            }
-          },
-          {
-            "name": "phone_number",
-            "in": "query",
-            "description": "Numéro de téléphone",
-            "example": "33600008012",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "external_reference",
-            "in": "query",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "external_reference": {
-                  "type": "object",
-                  "properties": {
-                    "external_id": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            },
-            "description": "L'id du lieu dans votre système pour éviter la création de doublons",
-            "required": false
           }
         ],
         "tags": [
@@ -2013,7 +2016,7 @@
         "operationId": "createLieu",
         "description": "Crée un lieu",
         "responses": {
-          "200": {
+          "201": {
             "description": "Crée et renvoie un lieu",
             "content": {
               "application/json": {
@@ -2025,7 +2028,7 @@
                       "latitude": 44.5569244,
                       "longitude": 4.7521632,
                       "name": "Maison France Service de Montreuil",
-                      "organisation_id": 76,
+                      "organisation_id": 78,
                       "phone_number": "01 22 33 44 55",
                       "single_use": false
                     }
@@ -2033,6 +2036,66 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/lieu"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organisation_id": {
+                    "type": "integer",
+                    "description": "ID de l'organisation",
+                    "example": 12
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Le nom de l'organisation",
+                    "example": "Maison France Service de Montreuil"
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "L'adresse au format 123 Rue Exemple, 12345 Ville",
+                    "example": "77 avenue de Ségur, 75015 Paris"
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "required": true,
+                    "example": "48.8475271"
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "required": true,
+                    "example": "2.3036545"
+                  },
+                  "phone_number": {
+                    "type": "string",
+                    "description": "Numéro de téléphone",
+                    "example": "33600008012",
+                    "required": false
+                  },
+                  "external_reference": {
+                    "type": "object",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "external_reference": {
+                          "type": "object",
+                          "properties": {
+                            "external_id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": "L'id du lieu dans votre système pour éviter la création de doublons",
+                    "required": false
+                  }
                 }
               }
             }
@@ -2142,7 +2205,7 @@
                             "short_name": "1_motif_cat"
                           },
                           "name": "Motif 1",
-                          "organisation_id": 82,
+                          "organisation_id": 84,
                           "service_id": 19
                         },
                         {
@@ -2163,7 +2226,7 @@
                             "short_name": "2_motif_cat"
                           },
                           "name": "Motif 2",
-                          "organisation_id": 82,
+                          "organisation_id": 84,
                           "service_id": 19
                         }
                       ],
@@ -2198,7 +2261,161 @@
         }
       }
     },
+    "/api/v1/motifs": {
+      "post": {
+        "summary": "Créer un motif",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Motif"
+        ],
+        "operationId": "createMotif",
+        "description": "Crée un motif",
+        "responses": {
+          "200": {
+            "description": "Crée et renvoie un motif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/motif"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organisation_id": {
+                    "type": "integer",
+                    "description": "ID de l'organisation",
+                    "example": 12
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Le nom de l'organisation",
+                    "example": "Maison France Service de Montreuil"
+                  },
+                  "location_type": {
+                    "type": "string"
+                  },
+                  "external_reference": {
+                    "type": "object",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "external_reference": {
+                          "type": "object",
+                          "properties": {
+                            "external_id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": "L'id du motif dans votre système pour éviter la création de doublons",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations": {
+      "post": {
+        "summary": "Créer une organisation",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "createOrganisation",
+        "description": "Ouvre une nouvelle organisation sur laquelle l'agent aura des droits d'administration.\n<br />\nCet endpoint est uniquement destiné à la création d'une première organisation pour un agent qui\nn'est dans aucune organisation. Il ne permet pas de créer de nouvelles organisations pour un agent qui est déjà\nadmin d'un espace.\n<br />\nCette organisation sera dans un espace sans titre dont l'agent sera aussi admin.\n<br />\n",
+        "responses": {
+          "201": {
+            "description": "Crée l'organisation",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "example": {
+                    "value": {
+                      "organisation": {
+                        "id": 102,
+                        "email": null,
+                        "name": "Maison France Service de Romainville",
+                        "phone_number": null,
+                        "verticale": "rdv_solidarites",
+                        "website": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Le nom de l'organisation. Il sera affiché aux agents et aux usagers."
+                  },
+                  "email": {
+                    "type": "string",
+                    "required": false,
+                    "description": "L'email de contact de l'organisation, qui sera affiché aux usagers lors de la prise de rendez-vous en ligne si aucun créneau n'est disponible."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "summary": "Lister les organisations",
         "parameters": [
@@ -2265,7 +2482,7 @@
                     "value": {
                       "organisations": [
                         {
-                          "id": 117,
+                          "id": 121,
                           "email": null,
                           "name": "Organisation n°1",
                           "phone_number": null,
@@ -2273,7 +2490,7 @@
                           "website": null
                         },
                         {
-                          "id": 118,
+                          "id": 122,
                           "email": null,
                           "name": "Organisation n°2",
                           "phone_number": null,
@@ -2281,7 +2498,7 @@
                           "website": null
                         },
                         {
-                          "id": 119,
+                          "id": 123,
                           "email": null,
                           "name": "Organisation n°3",
                           "phone_number": null,
@@ -2289,7 +2506,7 @@
                           "website": null
                         },
                         {
-                          "id": 120,
+                          "id": 124,
                           "email": null,
                           "name": "Organisation n°4",
                           "phone_number": null,
@@ -2297,7 +2514,7 @@
                           "website": null
                         },
                         {
-                          "id": 121,
+                          "id": 125,
                           "email": null,
                           "name": "Organisation n°5",
                           "phone_number": null,
@@ -2336,7 +2553,7 @@
         }
       }
     },
-    "api/v1/organisations/{organisation_id}": {
+    "/api/v1/organisations/{organisation_id}": {
       "get": {
         "summary": "Récupérer une organisation",
         "parameters": [
@@ -2392,7 +2609,7 @@
                   "example": {
                     "value": {
                       "organisation": {
-                        "id": 128,
+                        "id": 132,
                         "email": null,
                         "name": "Organisation n°1",
                         "phone_number": null,
@@ -2478,14 +2695,14 @@
         "description": "Met à jour une organisation",
         "responses": {
           "200": {
-            "description": "Met à jour et renvoie un·e usager·ère",
+            "description": "Met à jour et renvoie un·e organisation",
             "content": {
               "application/json": {
                 "examples": {
                   "example": {
                     "value": {
                       "organisation": {
-                        "id": 132,
+                        "id": 134,
                         "email": "pole@parcours.fr",
                         "name": "Pole parcours",
                         "phone_number": "33100008012",
@@ -2946,10 +3163,10 @@
                           "address": "1 rue de l'adresse, Ville, 12345",
                           "agents": [
                             {
-                              "id": 144,
+                              "id": 148,
                               "email": "agent_1@lapin.fr",
-                              "first_name": "Jérôme",
-                              "last_name": "Chevalier"
+                              "first_name": "Alexine",
+                              "last_name": "Carlier"
                             }
                           ],
                           "cancelled_at": null,
@@ -2957,7 +3174,7 @@
                           "context": null,
                           "created_at": "2024-01-01 10:00:00 +0100",
                           "created_by": "agent",
-                          "created_by_id": 144,
+                          "created_by_id": 148,
                           "created_by_type": "Agent",
                           "duration_in_min": 45,
                           "ends_at": "2022-01-01 08:45:00 +0100",
@@ -2967,13 +3184,13 @@
                             "latitude": 38.8951,
                             "longitude": -77.0364,
                             "name": "Lieu n°1",
-                            "organisation_id": 170,
+                            "organisation_id": 172,
                             "phone_number": null,
                             "single_use": false
                           },
                           "max_participants_count": null,
                           "motif": {
-                            "id": 52,
+                            "id": 53,
                             "bookable_by": "everyone",
                             "bookable_publicly": true,
                             "collectif": false,
@@ -2990,12 +3207,12 @@
                               "short_name": "1_motif_cat"
                             },
                             "name": "Motif 1",
-                            "organisation_id": 170,
+                            "organisation_id": 172,
                             "service_id": 40
                           },
                           "name": null,
                           "organisation": {
-                            "id": 170,
+                            "id": 172,
                             "email": null,
                             "name": "Organisation n°1",
                             "phone_number": null,
@@ -3007,7 +3224,7 @@
                               "id": 9,
                               "created_by": "agent",
                               "created_by_agent_prescripteur": false,
-                              "created_by_id": 144,
+                              "created_by_id": 148,
                               "created_by_type": "Agent",
                               "send_lifecycle_notifications": true,
                               "send_reminder_notification": true,
@@ -3023,12 +3240,12 @@
                                 "city_name": null,
                                 "created_at": "2024-01-01 10:00:00 +0100",
                                 "email": "usager_1@lapin.fr",
-                                "first_name": "Ursule",
-                                "last_name": "FAURE",
+                                "first_name": "Michèle",
+                                "last_name": "MICHAUD",
                                 "notify_by_email": true,
                                 "notify_by_sms": true,
-                                "phone_number": "650035903",
-                                "phone_number_formatted": "+33650035903",
+                                "phone_number": "06 34 00 35 90",
+                                "phone_number_formatted": "+33634003590",
                                 "post_code": null,
                                 "responsible": null,
                                 "responsible_id": null,
@@ -3052,12 +3269,12 @@
                               "city_name": null,
                               "created_at": "2024-01-01 10:00:00 +0100",
                               "email": "usager_1@lapin.fr",
-                              "first_name": "Ursule",
-                              "last_name": "FAURE",
+                              "first_name": "Michèle",
+                              "last_name": "MICHAUD",
                               "notify_by_email": true,
                               "notify_by_sms": true,
-                              "phone_number": "650035903",
-                              "phone_number_formatted": "+33650035903",
+                              "phone_number": "06 34 00 35 90",
+                              "phone_number_formatted": "+33634003590",
                               "post_code": null,
                               "responsible": null,
                               "responsible_id": null,
@@ -3179,7 +3396,7 @@
                           "address": "1 rue de l'adresse, Ville, 12345",
                           "agents": [
                             {
-                              "id": 151,
+                              "id": 155,
                               "email": "agent_1@lapin.fr",
                               "first_name": "Amaranthe",
                               "last_name": "Guyot"
@@ -3190,7 +3407,7 @@
                           "context": null,
                           "created_at": "2024-01-01 10:00:00 +0100",
                           "created_by": "agent",
-                          "created_by_id": 151,
+                          "created_by_id": 155,
                           "created_by_type": "Agent",
                           "duration_in_min": 45,
                           "ends_at": "2022-01-01 08:45:00 +0100",
@@ -3200,13 +3417,13 @@
                             "latitude": 38.8951,
                             "longitude": -77.0364,
                             "name": "Lieu n°1",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "phone_number": null,
                             "single_use": false
                           },
                           "max_participants_count": null,
                           "motif": {
-                            "id": 58,
+                            "id": 59,
                             "bookable_by": "everyone",
                             "bookable_publicly": true,
                             "collectif": false,
@@ -3223,12 +3440,12 @@
                               "short_name": "1_motif_cat"
                             },
                             "name": "Motif 1",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "service_id": 43
                           },
                           "name": null,
                           "organisation": {
-                            "id": 173,
+                            "id": 175,
                             "email": null,
                             "name": "Organisation n°1",
                             "phone_number": null,
@@ -3240,7 +3457,7 @@
                               "id": 14,
                               "created_by": "agent",
                               "created_by_agent_prescripteur": false,
-                              "created_by_id": 151,
+                              "created_by_id": 155,
                               "created_by_type": "Agent",
                               "send_lifecycle_notifications": true,
                               "send_reminder_notification": true,
@@ -3306,7 +3523,7 @@
                           "address": "4 rue de l'adresse, Ville, 12345",
                           "agents": [
                             {
-                              "id": 154,
+                              "id": 158,
                               "email": "agent_4@lapin.fr",
                               "first_name": "Alain",
                               "last_name": "Rey"
@@ -3317,7 +3534,7 @@
                           "context": null,
                           "created_at": "2024-01-01 10:00:00 +0100",
                           "created_by": "agent",
-                          "created_by_id": 154,
+                          "created_by_id": 158,
                           "created_by_type": "Agent",
                           "duration_in_min": 45,
                           "ends_at": "2024-01-01 08:45:00 +0100",
@@ -3327,13 +3544,13 @@
                             "latitude": 38.8951,
                             "longitude": -77.0364,
                             "name": "Lieu n°4",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "phone_number": null,
                             "single_use": false
                           },
                           "max_participants_count": null,
                           "motif": {
-                            "id": 62,
+                            "id": 63,
                             "bookable_by": "everyone",
                             "bookable_publicly": true,
                             "collectif": false,
@@ -3350,12 +3567,12 @@
                               "short_name": "5_motif_cat"
                             },
                             "name": "Motif 5",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "service_id": null
                           },
                           "name": null,
                           "organisation": {
-                            "id": 173,
+                            "id": 175,
                             "email": null,
                             "name": "Organisation n°1",
                             "phone_number": null,
@@ -3367,7 +3584,7 @@
                               "id": 17,
                               "created_by": "agent",
                               "created_by_agent_prescripteur": false,
-                              "created_by_id": 154,
+                              "created_by_id": 158,
                               "created_by_type": "Agent",
                               "send_lifecycle_notifications": true,
                               "send_reminder_notification": true,
@@ -3614,7 +3831,7 @@
                     "value": {
                       "referent_assignation": {
                         "agent": {
-                          "id": 273,
+                          "id": 277,
                           "email": "agent_2@lapin.fr",
                           "first_name": "Guillemette",
                           "last_name": "Boulanger"
@@ -3790,7 +4007,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find ReferentAssignation with [WHERE \"referent_assignations\".\"agent_id\" = $1 AND \"referent_assignations\".\"user_id\" = $2]"
+                        "ActiveRecord::RecordNotFound: Couldn't find ReferentAssignation"
                       ]
                     }
                   }
@@ -3841,19 +4058,19 @@
                           "id": 5,
                           "agents": [
                             {
-                              "id": 305,
+                              "id": 309,
                               "email": "agent_2@lapin.fr",
                               "first_name": "Ascension",
                               "last_name": "Simon"
                             },
                             {
-                              "id": 306,
+                              "id": 310,
                               "email": "agent_3@lapin.fr",
                               "first_name": "Adonise",
                               "last_name": "Boyer"
                             },
                             {
-                              "id": 307,
+                              "id": 311,
                               "email": "agent_4@lapin.fr",
                               "first_name": "Alcyone",
                               "last_name": "Laporte"
@@ -3861,7 +4078,7 @@
                           ],
                           "name": "Guadeloupe sons 2f6b0731",
                           "territory": {
-                            "id": 237,
+                            "id": 239,
                             "departement_number": "01",
                             "motif_categories": [],
                             "name": "Espace n°1"
@@ -4001,7 +4218,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find UserProfile with [WHERE \"user_profiles\".\"organisation_id\" = $1 AND \"user_profiles\".\"user_id\" = $2]"
+                        "ActiveRecord::RecordNotFound: Couldn't find UserProfile"
                       ]
                     }
                   }
@@ -4080,7 +4297,7 @@
                         "user_profiles": [
                           {
                             "organisation": {
-                              "id": 252,
+                              "id": 254,
                               "email": null,
                               "name": "Organisation n°1",
                               "phone_number": null,
@@ -5075,7 +5292,7 @@
                         "user_profiles": [
                           {
                             "organisation": {
-                              "id": 312,
+                              "id": 314,
                               "email": null,
                               "name": "Organisation n°1",
                               "phone_number": null,
@@ -5138,7 +5355,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find User with 'id'=\"198\" [WHERE \"users\".\"deleted_at\" IS NULL AND \"user_profiles\".\"organisation_id\" = $1]"
+                        "ActiveRecord::RecordNotFound: Couldn't find User"
                       ]
                     }
                   }
@@ -5337,7 +5554,7 @@
                     "value": {
                       "webhook_endpoint": {
                         "id": 26,
-                        "organisation_id": 332,
+                        "organisation_id": 334,
                         "subscriptions": [
                           "rdv",
                           "user",
@@ -5510,7 +5727,7 @@
                     "value": {
                       "webhook_endpoint": {
                         "id": 28,
-                        "organisation_id": 337,
+                        "organisation_id": 339,
                         "subscriptions": [
                           "rdv",
                           "user",
