@@ -39,7 +39,7 @@
     "sass-embedded": "^1.97.3"
   },
   "resolutions": {
-    "glob": "14.0.3"
+    "tar": "8.0.0"
   },
   "packageManager": "yarn@4.12.0"
 }
