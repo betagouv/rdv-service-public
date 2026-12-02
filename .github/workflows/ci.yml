@@ -58,26 +58,7 @@ jobs:
         with:
           key: node_modules-${{ hashFiles('yarn.lock') }}
           path: node_modules
-      # TEMPORAIRE : debug de l'erreur YN0018 (checksum de fsevents@patch:…link:./lib/js_vendor/empty-package). À supprimer.
-      - name: "DEBUG yarn: environnement"
-        run: |
-          echo "yarn: $(yarn --version)"; echo "node: $(node -v)"; node -p 'process.versions.zlib'
-          uname -a; umask
-          ls -lan lib/js_vendor/empty-package
-          sha256sum lib/js_vendor/empty-package/*
-          git ls-files -s lib/js_vendor
-          git status --short
-          yarn config get enableHardenedMode; yarn config get checksumBehavior
-          grep -n -A4 '^"fsevents@patch' yarn.lock
       - run: yarn install --immutable
-      - name: "DEBUG yarn: checksum recalculé (seulement si l'install a échoué)"
-        if: failure()
-        run: |
-          YARN_ENABLE_IMMUTABLE_INSTALLS=false YARN_CHECKSUM_BEHAVIOR=update yarn install || true
-          git diff yarn.lock
-          echo "--- sans hardened mode :"
-          git checkout yarn.lock
-          YARN_ENABLE_HARDENED_MODE=0 yarn install --immutable || true
       - run: yarn run prettier --check .
   brakeman:
     name: Security Checkers (Brakeman + bundle-audit)
