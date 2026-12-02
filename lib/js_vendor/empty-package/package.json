@@ -1,0 +1,6 @@
+{
+  "name": "empty-package",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stub used in resolutions to skip optional native packages (@parcel/watcher, fsevents) that would pull in node-gyp"
+}

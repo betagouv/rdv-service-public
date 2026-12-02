@@ -39,7 +39,8 @@
     "sass-embedded": "^1.97.3"
   },
   "resolutions": {
-    "tar": "8.0.0"
+    "@parcel/watcher": "link:./lib/js_vendor/empty-package",
+    "fsevents": "link:./lib/js_vendor/empty-package"
   },
   "packageManager": "yarn@4.12.0"
 }
