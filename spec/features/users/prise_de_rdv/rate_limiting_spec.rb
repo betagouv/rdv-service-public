@@ -32,7 +32,6 @@ RSpec.describe "Rate limiting on the users side" do
 
     first(:link, "08:00").click
     click_button("Confirmer mon RDV")
-    # expect(page).to have_content("coucou")
     expect(page).not_to have_content("Votre rendez vous a été confirmé")
   end
 end

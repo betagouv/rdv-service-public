@@ -29,6 +29,18 @@ RSpec.describe Users::RdvBookingForm do
       expect(user.reload.last_name).to eq("Boubakar")
       expect(form.invitation_token).to be_present
     end
+
+    context "quand l'usager a déjà beaucoup de rendez-vous à venir dans cette organisation" do
+      before do
+        8.times { create(:rdv, organisation:, users: [user]) }
+      end
+
+      it "limite le nombre de rendez-vous" do
+        form = described_class.new(user:, rdv_builder:, user_attributes:, domain:)
+        expect(form.save).to be_falsey
+        expect(form.errors.full_messages.first).to start_with("Vous avez déjà 8 rendez-vous à venir avec cette organisation.")
+      end
+    end
   end
 
   context "pour un proche créé à la volée" do
