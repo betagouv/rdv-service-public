@@ -342,6 +342,10 @@ const handleAjaxError = (error) => {
       // l'agent est déconnecté ou n'a pas / plus les droits requis.
       window.location.reload(); // Recharger la page déclenche normalement une redirection vers le login ou vers la page précédente avec un message d'erreur.
     }
+    else if(error.response.ok) {
+      // FullCalendar lève un JsonRequestError avec un statut 2xx (typiquement 200) quand le corps de la réponse n'est pas du JSON
+      alert(`Le chargement du calendrier a échoué car le serveur a renvoyé une réponse inattendue.\nRechargez la page, et si ce problème persiste, contactez-nous à support@rdv-service-public.fr`);
+    }
     else if(status === 500) {
       alert(`Le chargement du calendrier a échoué; un rapport d’erreur a été transmis à l’équipe.\nRechargez la page, et si ce problème persiste, contactez-nous à support@rdv-service-public.fr`);
     }
