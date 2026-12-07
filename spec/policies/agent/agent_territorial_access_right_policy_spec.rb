@@ -1,43 +1,61 @@
 RSpec.describe Agent::AgentTerritorialAccessRightPolicy do
   let(:territory) { create(:territory) }
-  let(:agent_territorial_access_right) { create(:agent_territorial_access_right, territory: territory) }
+  let(:current_agent) { create(:agent) }
+  let(:target_agent) { create(:agent) }
+  let(:agent_territorial_access_right) { build(:agent_territorial_access_right, territory:, agent: target_agent) }
 
-  let(:policy) { described_class.new(agent, agent_territorial_access_right) }
+  let(:policy) { described_class.new(current_agent, agent_territorial_access_right) }
 
-  context "without admin access to this territory" do
-    let(:agent) { create(:agent, admin_in_territories: []) }
-
+  context "when current agent is not admin to this territory" do
     it "returns false" do
       expect(policy.update?).to be_falsey
     end
   end
 
-  context "with agent admin to this territory but no access rights to change access rights" do
-    let(:agent) { create(:agent, admin_in_territories: [territory]) }
+  context "when current agent is not admin and is not allowed to edit access rights" do
+    before { current_agent.agent_territorial_access_rights.create!(territory:, territory_admin: false, allow_to_manage_access_rights: false) }
 
-    it "returns false" do
+    it "cannot update" do
       expect(policy.update?).to be_falsey
     end
   end
 
-  context "with access rights to manage access rights" do
-    let(:agent) { create(:agent) }
+  context "when current agent is not admin but is allowed to edit access rights" do
+    before { current_agent.agent_territorial_access_rights.create!(territory:, territory_admin: false, allow_to_manage_access_rights: true) }
 
-    it "returns true with agent with access rights for access rights" do
-      create(:agent_territorial_access_right, agent: agent, territory: territory, allow_to_manage_access_rights: true)
-
+    it "can update" do
       expect(policy.update?).to be true
     end
   end
 
+  context "when current agent is admin but not allowed to edit access rights" do
+    before { current_agent.agent_territorial_access_rights.create!(territory:, territory_admin: true, allow_to_manage_access_rights: false) }
+
+    it "can update" do
+      expect(policy.update?).to be true
+    end
+  end
+
+  context "when current agent is admin and allowed to edit access rights" do
+    before { current_agent.agent_territorial_access_rights.create!(territory:, territory_admin: true, allow_to_manage_access_rights: true) }
+
+    it "can update" do
+      expect(policy.update?).to be true
+    end
+  end
+
+  context "when target agent is not in any organisation of the territory" do
+
+  end
+
   context "current_agent is territorial admin and can see the target agent" do
     let(:organisation) { create(:organisation, territory: territory) }
-    let(:agent) { create(:agent, admin_in_territories: [territory]) }
+    let(:current_agent) { create(:agent, admin_in_territories: [territory]) }
     let(:target_agent) { create(:agent, basic_role_in_organisations: [organisation]) }
     let(:agent_territorial_access_right) { create(:agent_territorial_access_right, agent: target_agent, territory: territory) }
 
     it "allows editing territory_admin, but not the specific access rights" do
-      expect(policy.edit_territory_admin?).to be true
+      expect(policy.allowed_to_make_other_admin?).to be true
       expect(policy.allow_to_manage_access_rights?).to be false
       expect(policy.update?).to be true
     end
@@ -45,7 +63,7 @@ RSpec.describe Agent::AgentTerritorialAccessRightPolicy do
 
   describe "#permitted_attributes" do
     context "with no rights at all" do
-      let(:agent) { create(:agent, admin_in_territories: []) }
+      let(:current_agent) { create(:agent, admin_in_territories: []) }
 
       it "permits nothing" do
         expect(policy.permitted_attributes).to be_empty
@@ -53,10 +71,10 @@ RSpec.describe Agent::AgentTerritorialAccessRightPolicy do
     end
 
     context "with allow_to_manage_access_rights only" do
-      let(:agent) { create(:agent) }
+      let(:current_agent) { create(:agent) }
 
       it "permits the 3 specific rights, but not territory_admin" do
-        create(:agent_territorial_access_right, agent: agent, territory: territory, allow_to_manage_access_rights: true)
+        create(:agent_territorial_access_right, agent: current_agent, territory: territory, allow_to_manage_access_rights: true)
 
         expect(policy.permitted_attributes).to contain_exactly(:allow_to_manage_teams, :allow_to_manage_access_rights, :allow_to_invite_agents)
       end
@@ -64,7 +82,7 @@ RSpec.describe Agent::AgentTerritorialAccessRightPolicy do
 
     context "as territory admin, able to see the target agent" do
       let(:organisation) { create(:organisation, territory: territory) }
-      let(:agent) { create(:agent, admin_in_territories: [territory]) }
+      let(:current_agent) { create(:agent, admin_in_territories: [territory]) }
       let(:target_agent) { create(:agent, basic_role_in_organisations: [organisation]) }
       let(:agent_territorial_access_right) { create(:agent_territorial_access_right, agent: target_agent, territory: territory) }
 

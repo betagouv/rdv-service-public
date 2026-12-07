@@ -1,19 +1,19 @@
 class Admin::Territories::AgentTerritorialAccessRightsController < Admin::Territories::BaseController
   def update
     agent = Agent.find(params[:id])
-    agent_territorial_access_right = AgentTerritorialAccessRight.find_by(agent:, territory: current_territory)
-    authorize(agent_territorial_access_right, policy_class:)
+    access_rights = AgentTerritorialAccessRight.find_by!(agent:, territory: current_territory)
+    authorize(access_rights, policy_class:)
 
-    policy = policy_class.new(current_agent, agent_territorial_access_right)
-    permitted_params = params.require(:agent_territorial_access_right).permit(*policy.permitted_attributes)
+    permitted_attributes = policy_class.new(current_agent, access_rights).permitted_attributes
+    permitted_params = params.require(:agent_territorial_access_right).permit(*permitted_attributes)
 
-    agent_territorial_access_right.assign_attributes(permitted_params)
-    authorize(agent_territorial_access_right, policy_class:)
+    access_rights.assign_attributes(permitted_params)
+    authorize(access_rights, policy_class:)
 
-    if agent_territorial_access_right.save
+    if access_rights.save
       flash[:success] = "Droits d'accès mis à jour"
     else
-      flash[:error] = agent_territorial_access_right.errors.full_messages.to_sentence
+      flash[:error] = access_rights.errors.full_messages.to_sentence
     end
     redirect_to edit_admin_territory_agent_path(territory_id: current_territory.id, id: agent.id)
   end

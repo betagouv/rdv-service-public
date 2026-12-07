@@ -30,7 +30,7 @@ h1.fr-h2
     target_access_right = @agent.agent_territorial_access_rights.find_or_initialize_by(territory: current_territory)
     access_right_policy = Agent::AgentTerritorialAccessRightPolicy.new(current_agent, target_access_right)
     can_edit_access_rights = access_right_policy.allow_to_manage_access_rights?
-    can_edit_territory_admin = access_right_policy.edit_territory_admin?
+    can_edit_territory_admin = access_right_policy.allowed_to_make_other_admin?
   .card.m-2.rounded
     h2.card-header
       | Droits d'accès
