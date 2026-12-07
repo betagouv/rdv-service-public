@@ -46,9 +46,9 @@
 
     .fr-grid-row.fr-pb-3w
       .fr-col-12
-        .d-flex.justify-content-center= paginate @rdvs, params: { per: params[:per], show_details: (true if show_details?) }.compact
+        .d-flex.justify-content-center= paginate @rdvs, params: { per: params[:per], show_details: params[:show_details] || nil }.compact
         = render(partial: "rdv", collection: @rdvs_in_page, locals: { contextual_agents: nil, show_details: show_details? })
-        .d-flex.justify-content-center= paginate @rdvs, params: { per: params[:per], show_details: (true if show_details?) }.compact
+        .d-flex.justify-content-center= paginate @rdvs, params: { per: params[:per], show_details: params[:show_details] || nil }.compact
 
     .fr-grid-row
       .fr-col-12
@@ -56,7 +56,7 @@
           span.mr-2.fr-pt-1v Nombre de RDV par page :
           .fr-pagination__list.rdv-per-page-list
             - Admin::RdvsController::PERMITTED_PER_PAGE.each do |per|
-              - path = admin_organisation_rdvs_path(@form.to_query.merge(per:, page: 1, organisation_id: current_organisation.id, show_details: (true if show_details?)).compact)
+              - path = admin_organisation_rdvs_path(@form.to_query.merge(per:, page: 1, organisation_id: current_organisation.id, show_details: params[:show_details]).compact)
               - if per == params.fetch(:per, 10).to_i
                 = link_to per, path, class: "fr-pagination__link fr-pagination__link--current", "aria-current": "page"
               - else
