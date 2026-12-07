@@ -338,9 +338,9 @@ const handleAjaxError = (error) => {
 
   if(error instanceof JsonRequestError) {
     const status = error.response.status;
-    if(status === 401) {
-      // L'agent est vraisemblablement déconnecté, un rechargement de la page déclenchera un redirect vers le login.
-      window.location.reload();
+    if(status === 401 || status === 403) {
+      // l'agent est déconnecté ou n'a pas / plus les droits requis.
+      window.location.reload(); // Recharger la page déclenche normalement une redirection vers le login ou vers la page précédente avec un message d'erreur.
     }
     else if(status === 500) {
       alert(`Le chargement du calendrier a échoué; un rapport d’erreur a été transmis à l’équipe.\nRechargez la page, et si ce problème persiste, contactez-nous à support@rdv-service-public.fr`);
