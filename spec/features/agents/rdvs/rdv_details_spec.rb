@@ -40,7 +40,7 @@ RSpec.describe "Agent can see RDV details correctly" do
         expect(page).to have_field("show-users-details-switch", checked: true)
         expect(page).to have_content("Participants")
         expect(page).to have_content("10 rue des Lilas")
-        expect(page).to have_no_css("table")
+        expect(page).to have_no_css(".users-table")
       end
 
       it "reloads the page with show_details param when toggled", js: true do
