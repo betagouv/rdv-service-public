@@ -4,11 +4,10 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
   path "/api/v1/organisations/{organisation_id}/motifs" do
     get "Lister les motifs" do
       tags "Motif"
-      produces "application/json"
       operationId "getMotifs"
       description "Renvoie tous les motifs à partir d'une organisation"
 
-      with_authentication
+      with_oauth_token_authentication
       with_pagination
 
       parameter name: :organisation_id, in: :path, type: :integer, description: "Identifiant de l'organisation", example: "1"
@@ -19,11 +18,6 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
                 description: "filtre sur les services. Il est possible de passer ce parametre avec une valeur vide pour filtrer les motifs sans services", example: "1", required: false
 
       with_examples
-
-      let!(:access_agent) { api_auth_headers_for_agent(agent) }
-      let(:"access-token") { access_agent["access-token"].to_s }
-      let(:uid) { access_agent["uid"].to_s }
-      let(:client) { access_agent["client"].to_s }
 
       context "sans filtres" do
         response 200, "Renvoie les motifs", document: false do
@@ -152,6 +146,53 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
 
           it { expect(parsed_response_body["motifs"].pluck("id")).to contain_exactly(motif_sans_service.id) }
         end
+      end
+    end
+  end
+
+  path "/api/v1/motifs" do
+    post "Créer un motif" do
+      with_oauth_token_authentication
+
+      tags "Motif"
+      operationId "createMotif"
+      description "Crée un motif"
+
+      parameter(
+        name: :params,
+        in: :body,
+        schema: {
+          type: :object,
+          properties: {
+            organisation_id: { type: :integer, description: "ID de l'organisation", example: 12 },
+            name: { type: :string, description: "Le nom de l'organisation", example: "Maison France Service de Montreuil" },
+            location_type: { type: :string },
+
+            external_reference: { type: :object, schema: {
+              type: :object,
+              properties: { external_reference: {
+                type: :object,
+                properties: { external_id: { type: :string } },
+              } },
+            }, description: "L'id du motif dans votre système pour éviter la création de doublons", required: false, },
+          },
+        }
+      )
+
+      let!(:organisation) { create(:organisation) }
+      let!(:agent) { create(:agent, admin_role_in_organisations: [organisation]) }
+
+      response 200, "Crée et renvoie un motif" do
+        let(:params) do
+          {
+            organisation_id: organisation.id,
+            name: "Suivi de dossier",
+            external_reference: { external_id: "123ABC" },
+          }
+        end
+        schema "$ref" => "#/components/schemas/motif"
+
+        run_test!
       end
     end
   end

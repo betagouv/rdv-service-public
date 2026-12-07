@@ -70,24 +70,18 @@ class Admin::RdvWizardStepsController < AgentAuthController
   def set_services_and_motifs
     @motifs = Agent::MotifPolicy::Scope.apply(current_agent, Motif).available_motifs_for_organisation_and_agent(current_organisation, @agent)
     @services = Service.where(id: @motifs.pluck(:service_id).uniq)
-    @rdv_wizard.service_id = @services.first.id if @services.count == 1
+    @rdv_wizard.service_id = @services.first.id if @services.one?
   end
 
-  # Cette méthode est dans le controller plutôt que dans le visio_concern car la création du salon
-  # nécessite l'access token ProConnect de session, disponible uniquement quand c'est l'agent qui initie le RDV.
-  # Quand l'API proposera un token longue durée spécifique à Visio, cette logique pourra être déplacée
-  # dans le visio_concern pour couvrir aussi les RDV initiés par un usager ou un autre agent.
+  # Création synchrone avec le jeton de l'agent connecté (Menshen, sinon access token ProConnect de session).
+  # À défaut, Rdv::VisioConcern crée le salon en asynchrone si un des agents du RDV a un jeton Menshen.
+  # Quand tous les agents auront un jeton Menshen, cette méthode pourra être supprimée.
   def assign_visio_numerique_room_if_applicable
     return unless current_step == "step4"
     return unless @rdv.motif&.visio?
     return if ENV["VISIO_NUMERIQUE_DISABLED"]
-    return if session[:pro_connect_access_token].blank?
 
-    result = VisioNumerique::CreateRoom.new(access_token: session[:pro_connect_access_token]).call
-    @rdv.visio_url_custom = result["url"]
-  rescue VisioNumerique::CreateRoom::ApiError => e
-    Rails.logger.error("Visio Numerique API error: #{e.message}")
-    Sentry.capture_exception(e)
+    @rdv.visio_url_custom = VisioNumerique::CreateRoom.new(agent: current_agent, pro_connect_access_token: session[:pro_connect_access_token]).visio_url
   end
 
   def rdv_params

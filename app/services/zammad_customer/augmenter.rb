@@ -10,7 +10,7 @@ class ZammadCustomer
       @zammad_customer = zammad_customer
     end
 
-    # rubocop:disable Lint/AssignmentInCondition
+    # rubocop:disable-next Lint/AssignmentInCondition
     def run
       if agent = Agent.find_by(email:)
         augment_with_agent(agent)
@@ -18,12 +18,12 @@ class ZammadCustomer
       elsif user = User.find_by(email:)
         augment_with_user(user)
         zammad_customer.note = "Usager trouvé avec l'email #{email}"
-      elsif matches_by_phone_number_formatted.count > 1
+      elsif matches_by_phone_number_formatted.many?
         zammad_customer.note = "Plusieurs usagers trouvés avec le numéro de téléphone formatté #{phone_number_formatted}"
       elsif user = matches_by_phone_number_formatted.first
         augment_with_user(user)
         zammad_customer.note = "Usager trouvé avec le numéro de téléphone formatté #{phone_number_formatted}"
-      elsif matches_by_phone_number_raw.count > 1
+      elsif matches_by_phone_number_raw.many?
         zammad_customer.note = "Plusieurs usagers trouvés avec le numéro de téléphone #{phone}"
       elsif user = matches_by_phone_number_raw.first
         augment_with_user(user)
@@ -32,7 +32,6 @@ class ZammadCustomer
         zammad_customer.note = "Aucun usager ni agent trouvé"
       end
     end
-    # rubocop:enable Lint/AssignmentInCondition
 
     def augment_with_agent(agent)
       zammad_customer.super_admin_url = super_admins_agent_url(id: agent.id, host:)

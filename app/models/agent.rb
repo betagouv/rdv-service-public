@@ -1,11 +1,10 @@
 class Agent < ApplicationRecord
   class SoftDeleteError < StandardError; end
 
-  # Ces colonnes ont été déplacées vers la table caldav_configs.
+  # Ces colonnes ont été déplacées vers la table outlook_configs.
   # Elles seront supprimées dans une migration ultérieure.
   self.ignored_columns += %w[
-    caldav_agenda_url caldav_username caldav_password caldav_sync_token
-    caldav_disconnect_started_at caldav_include_sensitive_data
+    microsoft_graph_token refresh_microsoft_graph_token outlook_disconnect_in_progress
   ]
 
   include Agent::FeatureFlags
@@ -62,6 +61,10 @@ class Agent < ApplicationRecord
   # on retire les espaces parfois présents dans les SIRET ProConnect
   normalizes :proconnect_siret, with: -> { _1.presence&.gsub(/\s/, "") }
 
+  encrypts :menshen_access_token
+
+  MENSHEN_ACCESS_TOKEN_RENEWAL_DELAY = 1.month
+
   enum :rdv_notifications_level, {
     all: "all",       # notify of all rdv changes
     others: "others", # notify of changes made by other agents or users
@@ -89,9 +92,14 @@ class Agent < ApplicationRecord
   has_many :roles, class_name: "AgentRole", dependent: :destroy
   has_many :sector_attributions, dependent: :destroy
   has_many :agent_teams, dependent: :destroy
-  has_many :referent_assignations, dependent: :destroy
+  has_many :referent_assignations, dependent: :destroy # destroy is needed to trigger webhook callbacks
   has_many :instance_exports, dependent: :destroy
-  has_many :external_calendar_sync_executions, dependent: :destroy
+  has_many :exports, dependent: :destroy
+  has_many :external_calendar_sync_executions, dependent: :delete_all
+  has_many :agent_trusted_devices, dependent: :delete_all
+  has_many :rdv_plans_as_planner, class_name: "RdvPlan", foreign_key: :planning_agent_id, inverse_of: :planning_agent, dependent: :restrict_with_error
+  has_many :rdv_plans_as_rdv_agent, class_name: "RdvPlan", foreign_key: :rdv_agent_id, inverse_of: :rdv_agent, dependent: :restrict_with_error
+  has_many :rdv_invitations, foreign_key: :inviting_agent_id, inverse_of: :inviting_agent, dependent: :restrict_with_error
   has_one :territory_creation_request, dependent: :destroy
   has_one :caldav_config, dependent: :destroy
 
@@ -104,10 +112,8 @@ class Agent < ApplicationRecord
   has_many :rdvs, dependent: :restrict_with_error, through: :agents_rdvs
   has_many :admin_territories, -> { where(agent_territorial_access_rights: { territory_admin: true }) }, through: :agent_territorial_access_rights, source: :territory
   has_many :organisations_of_admin_territories, source: :organisations, through: :admin_territories
-  # we specify dependent: :destroy because by default it will be deleted (dependent: :delete)
-  # and we need to destroy to trigger the callbacks on the model
-  has_many :users, through: :referent_assignations, dependent: :destroy
-  has_many :organisations, through: :roles, dependent: :destroy
+  has_many :users, through: :referent_assignations
+  has_many :organisations, through: :roles
   has_many :territories_through_organisations, source: :territory, through: :organisations
   has_many :webhook_endpoints, through: :organisations
 
@@ -135,6 +141,7 @@ class Agent < ApplicationRecord
     where("invitation_sent_at IS NULL OR invitation_accepted_at IS NOT NULL")
   }
   scope :active, -> { where(deleted_at: nil) }
+  scope :with_valid_menshen_access_token, -> { where.not(menshen_access_token: nil).where(menshen_access_token_expires_at: Time.zone.now..) }
   scope :excluding_pending_invitation, lambda {
     where(invitation_sent_at: nil) # permet de ne pas inclure les intervenants & les ProConnectés
       .or(where.not(confirmed_at: nil)) # plus générique que invitation_sent_at, évite les faux négatifs
@@ -143,6 +150,12 @@ class Agent < ApplicationRecord
   ## -
 
   delegate :name, to: :domain, prefix: true
+
+  def menshen_access_token_needs_renewal?
+    menshen_access_token.blank? ||
+      menshen_access_token_expires_at.nil? ||
+      menshen_access_token_expires_at < MENSHEN_ACCESS_TOKEN_RENEWAL_DELAY.from_now
+  end
 
   def confrere_of?(other_agent)
     services.to_set.intersect?(other_agent.services.to_set) || other_agent.services.none?
@@ -170,10 +183,6 @@ class Agent < ApplicationRecord
     invitation_sent_at.nil? || invitation_accepted_at.present?
   end
 
-  def should_link_pro_connect_for_visio?
-    pro_connect_openid_sub.blank? && plage_ouvertures.joins(:motifs).merge(Motif.visio).exists?
-  end
-
   def soft_delete
     raise SoftDeleteError, "agent still has attached orgs: #{organisations.ids.inspect}" if organisations.any?
 
@@ -186,6 +195,10 @@ class Agent < ApplicationRecord
       referent_assignations.destroy_all
       sector_attributions.destroy_all
       external_calendar_sync_executions.destroy_all
+      access_grants.destroy_all
+      access_tokens.destroy_all
+      exports.destroy_all
+      outlook_config&.destroy!
 
       assign_attributes(
         deleted_at: Time.zone.now,

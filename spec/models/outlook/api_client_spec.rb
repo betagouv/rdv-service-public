@@ -33,7 +33,8 @@ RSpec.describe Outlook::ApiClient do
     }
   end
   let(:motif) { create(:motif, name: "Super Motif", location_type: :phone, organisation:) }
-  let(:agent) { create(:agent, microsoft_graph_token: "token", refresh_microsoft_graph_token: "refresh_token") }
+  let(:outlook_config) { create(:outlook_config) }
+  let(:agent) { outlook_config.agent }
   let(:user) { create(:user, email: "user@example.fr", first_name: "First", last_name: "Last", organisations: [organisation]) }
   let(:rdv) { create(:rdv, users: [user], motif: motif, organisation: organisation, starts_at: Time.zone.parse("2023-01-01 11h00"), duration_in_min: 30, agents: [agent]) }
   let(:agents_rdv) { rdv.agents_rdvs.first }
@@ -41,6 +42,22 @@ RSpec.describe Outlook::ApiClient do
   before do
     allow(ENV).to receive(:fetch).with("AZURE_APPLICATION_CLIENT_ID", nil).and_return("fake_client_id")
     allow(ENV).to receive(:fetch).with("AZURE_APPLICATION_CLIENT_SECRET", nil).and_return("fake_client_secret")
+  end
+
+  context "when Outlook responds with a 5xx" do
+    [
+      [:post, "me/Events", ->(client) { client.create_event!(expected_body) }],
+      [:patch, "me/Events/abc", ->(client) { client.update_event!("abc", expected_body) }],
+      [:delete, "me/Events/abc", ->(client) { client.delete_event!("abc") }],
+    ].each do |http_method, path, call|
+      it "raises a ServerError for #{http_method.upcase}, even with a non-JSON body" do
+        stub_request(http_method, "https://graph.microsoft.com/v1.0/#{path}")
+          .to_return(status: 503, body: "")
+
+        expect { instance_exec(described_class.new(outlook_config), &call) }
+          .to raise_error(Outlook::ApiClient::ServerError, /HTTP 503/)
+      end
+    end
   end
 
   context "when a call fails" do
@@ -60,7 +77,7 @@ RSpec.describe Outlook::ApiClient do
 
     it "raises an error so that the job around it is retried later" do
       expect do
-        described_class.new(agent).create_event!(expected_body)
+        described_class.new(outlook_config).create_event!(expected_body)
       end.to raise_error(Outlook::ApiClient::ApiError, "Account suspended. Follow the instructions in your Inbox to verify your account.")
     end
 
@@ -82,7 +99,7 @@ RSpec.describe Outlook::ApiClient do
 
         it "logs the error but does not warn Sentry" do
           allow(Rails.logger).to receive(:error)
-          described_class.new(agent).delete_event!("abc")
+          described_class.new(outlook_config).delete_event!("abc")
 
           expect(Rails.logger).to have_received(:error).with("Outlook error while deleting event: The specified object was not found in the store")
           expect(sentry_events).to be_empty
@@ -106,7 +123,7 @@ RSpec.describe Outlook::ApiClient do
 
         it "logs the error but does not warn Sentry" do
           allow(Rails.logger).to receive(:error)
-          described_class.new(agent).update_event!("abc", expected_body)
+          described_class.new(outlook_config).update_event!("abc", expected_body)
 
           expect(Rails.logger).to have_received(:error).with("Outlook error while updating event: The specified object was not found in the store")
           expect(sentry_events).to be_empty
@@ -121,7 +138,7 @@ RSpec.describe Outlook::ApiClient do
 
       it "raises an exception" do
         expect do
-          described_class.new(agent).create_event!(expected_body)
+          described_class.new(outlook_config).create_event!(expected_body)
         end.to raise_error(Typhoeus::Errors::TimeoutError)
       end
     end
@@ -178,13 +195,13 @@ RSpec.describe Outlook::ApiClient do
       end
 
       it "refreshes it and retries, and saves the refresh token on the agent" do
-        expect(described_class.new(agent).create_event!(expected_body)).to eq("event_id")
+        expect(described_class.new(outlook_config).create_event!(expected_body)).to eq("event_id")
 
         expect(a_request(:post,
                          "https://graph.microsoft.com/v1.0/me/Events").with(body: expected_body)).to have_been_made.twice
 
-        expect(agent.reload.microsoft_graph_token).to eq("abc")
-        expect(agent.reload.refresh_microsoft_graph_token).to eq("123")
+        expect(agent.reload.outlook_config.microsoft_graph_token).to eq("abc")
+        expect(agent.reload.outlook_config.microsoft_graph_refresh_token).to eq("123")
       end
     end
 
@@ -198,7 +215,28 @@ RSpec.describe Outlook::ApiClient do
       end
 
       it "raises an error" do
-        expect { described_class.new(agent).create_event!(expected_body) }.to raise_error(Outlook::ApiClient::RefreshTokenError, "Unknwon error")
+        expect { described_class.new(outlook_config).create_event!(expected_body) }.to raise_error(Outlook::ApiClient::RefreshTokenError, "Unknwon error")
+      end
+    end
+
+    context "when the token refresh fails with an invalid_grant error" do
+      before do
+        stub_request(:post, "https://login.microsoftonline.com/common/oauth2/v2.0/token")
+          .to_return(status: 400, body: {
+            error: "invalid_grant",
+            error_description: "AADSTS700082: The refresh token has expired due to inactivity.",
+            error_uri: "https://login.microsoftonline.com/error?code=700082",
+            error_codes: [700_082],
+          }.to_json)
+      end
+
+      it "raises an InvalidGrantError carrying the error description" do
+        expect { described_class.new(outlook_config).create_event!(expected_body) }
+          .to raise_error(Outlook::ApiClient::InvalidGrantError) do |e|
+            expect(e.error_description).to eq("AADSTS700082: The refresh token has expired due to inactivity.")
+            expect(e.error_uri).to eq("https://login.microsoftonline.com/error?code=700082")
+            expect(e.error_code).to eq("700082")
+          end
       end
     end
   end

@@ -4,13 +4,26 @@ module Outlook
     class NotFoundError < ApiError; end
     class AlreadyExistsError < ApiError; end
     class RefreshTokenError < ApiError; end
+
+    class InvalidGrantError < RefreshTokenError
+      attr_reader :error_description, :error_uri, :error_code
+
+      def initialize(response_body)
+        @error_description = response_body["error_description"]
+        @error_uri = response_body["error_uri"]
+        @error_code = response_body["error_codes"].presence&.first.to_s
+        super(@error_description)
+      end
+    end
+
     class RateLimitingError < ApiError; end
+    class ServerError < ApiError; end # réponse HTTP 5xx
 
     USER_AGENT = "RDVSolidarites".freeze
     BASE_URL = "https://graph.microsoft.com/v1.0".freeze
 
-    def initialize(agent)
-      @agent = agent
+    def initialize(outlook_config)
+      @outlook_config = outlook_config
     end
 
     # @return [String] the outlook_id of the created event
@@ -20,7 +33,7 @@ module Outlook
 
       # Ce logging permet d'enquêter sur https://github.com/betagouv/rdv-service-public/issues/3539
       if id.to_s.size < 10
-        Sentry.capture_message("ID outlook suspicieux: #{id}", extra: { outlook_response: outlook_event })
+        Sentry.capture_message("ID outlook suspect: #{id.inspect}", extra: { outlook_response: outlook_event })
       end
 
       id
@@ -51,7 +64,7 @@ module Outlook
 
     def call_events_api(method, path, event_payload = {})
       headers = {
-        "Authorization" => "Bearer #{@agent.microsoft_graph_token}",
+        "Authorization" => "Bearer #{@outlook_config.microsoft_graph_token}",
         "Content-Type" => "application/json",
         "Accept" => "application/json",
         "User-Agent" => USER_AGENT,
@@ -70,9 +83,15 @@ module Outlook
                    Typhoeus.delete(request_url, headers: headers)
                  end
 
+      # Les erreurs 5xx sont transitoires : on lève une exception pour que le job soit retenté.
+      # On le fait avant de parser le body, qui n'est pas forcément du JSON dans ce cas.
+      if response.response_code.between?(500, 599)
+        raise ServerError, "HTTP #{response.response_code} #{method.upcase} #{path}: #{response.body.to_s.truncate(500)}"
+      end
+
       body_response = response.body == "" ? {} : JSON.parse(response.body)
       if body_response["error"].present?
-        if @agent.connected_to_outlook? && response.response_code == 401 # token expired
+        if @outlook_config.microsoft_graph_token && response.response_code == 401 # token expired
           refresh_outlook_token!
           body_response = call_events_api(method, path, event_payload)
         else
@@ -91,15 +110,17 @@ module Outlook
           body: {
             client_id: ENV.fetch("AZURE_APPLICATION_CLIENT_ID", nil),
             client_secret: ENV.fetch("AZURE_APPLICATION_CLIENT_SECRET", nil),
-            refresh_token: @agent.refresh_microsoft_graph_token, grant_type: "refresh_token",
+            refresh_token: @outlook_config.microsoft_graph_refresh_token, grant_type: "refresh_token",
           }
         )
       refresh_token_response = JSON.parse(refresh_token_query.response_body)
 
-      if refresh_token_response["error"].present?
+      if refresh_token_response["error"] == "invalid_grant"
+        raise InvalidGrantError, refresh_token_response
+      elsif refresh_token_response["error"].present?
         raise RefreshTokenError, refresh_token_response["error"]
       elsif refresh_token_response["access_token"].present? && refresh_token_response["refresh_token"].present?
-        @agent.update!(microsoft_graph_token: refresh_token_response["access_token"], refresh_microsoft_graph_token: refresh_token_response["refresh_token"])
+        @outlook_config.update!(microsoft_graph_token: refresh_token_response["access_token"], microsoft_graph_refresh_token: refresh_token_response["refresh_token"])
       else
         raise RefreshTokenError, "Could not refresh token, invalid response (does not contain access_token and refresh_token)"
       end

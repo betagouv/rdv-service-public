@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 import { Calendar } from 'fullcalendar';
 import timeGridPlugin from 'fullcalendar/timegrid';
 import interactionPlugin from 'fullcalendar/interaction';
-import { classicTheme, defaultFullCalendarConfig, eventRenderer } from '../components/calendar/utils'
+import { classicTheme, defaultFullCalendarConfig, eventRenderer, setupAllDaySlotToggle } from '../components/calendar/utils'
 
 export default class extends Controller {
   connect() {
@@ -12,11 +12,14 @@ export default class extends Controller {
       return
 
     this.calendar = new Calendar(calendarEl, this.calendarConfig(calendarEl.dataset))
+    setupAllDaySlotToggle(this.calendar);
     this.calendar.render();
   }
 
   updateAgent(event) {
     const agentId = event.target.value
+
+    document.getElementById('rdvPlanCalendarAgentIdField').value = agentId
     fetch(`/agents/rdv_plans/${this.data.element.getAttribute("data-rdv-plan-id")}/update_agent?rdv_plan[rdv_agent_id]=${agentId}`, {
       method: "PATCH",
       headers: {

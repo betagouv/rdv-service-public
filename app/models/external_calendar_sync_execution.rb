@@ -1,11 +1,15 @@
 class ExternalCalendarSyncExecution < ApplicationRecord
   # Relations
   belongs_to :agent
-  has_many :logs, -> { order(:emitted_at) }, class_name: "ExternalCalendarSyncExecutionLog", inverse_of: :external_calendar_sync_execution, dependent: :destroy
+  has_many :logs, -> { order(:emitted_at) }, class_name: "ExternalCalendarSyncExecutionLog", inverse_of: :external_calendar_sync_execution, dependent: :delete_all
 
   # Validations
   validates :started_at, presence: true
   validate :ended_at_cant_be_before_started_at
+
+  # Scopes
+  scope :successful, -> { where(successful: true) }
+  scope :ended, -> { where.not(ended_at: nil) }
 
   def status
     if ended_at?

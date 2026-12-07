@@ -18,9 +18,6 @@ FactoryBot.define do
       service { nil }
     end
 
-    trait :secretaire do
-      services { [Service.find_by(name: Service::SECRETARIAT) || build(:service, :secretariat)] }
-    end
     trait :cnfs do
       services { [Service.find_by(name: Service::CONSEILLER_NUMERIQUE) || build(:service, :conseiller_numerique)] }
     end
@@ -118,6 +115,12 @@ FactoryBot.define do
     trait :with_caldav_config do
       after(:create) do |agent|
         create(:caldav_config, agent_id: agent.id)
+      end
+    end
+
+    trait :with_outlook_config do
+      after(:create) do |agent|
+        create(:outlook_config, agent: agent)
       end
     end
   end

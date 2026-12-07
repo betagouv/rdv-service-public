@@ -58,6 +58,7 @@ Rails.application.routes.draw do
     resources :rdvs, only: %i[show]
     resources :prescripteurs, only: %i[show]
     resources :tags
+    resources :oauth_applications, only: %i[index show edit update]
     root to: "agents#index"
 
     authenticate :super_admin do
@@ -81,7 +82,6 @@ Rails.application.routes.draw do
     resource :rdv_wizard_step, only: %i[new create]
     # pour éviter les 404 lors d’un refresh après un premier post qui a rendu :new
     get :rdv_wizard_step, to: redirect(path: "/users/rdv_wizard_step/new")
-    post :rdvs, to: redirect(status: 303) { |_params, request| "/users/rdv_wizard_step/new?#{request.query_string}" } # TODO: supprimer après le 03/08/2026
     # show, creneaux et visio sont rate limités par IP quand invitation_token est présent (voir config/initializers/rack_attack.rb)
     resources :rdvs, only: %i[index show edit update] do
       resources :participations, only: %i[index create]
@@ -90,7 +90,10 @@ Rails.application.routes.draw do
         get :creneaux
         get :ics
         put :cancel
+        # << REMOVE AFTER 03/02/2027
+        # Remplacée par visio_from_token, on la garde pour les notifications déjà envoyées
         get :visio
+        # >> REMOVE AFTER 03/02/2027
       end
     end
 
@@ -112,7 +115,7 @@ Rails.application.routes.draw do
     resources :login_codes, only: %i[create]
     get "login_codes", to: redirect(path: "/users/sign_in")
   end
-  namespace :stats, controller: "stats", module: nil do
+  scope path: "stats", as: :stats, controller: "stats" do
     get "/", action: "index"
     get :territories
     get :territory
@@ -150,15 +153,21 @@ Rails.application.routes.draw do
     put "agents/mot_de_passe" => "agents/mot_de_passes#update", as: "agent_mot_de_passes"
 
     namespace :agents do
-      resource :sessions_by_code, only: %i[new create], controller: "sessions_by_code" do
+      resource :sign_in_code_verification, only: %i[new create] do
         post :resend, on: :collection
       end
       resource :pro_connect_step_up, only: %i[new create], controller: "pro_connect_step_up"
       resource :pro_connect_linking, only: %i[show create], controller: "pro_connect_linking"
+      resource :two_factor_verification, only: %i[new create], controller: "two_factor_verifications" do
+        get :code
+        post :verify
+        post :resend
+      end
       resource :preferences, only: %i[show update]
       resource :calendar_sync, only: %i[show], controller: :calendar_sync do
-        resource :caldav_sync, only: %i[show update destroy], controller: :caldav_sync do
+        resource :caldav_sync, only: %i[show edit update destroy], controller: :caldav_sync do
           post :calendar_selection
+          patch :update_display
         end
         resources :logs, only: %i[index], controller: :external_calendar_sync_executions
         resource :webcal_sync, only: %i[show update], controller: :webcal_sync
@@ -167,7 +176,11 @@ Rails.application.routes.draw do
 
       resources :rdvs, only: %i[show] do
         member do
+          # << REMOVE AFTER 03/02/2027
+          # Remplacée par visio_from_token, on la garde pour les notifications déjà envoyées
           get :visio
+          # >> REMOVE AFTER 03/02/2027
+          post :create_visio_room
         end
       end
 
@@ -184,6 +197,9 @@ Rails.application.routes.draw do
           get :edit_starts_at_and_duration
           patch :update_starts_at_and_duration
 
+          get :edit_rdv_invitation
+          patch :update_rdv_invitation
+
           get :edit_lieu
           patch :update_lieu
 
@@ -191,6 +207,7 @@ Rails.application.routes.draw do
           post :create_rdv
 
           get :rdv
+          get :rdv_invitation
         end
       end
 
@@ -241,6 +258,7 @@ Rails.application.routes.draw do
             patch :close
             get :confirm_reopen
             post :reopen
+            post :join
           end
         end
         resources :agents, only: %i[index new create edit] do
@@ -264,11 +282,14 @@ Rails.application.routes.draw do
         resource :user_fields, only: %i[edit update]
         resource :rdv_fields, only: %i[edit update]
         resource :calendar_settings, only: %i[edit update]
+        resource :security_settings, only: %i[edit update]
         resource :motif_fields, only: %i[edit update]
         resource :motif_categories, only: %i[update]
         resources :zone_imports, only: %i[new create]
         resources :zones, only: [:index] # exports only
-        resource :services, only: %i[new create edit update]
+        resource :services, only: %i[new create edit] do
+          put "toggle/:service_id", to: "services#toggle", as: :toggle
+        end
         resource :sectorization, only: [:show]
         resources :sectors do
           resources :zones
@@ -326,6 +347,7 @@ Rails.application.routes.draw do
           get :download_participants
           post :send_reminder_manually
           put :update_status
+          get :versions
         end
         collection do
           post :participations_export
@@ -336,7 +358,12 @@ Rails.application.routes.draw do
 
       resources :rdv_invitations, only: %i[new create show] do
         collection do
-          post :create_user
+          get :edit_user
+          patch :create_user
+
+          get :edit_motif
+
+          get :creneaux_preview_frame
         end
         member do
           get :show_confirmation
@@ -436,6 +463,8 @@ Rails.application.routes.draw do
     get page_name => "static_pages##{page_name}"
   end
 
+  resources :blog_posts, only: %i[index show], path: "nouveautes"
+
   get "contact", to: redirect("/aide/aiguillage_role", status: 302) # temporary redirect in case we rollback
   namespace :aide do
     get "aiguillage_role" => "pages#aiguillage_role"
@@ -474,6 +503,8 @@ Rails.application.routes.draw do
   get "r/:id/:tkn" => "redirect#rdv_short", as: "rdv_short"
   # >> REMOVE AFTER 01/01/2027
 
+  get "v/:token" => "visios#show", as: "visio_from_token"
+
   # Rate limité par IP (voir config/initializers/rack_attack.rb)
   get "prdv", to: "redirect#reprendre_rdv_from_participation_invitation_token", as: "reprendre_rdv_from_participation_invitation_token_short"
 
@@ -504,6 +535,8 @@ Rails.application.routes.draw do
 
   get "accueil_mds", to: redirect("presentation_agent", status: 307)
   get "presentation_agent" => "static_pages#presentation_for_agents"
+  get "webinaire" => "static_pages#webinaire"
+  get "fonctionnalites" => "static_pages#fonctionnalites"
 
   resource :onboarding, controller: :onboarding do
     get "step_1"

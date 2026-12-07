@@ -15,7 +15,7 @@ class UserDashboard < Administrate::BaseDashboard
     first_name: Field::String,
     last_name: Field::String,
     birth_name: Field::String,
-    email: Field::String,
+    email: CopyableEmailField,
     address: Field::String,
     phone_number: Field::String,
     responsible: Field::BelongsTo,
@@ -24,7 +24,7 @@ class UserDashboard < Administrate::BaseDashboard
     family_situation: EnumField,
     affiliation_number: Field::String,
     number_of_children: Field::Number,
-    birth_date: Field::DateTime,
+    birth_date: Field::Date,
     logged_once_with_franceconnect: Field::Boolean,
     created_at: Field::DateTime,
     updated_at: Field::DateTime,
@@ -40,6 +40,7 @@ class UserDashboard < Administrate::BaseDashboard
     id
     first_name
     last_name
+    email
   ].freeze
 
   # SHOW_PAGE_ATTRIBUTES

@@ -1,11 +1,13 @@
 module Outlook
   class SyncEventJob < ApplicationJob
     include GoodJob::ActiveJobExtensions::Concurrency
-    good_job_control_concurrency_with(
-      perform_limit: 1,
+
+    good_job_concurrency_rule(
       # Pour limiter les risque d'une race condition de deux création d'event en même temps
       # on limite les exécutions concurrentes à un job pour un agents_rdv.
-      key: -> { "Outlook::SyncEventJob-#{arguments.first}" }
+      label: -> { "Outlook::SyncEventJob-#{arguments.first}" },
+      apply_label: true,
+      perform_limit: 1
     )
 
     queue_as :latency_30s
@@ -34,11 +36,19 @@ module Outlook
       elsif @outlook_id
         delete_event
       end
+    rescue Outlook::ApiClient::InvalidGrantError => e
+      @agent.handle_invalid_grant(e)
     end
 
     def capture_sentry_warning_for_retry?(exception)
       # Ces erreurs se produisent parfois à la première exécution, puis le job passe au retry.
-      if exception.class.in?([Outlook::ApiClient::RefreshTokenError, Outlook::ApiClient::RateLimitingError, Typhoeus::Errors::TimeoutError])
+      transient_errors = [
+        Outlook::ApiClient::RefreshTokenError,
+        Outlook::ApiClient::RateLimitingError,
+        Outlook::ApiClient::ServerError,
+        Typhoeus::Errors::TimeoutError,
+      ]
+      if exception.class.in?(transient_errors)
         executions > 3
       else
         super
@@ -83,7 +93,7 @@ module Outlook
     delegate :rdv, to: :agents_rdv
 
     def api_client
-      @api_client ||= Outlook::ApiClient.new(@agent)
+      @api_client ||= Outlook::ApiClient.new(@agent.outlook_config)
     end
   end
 end

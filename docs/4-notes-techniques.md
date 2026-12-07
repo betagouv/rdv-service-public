@@ -95,7 +95,7 @@ Pour tester en local **depuis RDVSP** vous pouvez utiliser le script `scripts/in
 ## Montée en version des dépendances
 
 ### Version de Ruby
-Pas de politique très clairement décidée mais la pratique est d’essayer de coller à la version la plus récente. Lors de la mise à jour de Ruby, il faut penser à mettre à jour la version cible de la gem `parser` dans le `Gemfile`, cf [le README de parser](https://github.com/whitequark/parser#compatibility-with-ruby-mri).
+Pas de politique très clairement décidée mais la pratique est d’essayer de coller à la version la plus récente. Lors de la mise à jour de Ruby, il faut penser à mettre à jour la version cible de la gem `parser` dans le `Gemfile`, cf [le README de parser](https://github.com/whitequark/parser#compatibility-with-ruby-mri).
 
 ### Version de Rails
 Pas de politique très clairement décidée mais la pratique est d’essayer de coller à la version la plus récente.
@@ -108,7 +108,7 @@ cf [l’ADR 2023-04-24](https://github.com/betagouv/rdv-service-public/blob/prod
 ### Version de Playwright
 
 Playwright est notre système d’instrumentalisation du navigateur pour les tests E2E.
-On utilise à la fois des gems et un package NPM, avec des contraintes de compatibilité entre les deux.
+On utilise à la fois des gems et un package NPM, avec des contraintes de compatibilité entre les deux.
 Il faut donc les mettre à jour simultanément. Un script permet de faire ça : `./scripts/devtools/update_playwright.sh`
 
 ## Review apps
@@ -151,16 +151,15 @@ Le code qui gère notre pipeline d'ETL est disponible [ici](https://github.com/b
 
 ### Mettre à jour Metabase
 
-Nous avons utilisé le déploiement en un clic décrit dans cette doc de Scalingo :
-https://doc.scalingo.com/platform/getting-started/getting-started-with-metabase
-
-Pour mettre à jour Metabase il faut déclencher un deploy en utilisant la commande ci-dessous.
-
 ⚠️ Attention, une mise à jour de Metabase peut mal se passer et rendre notre Metabase indisponible.
 
-```bash
-scalingo --app rdv-service-public-metabase deploy https://github.com/Scalingo/metabase-scalingo/archive/refs/heads/master.tar.gz
-```
+Pour mettre à jour Metabase, il faut relancer le déploiement depuis l’app Scalingo après avoir modifié la variable d’environnement `METABASE_VERSION`.
+
+Le repo utilisé est celui-ci : https://github.com/betagouv/rdv-service-public-metabase
+
+Il s’agit de celui proposé par Scalingo, avec deux modifications principales :
+- l’installation de oauth2_proxy pour sécuriser l’accès à Metabase
+- l’ajout d’éléments dans le script pour permettre l’authentification via HTTP Basic pour les jobs de production
 
 ## Debug des feature specs
 

@@ -6,7 +6,7 @@ import "@hotwired/turbo-rails"
 Turbo.session.drive = false
 
 import 'bootstrap'
-import 'select2/dist/js/select2'
+import 'select2/dist/js/select2.full' // Le 'full' permet d'utiliser des options avancées de select2
 import 'select2/dist/js/i18n/fr.js'
 import { Datetimepicker } from './components/datetimepicker'
 import { Menu } from './components/menu'
@@ -14,7 +14,7 @@ import { Modal } from './components/modal'
 import DsfrAlertClose from "./components/dsfr-alert-close";
 import { ServiceFilterForMotifsSelects } from './components/service-filter-for-motifs-selects'
 import { SubmitOnChange } from './components/submit-on-change'
-import { PlacesInputs } from './components/places-inputs.js'
+import { AddressAutocomplete } from './components/address-autocomplete.js'
 import { RdvWizardStep2 } from './components/rdv_wizard_step2.js'
 import { RdvLieu } from './components/rdv_lieu.js'
 import { PastDateAlert } from './components/past-date-alert.js'
@@ -33,7 +33,6 @@ import { AgendaMultiAgent} from './components/calendar/agenda-multi-agent'
 import { AgendaPlageOuverture} from './components/agenda_plage_ouverture'
 import { ParticipationSelect } from './components/rdv-user-select'
 import RdvInvitationUserSelect from './components/rdv-invitation-user-select'
-import { Tooltips } from './components/tooltips'
 import { PlageOuvertureLieuSelection, PlageOuvertureSecondaryTimes } from './components/plage_ouverture.js'
 import { CheckAll, UnCheckAll } from './components/check-all'
 import './components/motifs_table'
@@ -50,6 +49,7 @@ import FormController from "./controllers/form_controller"
 import PrintController from "./controllers/print_controller"
 import LagaufreController from "./controllers/lagaufre"
 import BlogPostsModalController from "./controllers/blog_posts_modal_controller"
+import DropdownButtonController from './controllers/dropdown_button_controller'
 
 window.Stimulus = Application.start()
 Stimulus.register('checkbox-select-all', CheckboxSelectAll)
@@ -60,6 +60,7 @@ Stimulus.register('form', FormController)
 Stimulus.register('print', PrintController)
 Stimulus.register('lagaufre', LagaufreController)
 Stimulus.register('blog-posts-modal', BlogPostsModalController)
+Stimulus.register('dropdown-button', DropdownButtonController)
 
 import './stylesheets/print'
 import './stylesheets/application_agent'
@@ -70,8 +71,6 @@ $.fn.select2.defaults.set("language", "fr")
 new Modal()
 initializeSelect2()
 new ServiceFilterForMotifsSelects()
-
-global.$ = require('jquery')
 
 $(document).on('shown.bs.modal', '.modal', function(e) {
   new Datetimepicker()
@@ -84,7 +83,7 @@ $(document).on('hide.bs.modal', '.modal', function(e) {
 })
 
 $(document).on('show.bs.modal', '.modal', function(e) {
-  new PlacesInputs()
+  new AddressAutocomplete()
 })
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -96,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function() {
     e.preventDefault()
   })
 
-  new PlacesInputs()
+  new AddressAutocomplete()
 
   new Datetimepicker()
 
@@ -139,6 +138,5 @@ document.addEventListener("DOMContentLoaded", function() {
   new CheckAll()
   new UnCheckAll()
 
-  Tooltips()
   DsfrAlertClose();
 })

@@ -93,4 +93,30 @@ RSpec.describe Organisation, type: :model do
       it { is_expected.to eq(Domain::RDV_SERVICE_PUBLIC_ETAT) }
     end
   end
+
+  describe "validation du site web" do
+    it "accepte une URL https valide" do
+      expect(build(:organisation, website: "https://www.pasdecalais.fr")).to be_valid
+    end
+
+    it "accepte une URL http" do
+      expect(build(:organisation, website: "http://www.pasdecalais.fr")).to be_valid
+    end
+
+    it "accepte un site web vide" do
+      expect(build(:organisation, website: nil)).to be_valid
+    end
+
+    it "refuse une URL sans protocole" do
+      organisation = build(:organisation, website: "pasdecalais.fr")
+      expect(organisation).to be_invalid
+      expect(organisation.errors[:website]).to eq(["Le site web doit être une URL valide qui commence par http:// ou https://"])
+    end
+
+    it "refuse un mail" do
+      organisation = build(:organisation, website: "jeanne@pasdecalais.fr")
+      expect(organisation).to be_invalid
+      expect(organisation.errors[:website]).to be_present
+    end
+  end
 end

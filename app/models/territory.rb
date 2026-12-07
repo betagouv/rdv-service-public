@@ -5,7 +5,6 @@ class Territory < ApplicationRecord
     .to_h { [_1["number"], _1["name"]] }.freeze
 
   SPECIAL_NAMES = [
-    MAIRIES_NAME = "Mairies".freeze,
     CNFS_NAME = "Conseillers Numériques".freeze,
     VISIOPLAINTE_NAME = "Visioplainte".freeze,
   ].freeze
@@ -63,6 +62,7 @@ class Territory < ApplicationRecord
   # Hooks
   before_create :fill_name_for_departements
   before_save { self.departement_number ||= "" }
+  after_update_commit :refresh_agents_sensitive_account, if: :saved_change_to_force_2fa_for_agents?
 
   # Scopes
   scope :with_upcoming_rdvs, lambda {
@@ -106,10 +106,6 @@ class Territory < ApplicationRecord
   LEGACY_TOGGLES = OPTIONAL_FIELD_TOGGLES.except(*legitimate_toggle_keys).freeze
 
   def to_s = name
-
-  def mairies?
-    name == MAIRIES_NAME
-  end
 
   def cn?
     name == CNFS_NAME
@@ -165,5 +161,9 @@ class Territory < ApplicationRecord
     return if name.present? || departement_number.blank?
 
     self.name = DEPARTEMENTS_NAMES[departement_number]
+  end
+
+  def refresh_agents_sensitive_account
+    Territories::RefreshAgentsSensitiveAccountJob.perform_later(self)
   end
 end

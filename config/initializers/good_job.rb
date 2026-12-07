@@ -6,7 +6,7 @@ Rails.application.configure do
 
   config.good_job.on_thread_error = ->(exception) { Sentry.capture_exception(exception) } # this is never called !
   config.good_job.execution_mode = :external
-  config.good_job.queues = "latency_30s:1; latency_5m,latency_30s:2; *:2"
+  config.good_job.queues = "latency_30s:1; latency_5m,latency_30s:2; *:2" # syntax: queue_name -> dedicated threads count
   config.good_job.shutdown_timeout = 25 # seconds
 
   # See https://github.com/bensheldon/good_job/pull/883
@@ -92,16 +92,12 @@ Rails.application.configure do
       class: "CronJob::SynchronizeCrm",
     },
     ign_health_check: {
-      cron: "every minute",
+      cron: "0/10 8,9,10,11,12,13,14,15,16,17,18,19 * * * Europe/Paris", # Every 10 minutes, from 08:00 to 19:50 (working day)
       class: "CronJob::IGNHealthCheckJob",
     },
     notify_sms_factor_low_credits: {
       cron: "every day at 08:00 Europe/Paris",
       class: "CronJob::NotifySmsFactorLowCredits",
-    },
-    send_mattermost_notifications_for_zammad_tickets: {
-      cron: "every weekday at 10:15 Europe/Paris",
-      class: "CronJob::SendMattermostNotificationsForZammadTicketsJob",
     },
     refresh_blog_posts_from_docs: {
       cron: "every day at 06:00 Europe/Paris",
@@ -115,13 +111,23 @@ Rails.application.configure do
       cron: "every day at 08:00 Europe/Paris",
       class: "CronJob::RefreshCachedStats::EnqueueAllKeysJob",
     },
-    import_caldav_absences: {
-      cron: "every 15 minutes",
+
+    import_caldav_absences__day: {
+      cron: "0/10 7,8,9,10,11,12,13,14,15,16,17,18,19 * * * Europe/Paris", # Every 10 minutes, from 07:00 to 19:50 (working day)
       class: "CronJob::ImportCaldavAbsences",
     },
+    import_caldav_absences__morning_evening: {
+      cron: "0/30 5,6,20,21,22,23 * * * Europe/Paris", # Every 30 minutes, from 05:00 to 06:30 (morning) and from 19:00 to 23:30 (evening)
+      class: "CronJob::ImportCaldavAbsences",
+    },
+
     destroy_login_codes: {
       cron: "every day at 05:00 Europe/Paris",
       class: "CronJob::DestroyLoginCodesJob",
+    },
+    destroy_external_calendar_sync_execution_job: {
+      cron: "every day at 05:15 Europe/Paris",
+      class: "CronJob::DestroyExternalCalendarSyncExecutionJob",
     },
     refresh_agents_sensitive_account: {
       cron: "every day at 04:00 Europe/Paris",

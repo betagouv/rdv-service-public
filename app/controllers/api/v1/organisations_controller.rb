@@ -1,5 +1,6 @@
 class Api::V1::OrganisationsController < Api::V1::AgentAuthBaseController
   include DomainDetection
+
   before_action :set_organisation, only: %i[show update]
 
   def index
@@ -10,11 +11,7 @@ class Api::V1::OrganisationsController < Api::V1::AgentAuthBaseController
 
   # Cet endpoint n'est pas encore documenté, puisqu'il ne permet que de créer une nouvelle organisation pour les comptes sans espace
   def create
-    policy = Agent::TerritoryPolicy.new(current_agent, Territory.new)
-
-    unless policy.new?
-      render(status: :unauthorized, json: {}) and return
-    end
+    authorize(Territory.new, :create?, policy_class: Agent::TerritoryPolicy)
 
     ActiveRecord::Base.transaction do
       @organisation = Organisation.new(organisation_params)
@@ -46,7 +43,7 @@ class Api::V1::OrganisationsController < Api::V1::AgentAuthBaseController
       end
     end
 
-    render_record @organisation
+    render_record @organisation, status: :created
   end
 
   def show

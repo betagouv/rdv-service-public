@@ -9,6 +9,9 @@ class Api::V1::AgentAuthBaseController < Api::V1::BaseController
   before_action :set_sentry_context
   before_action :detect_param_injection
 
+  after_action :verify_authorized, except: :index # rubocop:disable Rails/LexicallyScopedActionFilter
+  after_action :verify_policy_scoped, only: :index # rubocop:disable Rails/LexicallyScopedActionFilter
+
   def pundit_user
     AgentOrganisationContext.new(current_agent, current_organisation)
   end
@@ -59,7 +62,10 @@ class Api::V1::AgentAuthBaseController < Api::V1::BaseController
   def record_not_found(exception)
     render(
       status: :not_found,
-      json: { errors: [exception.to_s] }
+      # Le message par défaut de ces exceptions donne le détail du SQL de la requête qui n'a pas abouti,
+      # et on ne veut pas partager cette information avec le client.
+      # On met donc un message d'erreur plus bref, qui indique uniquement le modèle de l'objet qu'on n'a pas trouvé.
+      json: { errors: ["#{exception.class}: Couldn't find #{exception.model}"] }
     )
   end
 
@@ -76,15 +82,15 @@ class Api::V1::AgentAuthBaseController < Api::V1::BaseController
   private
 
   def authenticate_agent
-    if request.headers["HTTP_ACCESS_TOKEN"] && request.headers["HTTP_UID"] && ENV["AUTHORIZE_DEPRECATED_API_AUTH"].present?
-      # Ce mode d'authentification est déprécié, et n'est autorisé que sur l'instance historique
+    if request.headers["HTTP_ACCESS_TOKEN"] && request.headers["HTTP_UID"] && ENV["AUTHORIZE_DEPRECATED_API_AUTH_FOR_EMAILS"].present?
+      # Ce mode d'authentification est déprécié, et n'est autorisé que sur l'instance historique, pour quelques agents
       authenticate_api_v1_agent_with_token_auth!
       @authentication_type = "DeviseTokenAuth"
     else
       doorkeeper_authorize!
       if doorkeeper_token
         @authentication_type = "OAuth"
-        @current_agent = Agent.find(doorkeeper_token.resource_owner_id)
+        @current_agent = Agent.active.find(doorkeeper_token.resource_owner_id)
       end
     end
   end
@@ -104,15 +110,15 @@ class Api::V1::AgentAuthBaseController < Api::V1::BaseController
   # ** Cette vérification ne se substitue pas à un usage rigoureux des policies. **
   #
   def detect_param_injection
-    organisation_ids = (Array(params[:organisation_id]) + Array(params[:organisation_ids])).compact_blank.map { Integer(_1, exception: false) }
-    territory_ids = (Array(params[:territory_id]) + Array(params[:territory_ids])).compact_blank.map { Integer(_1, exception: false) }
+    organisation_ids = (Array(params[:organisation_id]) + Array(params[:organisation_ids])).map { it.to_i rescue nil }.reject(&:zero?).compact_blank # rubocop:disable Style/RescueModifier
+    territory_ids = (Array(params[:territory_id]) + Array(params[:territory_ids])).map { it.to_i rescue nil }.reject(&:zero?).compact_blank # rubocop:disable Style/RescueModifier
     return if organisation_ids.blank? && territory_ids.blank?
 
     agent_territories = current_agent.agent_territorial_access_rights.pluck(:territory_id)
     external_territories = territory_ids.difference(agent_territories)
 
     if external_territories.any?
-      Sentry.capture_message("Forbidden org ID detected in API call", extra: { agent_territories:, external_territories: })
+      Sentry.capture_message("Forbidden territory ID detected in API call", extra: { agent_territories:, external_territories: })
       raise Pundit::NotAuthorizedError, query: :show?, record: external_territories.first, policy: Agent::TerritoryPolicy
     end
 
@@ -120,7 +126,7 @@ class Api::V1::AgentAuthBaseController < Api::V1::BaseController
     external_orgs = organisation_ids.difference(agent_orgs)
 
     if external_orgs.any?
-      Sentry.capture_message("Forbidden territory ID detected in API call", extra: { agent_orgs:, external_orgs: })
+      Sentry.capture_message("Forbidden org ID detected in API call", extra: { agent_orgs:, external_orgs: })
       raise Pundit::NotAuthorizedError, query: :show?, record: external_orgs.first, policy: Agent::OrganisationPolicy
     end
   end

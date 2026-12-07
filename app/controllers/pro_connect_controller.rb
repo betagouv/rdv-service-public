@@ -76,6 +76,8 @@ class ProConnectController < ApplicationController
         end
       when "agent"
         connect_agent(callback_client, pro_connect_session)
+      when "agent_verify_2fa"
+        verify_agent_2fa(callback_client)
       else
         Sentry.capture_message("Unknown connection_for: #{pro_connect_session[:connection_for].inspect}", extra: { session: session.to_h, pro_connect_session: })
         flash[:error] = generic_error_message
@@ -179,7 +181,7 @@ class ProConnectController < ApplicationController
         # Si l'agent ne s'était jamais connecté et qu'on l'a connecté automatiquement, c'était sans doute une erreur, donc on lui propose le login classique.
         redirect_to new_agent_session_path and return
       elsif current_domain.allow_self_onboarding
-        agent ||= Agent.new(email: callback_client.user_email, password: SecureRandom.base64(32))
+        agent ||= Agent.new(email: callback_client.user_email, password: "#{SecureRandom.base64(32)}Aa1!")
       else
         # On pourrait améliorer le cas d'erreur décrit dans https://github.com/betagouv/rdv-service-public/issues/4360
         flash[:error] = <<~ERROR
@@ -193,10 +195,10 @@ class ProConnectController < ApplicationController
       if IDP_PRO_CONNECT_FORCE_2FA_ENABLED.include?(callback_client.user_idp_id)
         require_2fa_for_sensitive_agent(callback_client) and return
       else
-        session[Agents::SessionsByCodeController::SESSION_AGENT_ID_KEY] = agent.id
-        session[Agents::SessionsByCodeController::SESSION_PRO_CONNECT_ID_TOKEN_KEY] = callback_client.id_token_for_logout
+        session[Agents::SignInCodeVerificationsController::SESSION_AGENT_ID_KEY] = agent.id
+        session[Agents::SignInCodeVerificationsController::SESSION_PRO_CONNECT_ID_TOKEN_KEY] = callback_client.id_token_for_logout
         Agents::LoginCodeSender.perform(email: agent.email, domain_id: current_domain.id)
-        redirect_to new_agents_sessions_by_code_path and return
+        redirect_to new_agents_sign_in_code_verification_path and return
       end
     end
 
@@ -220,9 +222,14 @@ class ProConnectController < ApplicationController
     agent.skip_reconfirmation!
     agent.save!
 
+    if Menshen::ExchangeToken.configured?(current_domain) && agent.menshen_access_token_needs_renewal?
+      MenshenExchangeTokenJob.perform_later(agent.id, callback_client.access_token, current_domain.id)
+    end
+
     remember_device = session.delete(Agents::ProConnectStepUpController::SESSION_REMEMBER_DEVICE_KEY)
     session.delete(Agents::ProConnectStepUpController::SESSION_LOGIN_HINT_KEY)
 
+    AgentTwoFactorSessionState.clear!(session)
     bypass_sign_in agent, scope: :agent
     AgentTrustedDevice.remember_by_cookie!(agent, cookies) if remember_device
     session[:pro_connect_id_token] = callback_client.id_token_for_logout
@@ -234,17 +241,31 @@ class ProConnectController < ApplicationController
 
     if should_redirect_to_domain_etat?(current_domain, agent)
       sign_out(agent)
+      AgentTwoFactorSessionState.clear!(session)
       redirect_to redirect_target_url_in_domain(Domain::RDV_SERVICE_PUBLIC_ETAT), allow_other_host: true
       return
     end
 
     if should_redirect_to_domain_anct?(current_domain, agent)
       sign_out(agent)
+      AgentTwoFactorSessionState.clear!(session)
       redirect_to redirect_target_url_in_domain(Domain::RDV_SERVICE_PUBLIC), allow_other_host: true
       return
     end
 
+    Agents::CreateVisioRoomsJob.perform_later(agent, callback_client.access_token)
+
     redirect_to after_sign_in_path_for(agent)
+  end
+
+  def verify_agent_2fa(callback_client)
+    unless agent_signed_in? && callback_client.went_through_2fa? && callback_client.openid_sub == current_agent.pro_connect_openid_sub
+      flash[:error] = "La double authentification n'a pas pu être vérifiée. Merci de réessayer."
+      redirect_to(new_agents_two_factor_verification_path) and return
+    end
+
+    AgentTwoFactorSessionState.mark_verified!(session)
+    redirect_to AgentTwoFactorSessionState.pop_return_to!(session), flash: { success: Agents::TwoFactorVerificationsController::SUCCESS_NOTICE }
   end
 
   def require_2fa_for_sensitive_agent(callback_client)

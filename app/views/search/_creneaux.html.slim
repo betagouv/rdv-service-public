@@ -32,7 +32,7 @@ div
 
                   - if show_instructions
                     - modal_id = "rdv-restriction-motif-#{creneau.motif.id}-#{creneau.starts_at.to_i}"
-                    = render "/common/modal", id: modal_id, title: "À lire avant de prendre un rendez-vous", body: restriction_for_rdv_to_html(creneau.motif), confirm_path:, confirm_message: "Accepter", cancel_message: "Annuler"
+                    = render "/common/modal", id: modal_id, title: "À lire avant de prendre un rendez-vous", body: auto_link_text(creneau.motif.restriction_for_rdv), confirm_path:, confirm_message: "Accepter", cancel_message: "Annuler"
                   a.fr-col-12.fr-btn.fr-btn--tertiary.fr-mb-1w.rdv-justify-content-center(
                     class=(show_instructions ? "js-prevent-default-onclick" : "")
                     href=confirm_path
@@ -64,7 +64,8 @@ div
                   | Prochaine disponibilité le
                   br
                   strong= l(next_availability.starts_at, format: :human)
-    - if params[:date].blank? || !creneau_selection_service.after_max_public_booking_delay?(params[:date].to_date + 6.days)
+    - next_week = ((params[:date]&.to_date rescue nil) || Time.zone.now) + 6.days # rubocop:disable Style/RescueModifier
+    - if params[:date].blank? || !creneau_selection_service.after_max_public_booking_delay?(next_week)
       .col-12.col-md-auto.mt-2.mt-md-0.d-flex.align-items-center.justify-content-center
         = link_to "", creneau_selection_service.next_week_path, class: "fr-btn fr-icon-arrow-right-s-line fr-hidden fr-unhidden-md", aria: { label: "semaine suivante"}
         = link_to "sem. prochaine", creneau_selection_service.next_week_path, class:  "fr-btn fr-btn--icon-right fr-icon-arrow-right-s-line fr-hidden-md", aria: { label: "semaine suivante"}

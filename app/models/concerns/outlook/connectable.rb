@@ -3,14 +3,25 @@ module Outlook
     extend ActiveSupport::Concern
 
     def connected_to_outlook?
-      microsoft_graph_token.present?
+      outlook_config&.microsoft_graph_token || false
+    end
+
+    # En cas d'erreur "invalid_grant", le refresh token est définitivement invalide.
+    # L'erreur est fatale, inutile de retenter : on supprime la config Outlook et on prévient l'agent.
+    def handle_invalid_grant(error)
+      if reload.outlook_config # On se sert de `outlook_config` comme sémaphore pour éviter une race condition.
+        outlook_config.destroy!
+
+        error_description, error_uri, error_code = [error.error_description, error.error_uri, error.error_code] # rubocop:disable Style/ParallelAssignment
+        Agents::OutlookSyncMailer.with(agent: self, error_description:, error_uri:).sync_disabled.deliver_later
+        Sentry.capture_exception(error, extra: { error_description: }, tags: { error_uri:, error_code: })
+      end
     end
 
     included do
-      scope :connected_to_outlook, -> { where.not(microsoft_graph_token: nil) }
+      has_one :outlook_config, dependent: :destroy
 
-      encrypts :microsoft_graph_token
-      encrypts :refresh_microsoft_graph_token
+      scope :connected_to_outlook, -> { joins(:outlook_config).where.not(outlook_configs: { microsoft_graph_token: nil }) }
     end
   end
 end

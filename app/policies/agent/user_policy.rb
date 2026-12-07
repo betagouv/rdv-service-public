@@ -4,9 +4,10 @@ class Agent::UserPolicy < DefaultAgentPolicy
   end
 
   def create?
-    return true if @record.organisations.none?
+    return false if @record.user_profiles.none?
 
-    @record.organisations.all? { |user_org| user_org.in?(current_agent.organisations) }
+    user_organisation_ids = @record.user_profiles.map(&:organisation_id)
+    (user_organisation_ids - pundit_user.organisation_ids).none?
   end
 
   def rdv_invitation_token?
@@ -46,7 +47,7 @@ class Agent::UserPolicy < DefaultAgentPolicy
     def resolve
       # On a un seul espace pour tous les CNFS, idem pour les mairies,
       # on veut donc *pas* décloisonner la recherche sur tout l'espace.
-      if current_organisation.territory.mairies? || current_organisation.territory.cn?
+      if current_organisation.territory.cn?
         super
       else
         scope.joins(:territories).where(territories: current_organisation.territory)

@@ -82,6 +82,8 @@ const defaultFullCalendarConfig = () => ({
   locale: frLocale,
   buttons: buttonHintsButtons,
   allDaySlot: false,
+  // Le libellé "Toute la journée" est masqué visuellement mais conservé pour les lecteurs d'écran
+  allDayHeaderContent: ({ text }) => ({ html: `<span class="fr-sr-only">${text}</span>` }),
   height: "auto",
   selectable: true,
   nowIndicator: true,
@@ -95,7 +97,7 @@ const defaultFullCalendarConfig = () => ({
   displayEventEnd: false,
   selectAllow: canSelectOnlyOneDay,
   eventClass: eventClassNames,
-  eventMouseLeave: (info) => $(info.el).tooltip('hide'), // extra security
+  eventMouseLeave: () => hideEventTooltip(), // extra security
 
   // Avec la valeur par défaut (15), les RDVs de 10 minutes sont affichés côte-à-côte, car :
   //   1. FullCalendar estime que c'est plus lisible de "gonfler" un peu l'affichage d'un événement très court (augmenter sa hauteur).
@@ -152,10 +154,62 @@ function eventClassNames(info) {
   return customCssClasses.join(' ');
 }
 
+// Tooltip pour les événements du calendrier (RDV, plages d'ouverture, etc.), avec un style
+// visuel inspiré du DSFR.
+// Le composant Infobulle DSFR suppose une paire déclarative fixe trigger/tooltip dans
+// le DOM, ce qui ne correspond de toute façon pas à nos événements créés/détruits dynamiquement
+// par centaines. On garde `role="tooltip"` + `aria-describedby` (sémantique ARIA standard, sans
+// effet de bord JS) mais avec nos propres classes. Un unique nœud de tooltip est réutilisé pour
+// tous les événements.
+const EVENT_TOOLTIP_ID = "rdv-calendar-event-tooltip";
+
+function getOrCreateEventTooltipElement() {
+  let tooltip = document.getElementById(EVENT_TOOLTIP_ID);
+  if (!tooltip) {
+    tooltip = document.createElement("span");
+    tooltip.id = EVENT_TOOLTIP_ID;
+    tooltip.setAttribute("role", "tooltip");
+    tooltip.className = "rdv-calendar-tooltip";
+    document.body.appendChild(tooltip);
+  }
+  return tooltip;
+}
+
+function showEventTooltip(triggerEl, html) {
+  const tooltip = getOrCreateEventTooltipElement();
+  tooltip.innerHTML = html;
+  tooltip.classList.add("rdv-calendar-tooltip--shown");
+
+  const triggerRect = triggerEl.getBoundingClientRect();
+  const tooltipRect = tooltip.getBoundingClientRect();
+
+  const placedAbove = triggerRect.top >= tooltipRect.height + 8;
+  tooltip.classList.toggle("rdv-calendar-tooltip--top", placedAbove);
+  tooltip.classList.toggle("rdv-calendar-tooltip--bottom", !placedAbove);
+
+  const top = placedAbove ? triggerRect.top - tooltipRect.height - 8 : triggerRect.bottom + 8;
+  const left = Math.min(
+    Math.max(8, triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2),
+    window.innerWidth - tooltipRect.width - 8
+  );
+
+  tooltip.style.position = "fixed";
+  tooltip.style.top = `${top}px`;
+  tooltip.style.left = `${left}px`;
+}
+
+function hideEventTooltip() {
+  document.getElementById(EVENT_TOOLTIP_ID)?.classList.remove("rdv-calendar-tooltip--shown");
+}
+
 function eventRenderer(selectedEventId) {
   // On renvoie une fonction qui aura le bon selectedEventId
   return (info) => {
-    let $el = $(info.el);
+    // On capture la référence à l'élément tout de suite : FullCalendar réutilise/mute
+    // l'objet `info` en interne, donc lire `info.el` plus tard (au survol) renverrait
+    // systématiquement le dernier élément monté plutôt que celui réellement survolé.
+    const el = info.el;
+    let $el = $(el);
     let extendedProps = info.event.extendedProps;
 
     if (selectedEventId && info.event.id == selectedEventId) {
@@ -171,7 +225,9 @@ function eventRenderer(selectedEventId) {
 
     let title = ``;
 
-    if (info.isStart && info.isEnd) {
+    if (info.event.allDay) {
+      title += `Toute la journée`;
+    } else if (info.isStart && info.isEnd) {
       title += `${start} - ${end}`;
     } else if (info.isStart) {
       title += `À partir de ${start}`;
@@ -211,10 +267,9 @@ function eventRenderer(selectedEventId) {
       }
     }
 
-    $el.attr("title", title);
-    $el.attr("data-toggle", "tooltip");
-    $el.attr("data-html", "true");
-    $el.tooltip()
+    $el.attr("aria-describedby", EVENT_TOOLTIP_ID);
+    $el.on("mouseenter focus", () => showEventTooltip(el, title));
+    $el.on("mouseleave focusout", hideEventTooltip);
   }
 }
 
@@ -259,6 +314,21 @@ const setupRealtimeRefresh = (fullCalendarInstance, agentIds) => {
   setInterval(refreshDisconnectedWarning, 500);
 };
 
+const setupAllDaySlotToggle = (fullCalendarInstance) => {
+  const refreshAllDaySlot = () => {
+    const { activeStart, activeEnd } = fullCalendarInstance.view;
+    const hasAllDayEvents = fullCalendarInstance.getEvents().some(event =>
+      event.allDay && event.start < activeEnd && (event.end || event.start) > activeStart
+    );
+    if (fullCalendarInstance.getOption("allDaySlot") !== hasAllDayEvents) {
+      fullCalendarInstance.setOption("allDaySlot", hasAllDayEvents);
+    }
+  };
+
+  fullCalendarInstance.on("eventsSet", refreshAllDaySlot);
+  fullCalendarInstance.on("datesSet", refreshAllDaySlot);
+};
+
 const handleAjaxError = (error) => {
   if (window.ajaxErrorHandledAt) {
     const secondsSinceLast = (Date.now() - window.ajaxErrorHandledAt) / 1000;
@@ -296,4 +366,4 @@ export const calendarTimeRange = ({ displayExtendedHours }) => {
   return { slotMinTime: '07:00:00', slotMaxTime: '20:00:00' };
 };
 
-export { classicTheme, buttonHintsButtons, defaultFullCalendarConfig, eventRenderer, setupRealtimeRefresh, handleAjaxError }
+export { classicTheme, buttonHintsButtons, defaultFullCalendarConfig, eventRenderer, setupRealtimeRefresh, setupAllDaySlotToggle, handleAjaxError }

@@ -32,9 +32,6 @@ class Admin::RdvsController < AgentAuthController
       ]
     ).load # chargement anticipé pour que PaginationCoherenceMonitor.size n'émette pas de requête COUNT supplémentaire
 
-    # TODO: supprimer après le 28/06/2026
-    PaginationCoherenceMonitor.from_paginated_arel(@rdvs, current_page_arel: @rdvs_in_page).call
-
     @form = Admin::RdvSearchForm.new(parsed_params.merge(pundit_user:))
     @lieux = Lieu.joins(:organisation).where(organisations: { id: @scoped_organisations.select(:id) }).enabled.ordered_by_name
     @motifs = Agent::MotifPolicy::ScopeForRdvsList.new(
@@ -77,6 +74,12 @@ class Admin::RdvsController < AgentAuthController
 
   def show
     authorize(@rdv, policy_class: Agent::RdvPolicy)
+  end
+
+  def versions
+    authorize(@rdv, policy_class: Agent::RdvPolicy)
+    resource_policy = Agent::RdvPolicy.new(current_agent, @rdv)
+    render partial: "admin/versions/resource_versions_row", locals: { resource_policy:, resource: @rdv }
   end
 
   def download_participants
@@ -129,7 +132,21 @@ class Admin::RdvsController < AgentAuthController
 
   def destroy
     authorize(@rdv, policy_class: Agent::RdvPolicy)
+    # L'agent qui supprime le RDV n'est jamais notifié, même avec le niveau de notification "all"
+    agents_to_notify = (@rdv.agents.to_a - [current_agent]).select do |agent|
+      Notifiers::AgentsConcern.should_notify_agent?(@rdv, agent, current_agent)
+    end
+    mail_params = {
+      motif_name: @rdv.motif_name,
+      starts_at: @rdv.starts_at,
+      organisation_id: @rdv.organisation_id,
+      user_ids: @rdv.user_ids,
+    }
+
     if @rdv.destroy
+      agents_to_notify.each do |agent|
+        Agents::RdvMailer.with(agent: agent, author: current_agent).rdv_destroyed(**mail_params).deliver_later
+      end
       flash[:notice] = "Le rendez-vous a été supprimé."
       redirect_to admin_organisation_rdvs_path(current_organisation)
     else

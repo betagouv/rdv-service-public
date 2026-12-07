@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -156,19 +156,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.datetime "account_deletion_warning_sent_at", comment: "Quand le compte de l'agent est inactif depuis bientôt deux ans, on lui envoie un mail qui le prévient que sont compte sera bientôt supprimé, et qu'il doit se connecter à nouveau s'il souhaite conserver son compte. On enregistre la date d'envoi de cet email ici pour s'assure qu'on lui laisse un délai d'au moins un mois pour réagir.\n"
     t.string "proconnect_siret"
     t.jsonb "feature_flags", default: {}
-    t.string "caldav_agenda_url"
-    t.string "caldav_username"
-    t.string "caldav_password"
     t.datetime "blog_read_at"
     t.string "pro_connect_openid_sub"
-    t.string "caldav_sync_token"
     t.boolean "pro_connect_2fa_active"
     t.boolean "group_by_agent", default: false, null: false
     t.string "pro_connect_idp_id", comment: "Fournisseur d'identité ProConnect (identity provider)"
     t.boolean "sensitive_account", default: false, null: false
-    t.datetime "caldav_disconnect_started_at"
     t.boolean "display_extended_hours", default: false, null: false
-    t.boolean "caldav_include_sensitive_data", default: false, null: false
+    t.text "menshen_access_token"
+    t.datetime "menshen_access_token_expires_at"
     t.index ["account_deletion_warning_sent_at"], name: "index_agents_on_account_deletion_warning_sent_at"
     t.index ["calendar_uid"], name: "index_agents_on_calendar_uid", unique: true
     t.index ["confirmation_token"], name: "index_agents_on_confirmation_token", unique: true
@@ -218,12 +214,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.string "param_names", default: [], array: true
   end
 
-  create_table "blog_posts", force: :cascade do |t|
+  create_table "blog_posts", id: :uuid, default: nil, force: :cascade do |t|
     t.string "title", null: false
-    t.string "description", null: false
+    t.string "content_truncated_text", null: false
     t.string "categories", default: [], array: true
     t.string "external_url", null: false
     t.datetime "published_at", null: false
+    t.text "content_html", null: false
   end
 
   create_table "caldav_configs", force: :cascade do |t|
@@ -238,6 +235,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.datetime "updated_at", null: false
     t.string "caldav_calendar_name"
     t.string "caldav_calendar_color", limit: 7
+    t.string "caldav_ctag"
     t.index ["agent_id"], name: "index_caldav_configs_on_agent_id", unique: true
   end
 
@@ -269,6 +267,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.datetime "ends_at", null: false
     t.string "url", null: false
     t.text "raw_ical"
+    t.string "etag"
     t.index ["agent_id", "starts_at"], name: "index_external_calendar_events_on_agent_id_and_starts_at"
     t.index ["agent_id", "url"], name: "index_external_calendar_events_on_agent_id_and_url", unique: true
   end
@@ -326,6 +325,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.datetime "enqueued_at"
     t.datetime "discarded_at"
     t.datetime "finished_at"
+    t.datetime "jobs_finished_at"
+    t.index ["created_at", "id"], name: "index_good_job_batches_on_created_at_and_id", order: :desc
+    t.index ["finished_at"], name: "index_good_job_batches_on_finished_at", where: "(finished_at IS NOT NULL)"
+  end
+
+  create_table "good_job_concurrency_claims", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "job_id", null: false
+    t.uuid "locked_by_id"
+    t.integer "state", limit: 2, null: false
+    t.text "key", null: false
+    t.index ["job_id"], name: "index_good_job_concurrency_claims_on_job_id"
+    t.index ["key", "job_id"], name: "index_good_job_concurrency_claims_on_key_and_job_id", unique: true
+    t.index ["key", "state", "created_at"], name: "index_good_job_concurrency_claims_for_promotion"
+    t.index ["locked_by_id"], name: "index_good_job_concurrency_claims_on_locked_by_id", where: "(locked_by_id IS NOT NULL)"
   end
 
   create_table "good_job_executions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -344,6 +359,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.interval "duration"
     t.index ["active_job_id", "created_at"], name: "index_good_job_executions_on_active_job_id_and_created_at"
     t.index ["process_id", "created_at"], name: "index_good_job_executions_on_process_id_and_created_at"
+    t.index ["scheduled_at"], name: "index_good_job_executions_on_scheduled_at"
   end
 
   create_table "good_job_processes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -385,19 +401,32 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.text "labels", array: true
     t.uuid "locked_by_id"
     t.datetime "locked_at"
+    t.integer "lock_type", limit: 2
     t.index ["active_job_id", "created_at"], name: "index_good_jobs_on_active_job_id_and_created_at"
     t.index ["batch_callback_id"], name: "index_good_jobs_on_batch_callback_id", where: "(batch_callback_id IS NOT NULL)"
+    t.index ["batch_callback_id"], name: "index_good_jobs_on_batch_callback_id_unfinished", where: "((batch_callback_id IS NOT NULL) AND (finished_at IS NULL))"
     t.index ["batch_id"], name: "index_good_jobs_on_batch_id", where: "(batch_id IS NOT NULL)"
+    t.index ["batch_id"], name: "index_good_jobs_on_batch_id_unfinished", where: "((batch_id IS NOT NULL) AND (finished_at IS NULL))"
+    t.index ["concurrency_key", "created_at"], name: "index_good_jobs_on_concurrency_key_and_created_at"
     t.index ["concurrency_key"], name: "index_good_jobs_on_concurrency_key_when_unfinished", where: "(finished_at IS NULL)"
+    t.index ["created_at"], name: "index_good_jobs_on_created_at"
     t.index ["cron_key", "created_at"], name: "index_good_jobs_on_cron_key_and_created_at_cond", where: "(cron_key IS NOT NULL)"
-    t.index ["cron_key", "cron_at"], name: "index_good_jobs_on_cron_key_and_cron_at_cond", unique: true, where: "(cron_key IS NOT NULL)"
-    t.index ["finished_at"], name: "index_good_jobs_jobs_on_finished_at", where: "((retried_good_job_id IS NULL) AND (finished_at IS NOT NULL))"
+    t.index ["cron_key", "cron_at"], name: "index_good_jobs_on_cron_key_and_cron_at_cond", unique: true, order: { cron_at: "DESC NULLS LAST" }, where: "(cron_key IS NOT NULL)"
+    t.index ["finished_at"], name: "index_good_jobs_jobs_on_finished_at_only", where: "(finished_at IS NOT NULL)"
+    t.index ["finished_at"], name: "index_good_jobs_on_discarded", order: :desc, where: "((finished_at IS NOT NULL) AND (error IS NOT NULL))"
+    t.index ["id"], name: "index_good_jobs_on_unfinished_or_errored", where: "((finished_at IS NULL) OR (error IS NOT NULL))"
+    t.index ["job_class", "finished_at"], name: "index_good_jobs_on_discarded_job_class", where: "((finished_at IS NOT NULL) AND (error IS NOT NULL))"
+    t.index ["job_class"], name: "index_good_jobs_on_job_class"
     t.index ["labels"], name: "index_good_jobs_on_labels", where: "(labels IS NOT NULL)", using: :gin
     t.index ["locked_by_id"], name: "index_good_jobs_on_locked_by_id", where: "(locked_by_id IS NOT NULL)"
     t.index ["priority", "created_at"], name: "index_good_job_jobs_for_candidate_lookup", where: "(finished_at IS NULL)"
-    t.index ["priority", "created_at"], name: "index_good_jobs_jobs_on_priority_created_at_when_unfinished", order: { priority: "DESC NULLS LAST" }, where: "(finished_at IS NULL)"
-    t.index ["priority", "scheduled_at"], name: "index_good_jobs_on_priority_scheduled_at_unfinished_unlocked", where: "((finished_at IS NULL) AND (locked_by_id IS NULL))"
-    t.index ["queue_name", "scheduled_at"], name: "index_good_jobs_on_queue_name_and_scheduled_at", where: "(finished_at IS NULL)"
+    t.index ["priority", "scheduled_at", "id"], name: "index_good_jobs_for_candidate_dequeue_unlocked", where: "((finished_at IS NULL) AND (locked_by_id IS NULL))"
+    t.index ["priority", "scheduled_at", "id"], name: "index_good_jobs_on_priority_scheduled_at_unfinished", where: "(finished_at IS NULL)"
+    t.index ["queue_name", "priority", "created_at"], name: "index_good_jobs_dequeue_by_queue", where: "((finished_at IS NULL) AND (locked_by_id IS NULL))"
+    t.index ["queue_name", "priority", "scheduled_at"], name: "index_good_jobs_dequeue_by_queue_scheduled_at", where: "((finished_at IS NULL) AND (locked_by_id IS NULL))"
+    t.index ["queue_name", "scheduled_at", "id"], name: "index_good_jobs_on_queue_name_priority_scheduled_at_unfinished", where: "(finished_at IS NULL)"
+    t.index ["queue_name"], name: "index_good_jobs_on_queue_name"
+    t.index ["scheduled_at", "queue_name"], name: "index_good_jobs_on_scheduled_at_and_queue_name"
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
   end
 
@@ -547,6 +576,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.text "logo_base64"
     t.text "post_logout_redirect_uri"
     t.boolean "grants_autonomous_signup", default: false, null: false
+    t.text "internal_documentation"
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
@@ -588,10 +618,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.datetime "disabled_at", comment: "Date de fermeture de l'organisation"
     t.string "public_link_id", null: false
     t.boolean "online_booking_with_email", default: true, null: false, comment: "Indique si on autorise ou non les usagers à se connecter via leur adresse email lors de la prise de rendez-vous en ligne."
+    t.boolean "ami_enabled", default: false, null: false, comment: "Active le suivi des rendez-vous via l'Application Mobile Interministérielle (AMI)\n"
     t.index ["external_id", "territory_id"], name: "index_organisations_on_external_id_and_territory_id", unique: true
     t.index ["name", "territory_id"], name: "index_organisations_on_name_and_territory_id", unique: true
     t.index ["public_link_id"], name: "index_organisations_on_public_link_id", unique: true
     t.index ["territory_id"], name: "index_organisations_on_territory_id"
+  end
+
+  create_table "outlook_configs", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.text "microsoft_graph_token"
+    t.text "microsoft_graph_refresh_token"
+    t.boolean "disconnect_in_progress", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id"], name: "index_outlook_configs_on_agent_id", unique: true
   end
 
   create_table "participations", force: :cascade do |t|
@@ -672,6 +713,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "cancelled", default: false, null: false
+    t.string "visio_url_custom"
     t.index ["inviting_agent_id"], name: "index_rdv_invitations_on_inviting_agent_id"
     t.index ["lieu_id"], name: "index_rdv_invitations_on_lieu_id"
     t.index ["motif_id"], name: "index_rdv_invitations_on_motif_id"
@@ -695,12 +737,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.enum "location_type", enum_type: "location_type"
     t.bigint "oauth_application_id"
     t.text "dossier_url"
+    t.boolean "by_invitation", default: false, null: false
+    t.bigint "rdv_invitation_id"
     t.index ["lieu_id"], name: "index_rdv_plans_on_lieu_id"
     t.index ["motif_id"], name: "index_rdv_plans_on_motif_id"
     t.index ["oauth_application_id"], name: "index_rdv_plans_on_oauth_application_id"
     t.index ["planning_agent_id"], name: "index_rdv_plans_on_planning_agent_id"
     t.index ["rdv_agent_id"], name: "index_rdv_plans_on_rdv_agent_id"
     t.index ["rdv_id"], name: "index_rdv_plans_on_rdv_id"
+    t.index ["rdv_invitation_id"], name: "index_rdv_plans_on_rdv_invitation_id"
     t.index ["user_id"], name: "index_rdv_plans_on_user_id"
   end
 
@@ -847,6 +892,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
     t.bigint "operator_id"
     t.boolean "public_stats", default: true, null: false
     t.string "siret"
+    t.boolean "force_2fa_for_agents", default: false, null: false, comment: "Impose la double authentification à la connexion pour tous les agents de l'espace (cf. AgentSensitiveAccountCalculator)"
     t.index ["departement_number"], name: "index_territories_on_departement_number", where: "((departement_number)::text <> ''::text)"
     t.index ["operator_id"], name: "index_territories_on_operator_id"
   end
@@ -1022,6 +1068,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "operator_managers", "operators"
   add_foreign_key "organisations", "territories"
+  add_foreign_key "outlook_configs", "agents"
   add_foreign_key "participations", "rdvs"
   add_foreign_key "participations", "users"
   add_foreign_key "plage_ouvertures", "agents"
@@ -1037,6 +1084,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_17_124417) do
   add_foreign_key "rdv_plans", "lieux"
   add_foreign_key "rdv_plans", "motifs"
   add_foreign_key "rdv_plans", "oauth_applications"
+  add_foreign_key "rdv_plans", "rdv_invitations"
   add_foreign_key "rdv_plans", "rdvs"
   add_foreign_key "rdv_plans", "users"
   add_foreign_key "rdvs", "lieux"

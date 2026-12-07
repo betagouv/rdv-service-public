@@ -5,11 +5,10 @@ RSpec.describe "Agents API", swagger_doc: "v1/api.json" do
 
   path "/api/v1/agents" do
     get "Lister les agent·es" do
-      with_authentication
+      with_oauth_token_authentication
       with_pagination
 
       tags "Agent"
-      produces "application/json"
       operationId "getAgents"
       description "Renvoie les agent·es des organisations accessibles, de manière paginée"
 
@@ -21,11 +20,6 @@ RSpec.describe "Agents API", swagger_doc: "v1/api.json" do
       let!(:agent) { create(:agent, admin_role_in_organisations: [organisation, organisation2]) }
       let!(:agent2) { create(:agent, basic_role_in_organisations: [organisation2]) }
       let!(:agent3) { create(:agent, basic_role_in_organisations: [organisation3]) }
-
-      let(:auth_headers) { api_auth_headers_for_agent(agent) }
-      let(:"access-token") { auth_headers["access-token"].to_s }
-      let(:uid) { auth_headers["uid"].to_s }
-      let(:client) { auth_headers["client"].to_s }
 
       response 200, "Renvoie les agent·es" do
         let(:organisation_id) { organisation.id }
@@ -54,6 +48,50 @@ RSpec.describe "Agents API", swagger_doc: "v1/api.json" do
       end
 
       it_behaves_like "an endpoint that returns 401 - unauthorized"
+    end
+
+    post "Inviter un agent" do
+      with_oauth_token_authentication
+
+      tags "Agent"
+      operationId "inviteAgent"
+      description "Invite un agent dans une ou plusieurs organisations. Si l'agent invité n'a pas encore de compte, il sera créé à la volée."
+
+      parameter(
+        name: :params,
+        in: :body,
+        schema: {
+          type: :object,
+          properties: {
+            organisation_ids: { type: :array,
+                                description: <<~DESCRIPTION,
+                                  Un tableau d'ids des organisations dans lesquelles l'agent sera invité.
+                                  L'agent qui envoie l'invitation doit avoir les droits d'administatrion de toutes ces organisations pour que l'appel fonctionne.", example: [1234, 1235],
+                                DESCRIPTION
+            },
+            email: { type: :string, description: "L'adresse email de l'agent à inviter.", example: "francis.factice@exemple.gouv.fr" },
+            access_level: { type: :string, description: "Le nouveau de permission de l'agent à inviter. Les valeurs autorisées sont #{AgentRole::ACCESS_LEVELS.join(' ou ')}." },
+          },
+        }
+      )
+
+      response 201, "Invite et renvoie un agent" do
+        let!(:organisation) { create(:organisation) }
+        let!(:agent) { create(:agent, admin_role_in_organisations: [organisation]) }
+
+        let(:params) do
+          {
+            email: "francis.factice@exemple.gouv.fr",
+            organisation_ids: [organisation.id],
+            access_level: "basic",
+          }
+        end
+
+        run_test!
+        specify do
+          expect(Agent.last).to have_attributes(email: "francis.factice@exemple.gouv.fr")
+        end
+      end
     end
   end
 end

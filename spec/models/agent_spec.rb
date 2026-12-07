@@ -41,28 +41,63 @@ RSpec.describe Agent, type: :model do
 
     it "delete associations" do
       territory = create(:territory)
-      create(:agent_territorial_access_right, :territory_admin, territory: territory, agent: create(:agent)) # le territory doit avoir au moins un admin
+      create(:agent_territorial_access_right, :territory_admin, territory:, agent: create(:agent)) # le territory doit avoir au moins un admin
       agent = create(:agent, basic_role_in_organisations: [])
 
-      create(:absence, agent: agent)
-      create(:plage_ouverture, agent: agent)
+      create(:rdv, agents: [agent])
+      create(:absence, agent:)
+      create(:plage_ouverture, agent:)
       agent.services << create(:service)
-      create(:agent_territorial_access_right, agent: agent)
-      create(:agent_territorial_access_right, :territory_admin, agent: agent, territory: territory)
+      create(:agent_territorial_access_right, agent:)
+      create(:agent_territorial_access_right, :territory_admin, agent:, territory:)
       agent.teams << create(:team)
-      create(:referent_assignation, agent: agent)
-      create(:sector_attribution, :level_agent, agent: agent)
+      create(:referent_assignation, agent:)
+      create(:sector_attribution, :level_agent, agent:)
+      create(:export, agent:)
 
       agent.soft_delete
       agent.reload
 
-      expect(agent.absences).to be_empty
-      expect(agent.plage_ouvertures).to be_empty
-      expect(agent.services).to be_empty
-      expect(agent.agent_territorial_access_rights).to be_empty
-      expect(agent.teams).to be_empty
-      expect(agent.referent_assignations).to be_empty
-      expect(agent.sector_attributions).to be_empty
+      expect(agent.rdvs.count).to eq(1)
+      expect(agent.absences.count).to eq(0)
+      expect(agent.plage_ouvertures.count).to eq(0)
+      expect(agent.services.count).to eq(0)
+      expect(agent.agent_territorial_access_rights.count).to eq(0)
+      expect(agent.teams.count).to eq(0)
+      expect(agent.referent_assignations.count).to eq(0)
+      expect(agent.sector_attributions.count).to eq(0)
+      expect(agent.exports.count).to eq(0)
+    end
+  end
+
+  describe "#destroy" do
+    it "deletes associations as well" do
+      territory = create(:territory)
+      create(:agent_territorial_role, territory:, agent: create(:agent)) # le territory doit avoir au moins un admin
+      agent = create(:agent, basic_role_in_organisations: [])
+
+      create(:absence, agent:)
+      create(:plage_ouverture, agent:)
+      agent.services << create(:service)
+      create(:agent_territorial_access_right, agent:)
+      create(:agent_territorial_role, agent:, territory:)
+      agent.teams << create(:team)
+      create(:referent_assignation, agent:)
+      create(:sector_attribution, :level_agent, agent:)
+      create(:export, agent:)
+
+      agent.destroy
+      expect(agent).to be_destroyed
+
+      expect(agent.absences.count).to eq(0)
+      expect(agent.plage_ouvertures.count).to eq(0)
+      expect(agent.services.count).to eq(0)
+      expect(agent.agent_territorial_access_rights.count).to eq(0)
+      expect(agent.territorial_roles.count).to eq(0)
+      expect(agent.teams.count).to eq(0)
+      expect(agent.referent_assignations.count).to eq(0)
+      expect(agent.sector_attributions.count).to eq(0)
+      expect(agent.exports.count).to eq(0)
     end
   end
 
@@ -110,31 +145,6 @@ RSpec.describe Agent, type: :model do
     it "return Validay Martine" do
       agent = build(:agent, last_name: "Validay", first_name: "Martine")
       expect(agent.to_s).to eq("Martine Validay")
-    end
-  end
-
-  describe "#should_link_pro_connect_for_visio?" do
-    it "retourne true si l'agent n'est pas connecté à ProConnect et a un motif visio" do
-      agent = create(:agent, pro_connect_openid_sub: nil)
-      motif = create(:motif, location_type: :visio)
-      create(:plage_ouverture, agent: agent, motifs: [motif])
-
-      expect(agent.should_link_pro_connect_for_visio?).to be true
-    end
-
-    it "retourne false si l'agent est déjà connecté à ProConnect" do
-      agent = create(:agent, pro_connect_openid_sub: "some-sub")
-      motif = create(:motif, location_type: :visio)
-      create(:plage_ouverture, agent: agent, motifs: [motif])
-
-      expect(agent.should_link_pro_connect_for_visio?).to be false
-    end
-
-    it "retourne false si l'agent n'a pas de motif visio" do
-      agent = create(:agent, pro_connect_openid_sub: nil)
-      create(:plage_ouverture, agent: agent)
-
-      expect(agent.should_link_pro_connect_for_visio?).to be false
     end
   end
 

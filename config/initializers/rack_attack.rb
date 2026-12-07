@@ -27,9 +27,38 @@ class Rack::Attack
     end
   end
 
-  throttle("saisie de code de connexion agent - throttling par email", limit: Rails.env.test? ? 2 : 60, period: 10.minutes) do |request|
-    if request.path.match(%r{agents/sessions_by_code}) && request.post? && request.params.dig("login_code", "email").present?
-      request.params.dig("login_code", "email")
+  throttle("saisie de code de connexion agent - throttling par agent en attente de connexion", limit: Rails.env.test? ? 2 : 60, period: 10.minutes) do |request|
+    if request.path.match(%r{agents/sign_in_code_verification}) && request.post?
+      request.session[Agents::SignInCodeVerificationsController::SESSION_AGENT_ID_KEY]
+    end
+  end
+
+  throttle("connexion agent par mot de passe - throttling par email", limit: Rails.env.test? ? 2 : 30, period: 10.minutes) do |request|
+    if request.path_without_format == "/agents/sign_in" && request.post? && request.params.dig("agent", "email").present?
+      request.params.dig("agent", "email").to_s.strip.downcase
+    end
+  end
+
+  throttle("connexion agent par mot de passe - throttling par IP", limit: Rails.env.test? ? 2 : 300, period: 10.minutes) do |request|
+    request.ip if request.path_without_format == "/agents/sign_in" && request.post?
+  end
+
+  throttle("connexion agent par l'API dépréciée - throttling par email", limit: Rails.env.test? ? 2 : 30, period: 10.minutes) do |request|
+    next unless request.path_without_format == "/api/v1/auth/sign_in" && request.post?
+
+    # L'API reçoit du JSON, que Rack::Request#params ne parse pas
+    ActionDispatch::Request.new(request.env).request_parameters["email"].to_s.strip.downcase.presence
+  rescue ActionDispatch::Http::Parameters::ParseError
+    nil
+  end
+
+  throttle("connexion agent par l'API dépréciée - throttling par IP", limit: Rails.env.test? ? 2 : 300, period: 10.minutes) do |request|
+    request.ip if request.path_without_format == "/api/v1/auth/sign_in" && request.post?
+  end
+
+  throttle("saisie de code de vérification 2FA agent - throttling par agent connecté", limit: Rails.env.test? ? 2 : 60, period: 10.minutes) do |request|
+    if request.path.match(%r{agents/two_factor_verification}) && request.post?
+      request.session["warden.user.agent.key"]&.first&.first
     end
   end
 
@@ -44,7 +73,7 @@ class Rack::Attack
                   (path == "/prendre_rdv" && request.params["invitation_token"].present?) || # search#search_rdv
                   (path.match?(%r{\A/users/rdvs/[^/]+\z}) && request.params["invitation_token"].present?) ||
                   (path.match?(%r{\A/users/rdvs/[^/]+/creneaux\z}) && request.params["invitation_token"].present?) ||
-                  (path.match?(%r{\A/users/rdvs/[^/]+/visio\z}) && request.params["invitation_token"].present?)
+                  (path.match?(%r{\A/users/rdvs/[^/]+/visio\z}) && request.params["invitation_token"].present?) # REMOVE AFTER 03/02/2027 (users/rdvs#visio)
   end
 
   Rack::Attack.throttled_responder = lambda do |request|

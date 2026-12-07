@@ -11,6 +11,7 @@ module Rdv::VisioConcern
     zoom.us
     meet.jit.si
     kmeet.infomaniak.com
+    webex.com
   ].freeze
 
   VISIO_URL_TYPES = %w[default custom].freeze
@@ -19,34 +20,32 @@ module Rdv::VisioConcern
     validates :visio_url_type, inclusion: { in: VISIO_URL_TYPES }
     validates :visio_url_custom, presence: true, if: -> { visio_url_type == "custom" }
     validate :validate_visio_url_custom, if: -> { visio_url_custom.present? }
+
+    # Le jeton Menshen ne dépend pas de la session : le salon peut être créé quel que soit l'auteur du RDV (usager, autre agent, API…)
+    after_create_commit :enqueue_visio_room_creation, if: :visio_room_creation_needed?
   end
 
+  def visio_room_creation_needed?
+    motif.visio? && visio_url_custom.blank? && not_cancelled? && !ENV["VISIO_NUMERIQUE_DISABLED"] &&
+      agents.with_valid_menshen_access_token.exists?
+  end
+
+  # Webconf a fermé : sans URL custom (générée via Visio ou fournie par l'agent), il n'y a pas encore de lien
+  # Il faudra certainement refacto cette méthode à terme
   def visio_url
-    if !motif.visio?
-      nil
-    elsif visio_url_custom.present?
-      visio_url_custom
-    else
-      # webconf = Jitsi et Jitsi n'autorise pas les - et _ dans les liens de visio
-      "https://webconf.numerique.gouv.fr/RdvServicePublic#{uuid}".gsub(/[-_]/, "")
-    end
+    visio_url_custom.presence if motif.visio?
   end
 
   # On préfère renvoyer un lien stable vers le RDV (qui redirige vers visio_url) plutôt que le lien
   # de visio en direct. Cela permet de gérer les changements de fournisseurs de visio,
   # et de ne pas casser les liens envoyés par email.
-  def visio_join_url(recipient = users.first)
-    case recipient
-    when User
-      token = recipient.participation_for(self)&.restricted_auth_token
-      return visio_url if token.blank?
+  # Le lien contient un token qui ne donne accès qu'à la visio : il fonctionne même si la notification est transférée.
+  def visio_join_url
+    Rails.application.routes.url_helpers.visio_from_token_url(signed_id(purpose: :visio), host: domain.host_name)
+  end
 
-      Rails.application.routes.url_helpers.visio_users_rdv_url(self, invitation_token: token, host: domain.host_name)
-    when Agent
-      Rails.application.routes.url_helpers.visio_agents_rdv_url(self, host: domain.host_name)
-    else
-      visio_url
-    end
+  def enqueue_visio_room_creation
+    Rdvs::CreateVisioRoomJob.perform_later(rdv_id: id)
   end
 
   def validate_visio_url_custom

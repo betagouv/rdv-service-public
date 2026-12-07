@@ -3,6 +3,10 @@ module Caldav
     queue_as :latency_5m
     include ExtendedRetryStrategyConcern
 
+    after_enqueue do |job|
+      job.arguments.first.caldav_config&.update!(caldav_disconnect_started_at: Time.zone.now)
+    end
+
     def perform(agent)
       Sentry.set_user({ id: agent.id, role: "Agent", email: agent.email })
 
@@ -11,6 +15,7 @@ module Caldav
       mass_destroy_events(agent)
 
       ExternalCalendarEvent.where(agent:).delete_all
+      AgendaChannel.broadcast_to(agent.id, model: "ExternalCalendarEvent")
 
       agent.caldav_config.destroy!
     end

@@ -45,6 +45,7 @@ class Organisation < ApplicationRecord
   validates :name, presence: true, uniqueness: { scope: :territory }
   validates :external_id, uniqueness: { scope: :territory, allow_nil: true }
   validate :validate_organisation_phone_number
+  validate :validate_website_url
   validate :validate_at_least_one_user_authentication_type
   validates :time_zone,
             presence: true,
@@ -60,7 +61,7 @@ class Organisation < ApplicationRecord
   scope :attributed_to_sectors, lambda { |sectors:, most_relevant: false|
     attributions = SectorAttribution
       .level_organisation
-      .where(sector_id: sectors.pluck(:id))
+      .where(sector_id: sectors.select(:id))
 
     # if most relevant we take the attributions from the sector with the least
     # attributed organisations
@@ -117,6 +118,9 @@ class Organisation < ApplicationRecord
     Phonelib.parse(phone_number).national
   end
 
+  # cet alias nous a permis de valider progressivement le champ, et est plus explicite que le nom de la colonne
+  def website_url = website
+
   def sectorized?
     sector_attributions.any? && motifs.active.sectorized.any?
   end
@@ -131,5 +135,16 @@ class Organisation < ApplicationRecord
     return if online_booking_with_email || online_booking_for_particuliers || online_booking_for_professionnels
 
     errors.add(:base, "Vous devez autoriser au moins un mode d'authentification.")
+  end
+
+  def validate_website_url
+    return if website.blank?
+
+    uri = URI.parse(website)
+    return if uri.is_a?(URI::HTTP) && uri.host.present?
+
+    errors.add(:website, :invalid)
+  rescue URI::InvalidURIError
+    errors.add(:website, :invalid)
   end
 end

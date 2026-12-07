@@ -10,6 +10,8 @@ class RdvInvitation < ApplicationRecord
   belongs_to :lieu, optional: true
   belongs_to :rdv, optional: true
 
+  has_one :rdv_plan, dependent: :destroy
+
   # Delegates
   delegate :organisation, to: :motif
 
@@ -27,12 +29,16 @@ class RdvInvitation < ApplicationRecord
   scope :pending, -> { where(rdv_id: nil, cancelled: false) }
 
   def creneaux_search(starts_at)
-    CreneauxSearch::ForUser.new(
+    @creneaux_search ||= CreneauxSearch::ForUser.new(
       motif: motif,
       lieu: lieu,
       user: user,
       date_range: starts_at..(starts_at + 6.days)
     )
+  end
+
+  def next_available_date
+    creneaux_search(Time.zone.now).next_availability&.starts_at&.to_date
   end
 
   def create_rdv_and_notify(starts_at:)
@@ -55,7 +61,8 @@ class RdvInvitation < ApplicationRecord
 
     RdvInvitation.transaction do
       rdv = Rdv.create(
-        motif:, organisation:, lieu:, starts_at:,
+        motif:, organisation:, starts_at:, visio_url_custom:,
+        lieu: creneau.lieu,
         ends_at: starts_at + motif.default_duration_in_min.minutes,
         agents: [creneau.agent],
         users: [user],
@@ -63,6 +70,10 @@ class RdvInvitation < ApplicationRecord
       )
 
       if rdv.persisted?
+        if rdv_plan.present?
+          rdv_plan.update(rdv_id: rdv.id)
+        end
+
         update(rdv: rdv)
         Notifiers::RdvCreated.perform_with(rdv, user)
       end

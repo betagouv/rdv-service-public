@@ -5,11 +5,9 @@ class Service < ApplicationRecord
   # Attributes
   auto_strip_attributes :name, :short_name
 
-  SECRETARIAT = "Secrétariat".freeze
   SERVICE_SOCIAL = "Service social".freeze
   PMI = "PMI (Protection Maternelle Infantile)".freeze
   CONSEILLER_NUMERIQUE = "Conseiller Numérique".freeze
-  MAIRIE = "Mairie".freeze
 
   # Relations
   has_many :agent_services, dependent: :restrict_with_error
@@ -26,11 +24,9 @@ class Service < ApplicationRecord
   # Scopes
   default_scope { order(Arel.sql("unaccent(LOWER(services.name))")) }
 
-  ## -
+  scope :filter_by_name, ->(filter) { where(%[unaccent("#{table_name}"."name") ILIKE ?], "%#{filter}%").or(where(%[unaccent("#{table_name}"."short_name") ILIKE ?], "%#{filter}%")) }
 
-  def secretariat?
-    name == SECRETARIAT
-  end
+  ## -
 
   def service_social?
     name == SERVICE_SOCIAL
@@ -42,10 +38,6 @@ class Service < ApplicationRecord
 
   def conseiller_numerique?
     name == CONSEILLER_NUMERIQUE
-  end
-
-  def mairie?
-    name == MAIRIE
   end
 
   def user_field_groups

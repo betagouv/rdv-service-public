@@ -1,7 +1,5 @@
-L'API de RDV Service Public permet à nos partenaires, comme par exemple Démarches Simplifiées et RDV Insertion, d'ajouter de la gestion de rendez-vous dans leurs applications métier.
+L'API de RDV Service Public permet à nos partenaires, comme par exemple Démarche Numérique et RDV Insertion, d'ajouter de la gestion de rendez-vous dans leurs applications métier.
 Elle peut aussi être utilisée pour synchroniser les calendriers des agents de votre administration avec ceux qu'ils ont sur leur compte RDV Service Public.
-
-L'API est disponible pour nos trois marques : RDV Service Public, RDV Solidarités, et RDV Aide Numérique.
 
 Toutes les fonctionnalités de l'application ne sont pas encore disponibles via l’API. Contactez-nous si vous avez besoin de fonctionnalités qui ne sont pas encore présentes.
 
@@ -22,16 +20,27 @@ Les paramètres doivent respecter les formats suivants :
 - `DATE` : "YYYY-MM-DD" par exemple : "2021-10-21"
 - `TIME` : H:m[:s], par exemple : "10:30"
 
-# Routes
+# Authentification par OAuth 2.0
 
-Pour la version production, les requêtes doivent être adressées à https://www.rdv-solidarites.fr et non à https://rdv-solidarites.fr.
+Presque tous les points de terminaison de l'API sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.
+Nous proposons uniquement l'authentification via le [protocole standard OAuth 2.0 (documentation en anglais)](https://oauth.net/2/).
 
-Pour la version démo, les requêtes doivent être adressées à https://demo.rdv-solidarites.fr.
+Pour utiliser l’API via OAuth 2.0, voici les grandes étapes :
+- [Nous contacter](https://rdv.anct.gouv.fr/aide/demande_support/new?role=agent&sujet=OAuth) en nous fournissant l'URI de redirection (`redirect_uri`) de votre application, c'est-à-dire l'URL vers laquelle l'agent sera renvoyé après son consentement. Vous pouvez aussi nous fournir un nom à afficher aux agents et un logo.
+- Nous créons alors pour vous une application OAuth (appelée *client* dans la spécification OAuth 2.0) et nous vous envoyons ses identifiants : le `client_id` et le `client_secret`.
+- Vous implémentez le flux *Authorization Code* (`grant_type=authorization_code`), le seul flux activé chez nous :
+    - `GET/POST /oauth/authorize` — page d'autorisation : après consentement de l'agent, il est renvoyé vers votre `redirect_uri` avec un code d'autorisation (`code`)
+    - `POST /oauth/token` — échange du code d'autorisation contre un jeton d'accès (`access_token`) et un `refresh_token`
+      La requête doit être envoyée en `application/x-www-form-urlencoded` avec `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id` et `client_secret`
+    - `POST /oauth/revoke` — révocation d'un jeton
+    - `GET /oauth/token/info` — informations sur le jeton présenté
+- Vous appelez ensuite l'API en passant le jeton dans le header `Authorization: Bearer <access_token>`
 
-# Authentification par OAuth
+Tous les jetons sont délivrés avec le scope `write`.
 
-Presque tous les points de terminaison sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.
-Le mode d'authentification recommandé est via le protocole d'OAuth 2.0. Vous pouvez contacter notre équipe technique via le formulaire de contact de l'application pour demander la création d'une application OAuth.
+**À noter :**
+Si vous avez surtout besoin d'être notifié des changements (création, modification, suppression de RDV, plages d'ouvertures, absences ou usagers), notre système de webhooks est plus adapté qu'un appel régulier à l'API : nous envoyons une notification HTTP POST vers votre service à chaque événement.
+Voir la [documentation dédiée aux webhooks](https://github.com/betagouv/rdv-service-public/blob/production/docs/api/webhooks/api-notifications-webhooks.md).
 
 ## Permissions
 
@@ -97,150 +106,10 @@ L'API est susceptible de retourner les codes suivants :
 
 En cas d'erreur reconnue par le système (par exemple erreur 422), les champs suivants seront présents dans la réponse pour vous informer sur les problèmes :
 
-- `errors` : [ERREUR] : liste d'erreurs groupées par attribut problèmatique au format machine
-- `error_messages` : [ERREUR] : idem mais dans un format plus facilement lisible.
+- `errors` : liste d'erreurs groupées par attribut problèmatique au format machine
+- `error_messages` : idem mais dans un format plus facilement lisible.
 
 # Principes fonctionnels
 
-- Les statuts des RDV et des participants.
-
-Le statut du RDV (status) est un statut général. **Il n'est pas représentatif des statuts individuels des usagers.**
-
-**Chaque participant au RDV a son propre statut de participation porté par l'association `participations` du RDV.**
-
-Pour les RDV avec l'attribut collectif à false les statuts du/des participants et du RDV seront tous identiques. (dans l'exemple suivant : `seen`)
-
-Il est conseillé malgrés tout d'utiliser les statuts des participants (dans `participations`) quelque soit le type de rdv.
-
-```rb
-{
-  "rdvs": [
-    {
-      "id": 8,
-      "collectif": false,
-      "status": "seen",
-      "participations": [
-        {
-          "id": 8,
-          "status": "seen",
-          "user": {
-            "id": 10,
-            "first_name": "Tristan",
-            "last_name": "LEROUX",
-          }
-        },
-        {
-          "id": 9,
-          "status": "seen",
-          "user": {
-            "id": 11,
-            "first_name": "Marie",
-            "last_name": "LEROUX",
-          }
-        }
-      ],
-      "participations": [
-        {
-          "id": 8,
-          "status": "seen",
-          "user": {
-            "id": 10,
-            "first_name": "Tristan",
-            "last_name": "LEROUX",
-          }
-        },
-        {
-          "id": 9,
-          "status": "seen",
-          "user": {
-            "id": 11,
-            "first_name": "Marie",
-            "last_name": "LEROUX",
-          }
-        }
-      ],
-      "users_count": 2,
-    }
-  ],
-}
-```
-
-Pour les RDV avec l'attribut collectif à true les statuts du/des participants peuvent être différents.
-
-Ici, le RDV a un status `seen` mais les 3 participants ont des status de participation différents.
-- Tristan Leroux s'est présenté au RDV collectif : `seen`
-- Roger Lapin ne s'est pas présenté et n'a pas annulé : `noshow`
-- Marie Dupont a annulé sa venue : `excused`
-
-`users_count` représente le nombre d'inscrits au RDV en temps réél (Tous les statuts hors `revoked` et `excused`)
-
-```rb
-{
-  "rdvs": [
-    {
-      "id": 8,
-      "collectif": true,
-      "status": "seen",
-      "participations": [
-        {
-          "id": 8,
-          "status": "seen",
-          "user": {
-            "id": 10,
-            "first_name": "Tristan",
-            "last_name": "LEROUX",
-          }
-        },
-        {
-          "id": 9,
-          "status": "noshow",
-          "user": {
-            "id": 11,
-            "first_name": "Roger",
-            "last_name": "LAPIN",
-          }
-        },
-        {
-          "id": 7,
-          "status": "excused",
-          "user": {
-            "id": 12,
-            "first_name": "Marie",
-            "last_name": "DUPONT",
-          }
-        },
-      ],
-      "participations": [
-        {
-          "id": 8,
-          "status": "seen",
-          "user": {
-            "id": 10,
-            "first_name": "Tristan",
-            "last_name": "LEROUX",
-          }
-        },
-        {
-          "id": 9,
-          "status": "noshow",
-          "user": {
-            "id": 11,
-            "first_name": "Roger",
-            "last_name": "LAPIN",
-          }
-        },
-        {
-          "id": 7,
-          "status": "excused",
-          "user": {
-            "id": 12,
-            "first_name": "Marie",
-            "last_name": "DUPONT",
-          }
-        },
-      ],
-      "users_count": 2,
-    }
-  ],
-}
-```
+Dans le cadre des rendez-vous collectifs, chaque participation a un statut, qui peut etre différent de celui du rendez-vous.
+Pour plus d'information, voir https://github.com/betagouv/rdv-service-public/blob/production/docs/api/v1/statuts.md.

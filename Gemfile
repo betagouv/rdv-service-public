@@ -1,14 +1,14 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "3.4.10"
+ruby "3.4.13"
 
 # Full-stack web application framework.
-gem "rails", "8.0.5.1"
+gem "rails", "8.1.4.1"
 # Deliver assets for Rails
 gem "propshaft"
 # Puma is a simple, fast, threaded, and highly parallel HTTP 1.1 server for Ruby/Rack applications
-gem "puma"
+gem "puma", "< 8.0"
 # Bundle and transpile JavaScript in Rails with esbuild, rollup.js, or Webpack.
 gem "jsbundling-rails"
 # Boot large ruby/rails apps faster
@@ -76,14 +76,13 @@ gem "omniauth-rails_csrf_protection"
 # OO authorization for Rails
 gem "pundit"
 # Token based authentication for rails. Uses Devise + OmniAuth.
-# until this is released on rubygems: https://github.com/lynndylanhurley/devise_token_auth/pull/1675
-gem "devise_token_auth", git: "https://github.com/lynndylanhurley/devise_token_auth", ref: "bcdc3a5"
+gem "devise_token_auth", "1.3.0"
 # List of frequently used passwords
 gem "common_french_passwords"
 
 # Jobs
 # A multithreaded, Postgres-based ActiveJob backend for Ruby on Rails
-gem "good_job", "3.27.4"
+gem "good_job", "4.22.1"
 
 # JSON serialization and queries
 
@@ -127,9 +126,9 @@ gem "groupdate", "~> 6.1"
 gem "rails_autolink"
 # ActionView helper to render currently active links
 gem "active_link_to"
-gem "dsfr-assets", "~> 1.14.2"
-gem "dsfr-view-components", "~> 5.0.0"
-gem "dsfr-form_builder", "= 0.0.14" # On fixe la version tant qu’on est pas en 1.0
+gem "dsfr-assets"
+gem "dsfr-view-components"
+gem "dsfr-form_builder", "= 0.0.15" # On fixe la version tant qu’on est pas en 1.0
 
 # Easily create styled HTML emails in Rails.
 gem "premailer-rails" # Mail formatting
@@ -178,6 +177,9 @@ group :development do
 
   #  Hot reload
 
+  # Rechargement automatique du navigateur en dev (CSS hot-swap, re-rendu des vues Slim)
+  gem "hotwire-livereload"
+
   # Rails application preloader
   gem "spring", require: false
   # Listen to file modifications
@@ -190,7 +192,7 @@ group :development do
   # Security vulnerability scanner for Ruby on Rails.
   gem "brakeman", require: false
   # Automatic Ruby code style checking tool.
-  gem "rubocop", require: false
+  gem "rubocop",  "= 1.92.1", require: false
   # Code style checking for RSpec files
   gem "rubocop-rspec", require: false
   # Automatic Rails code style checking tool.
@@ -221,6 +223,8 @@ group :development do
   gem "letter_opener_web" # Saves sent emails and serves them on /letter_opener
   # Entity-relationship diagram for your Rails models.
   gem "rails-erd", require: false # Keeps docs/domain_model.svg up-to-date. See .erdconfig
+  # Patch-level verification for Bundler
+  gem "bundler-audit"
 end
 
 group :development, :test do

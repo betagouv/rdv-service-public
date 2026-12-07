@@ -3,26 +3,9 @@
   "info": {
     "title": "API de RDV Service Public",
     "version": "v1",
-    "description": "L'API de RDV Service Public permet à nos partenaires, comme par exemple Démarches Simplifiées et RDV Insertion, d'ajouter de la gestion de rendez-vous dans leurs applications métier.\nElle peut aussi être utilisée pour synchroniser les calendriers des agents de votre administration avec ceux qu'ils ont sur leur compte RDV Service Public.\n\nL'API est disponible pour nos trois marques : RDV Service Public, RDV Solidarités, et RDV Aide Numérique.\n\nToutes les fonctionnalités de l'application ne sont pas encore disponibles via l’API. Contactez-nous si vous avez besoin de fonctionnalités qui ne sont pas encore présentes.\n\n# Requêtes\n\nL'API adhère aux principes REST :\n\n- requêtes `GET` : lecture sans modification\n- requêtes `POST` : création de nouvelle ressource\n- requêtes `PATCH` : mise à jour d'une ressource existante\n- requêtes `DELETE` : suppression d'une ressource\n\nLes paramètres des requêtes `GET` doivent être envoyés via les query string de la requête.\n\nLes paramètres des requêtes `POST` doivent être transmis dans le corps de la requête sous un format JSON valide, et doivent contenir le header `Content-Type: application/json`.\n\nLes paramètres doivent respecter les formats suivants :\n- `DATE` : \"YYYY-MM-DD\" par exemple : \"2021-10-21\"\n- `TIME` : H:m[:s], par exemple : \"10:30\"\n\n# Routes\n\nPour la version production, les requêtes doivent être adressées à https://www.rdv-solidarites.fr et non à https://rdv-solidarites.fr.\n\nPour la version démo, les requêtes doivent être adressées à https://demo.rdv-solidarites.fr.\n\n# Authentification par OAuth\n\nPresque tous les points de terminaison sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.\nLe mode d'authentification recommandé est via le protocole d'OAuth 2.0. Vous pouvez contacter notre équipe technique via le formulaire de contact de l'application pour demander la création d'une application OAuth.\n\n## Permissions\n\nLes rôles et permissions des agents sont les mêmes via l'API que depuis l'interface web.\n\nC'est à dire que les agents classiques ont accès à leur service uniquement, les agents du service secrétariat peuvent accéder aux agendas des agents des autres services, les agents admin ont accès à toute l'organisation, etc.\n\nPar défaut, les requêtes en lecture n'appliquent aucun filtre et retourneront toutes les ressources auxquelles a accès l'agent connecté. Par exemple si un agent admin fait une requête pour accéder à la liste des absences sans filtre, l'API retournera toutes les absences de tous les agents appartenant aux organisations dont fait partie cet agent admin, ce qui peut faire beaucoup.\n\n\n\n# Sérialisation\n\nL'API supporte uniquement le format JSON. Toutes les réponses envoyées par l'API contiendront le header `Content-Type: application/json` et leur contenu est présent dans le body dans un format JSON à désérialiser.\n\n# Pagination des réponses par listes\n\nTous les points de terminaison qui retournent des listes sont paginés. De manière générale, tout point de terminaison qui retourne une liste peut retourner une liste vide.\n\n## Paramètres\n\nLe paramètre (optionnel) `page` permet d'accéder à une page donnée. Sauf précision contraire dans la documentation d'un point de terminaison donné, on retrouve 100 éléments par page.\n\n## Résultats\n\nLa réponse contient en outre un objet meta qui indique le nombre total de pages et d’items, par exemple :\n\n```rb\n{\n  […],\n  \"meta\": {\n      \"current_page\": 1,\n      \"total_count\": 112,\n      \"total_pages\": 2\n  }\n}\n```\n\n# Dépréciations\n\n**ATTENTION le champ `created_by` des `rdvs` et des `participations` est déprécié au profit du champ `created_by_type`.**\n\nL'authentification via l'endpoint api/v1/auth/sign_in` en passant en paramètres JSON l'email et le mot de passe de l'agent est dépréciée en faveur de l'OAuth.\n\n\n# Codes de retour\n\nL'API est susceptible de retourner les codes suivants :\n\n| Code  | Nom                   | Description                                                                   |\n| ----  | --------              | --------                                                                      |\n| `200` | Success               | Succès                                                                        |\n| `204` | No Content            | Succès mais la réponse ne contient pas de données (exemple : suppression)     |\n| `400` | Bad Request           | La requête est invalide                                                       |\n| `401` | Unauthorized          | L'authentification a échoué                                                   |\n| `403` | Forbidden             | Droits insuffisants pour réaliser l'action demandée                           |\n| `404` | Not Found             | La ressource est introuvable                                                  |\n| `422` | Unprocessable Entity  | La donnée transmise est mal formattée                                         |\n| `429` | Too Many Requests     | Trop de requêtes ont été effectuées                                           |\n| `500` | Internal Server Error | Une erreur serveur produite (l'équipe technique est notifiée automatiquement) |\n\n# Erreurs\n\nEn cas d'erreur reconnue par le système (par exemple erreur 422), les champs suivants seront présents dans la réponse pour vous informer sur les problèmes :\n\n- `errors` : [ERREUR] : liste d'erreurs groupées par attribut problèmatique au format machine\n- `error_messages` : [ERREUR] : idem mais dans un format plus facilement lisible.\n\n# Principes fonctionnels\n\n- Les statuts des RDV et des participants.\n\nLe statut du RDV (status) est un statut général. **Il n'est pas représentatif des statuts individuels des usagers.**\n\n**Chaque participant au RDV a son propre statut de participation porté par l'association `participations` du RDV.**\n\nPour les RDV avec l'attribut collectif à false les statuts du/des participants et du RDV seront tous identiques. (dans l'exemple suivant : `seen`)\n\nIl est conseillé malgrés tout d'utiliser les statuts des participants (dans `participations`) quelque soit le type de rdv.\n\n```rb\n{\n  \"rdvs\": [\n    {\n      \"id\": 8,\n      \"collectif\": false,\n      \"status\": \"seen\",\n      \"participations\": [\n        {\n          \"id\": 8,\n          \"status\": \"seen\",\n          \"user\": {\n            \"id\": 10,\n            \"first_name\": \"Tristan\",\n            \"last_name\": \"LEROUX\",\n          }\n        },\n        {\n          \"id\": 9,\n          \"status\": \"seen\",\n          \"user\": {\n            \"id\": 11,\n            \"first_name\": \"Marie\",\n            \"last_name\": \"LEROUX\",\n          }\n        }\n      ],\n      \"participations\": [\n        {\n          \"id\": 8,\n          \"status\": \"seen\",\n          \"user\": {\n            \"id\": 10,\n            \"first_name\": \"Tristan\",\n            \"last_name\": \"LEROUX\",\n          }\n        },\n        {\n          \"id\": 9,\n          \"status\": \"seen\",\n          \"user\": {\n            \"id\": 11,\n            \"first_name\": \"Marie\",\n            \"last_name\": \"LEROUX\",\n          }\n        }\n      ],\n      \"users_count\": 2,\n    }\n  ],\n}\n```\n\nPour les RDV avec l'attribut collectif à true les statuts du/des participants peuvent être différents.\n\nIci, le RDV a un status `seen` mais les 3 participants ont des status de participation différents.\n- Tristan Leroux s'est présenté au RDV collectif : `seen`\n- Roger Lapin ne s'est pas présenté et n'a pas annulé : `noshow`\n- Marie Dupont a annulé sa venue : `excused`\n\n`users_count` représente le nombre d'inscrits au RDV en temps réél (Tous les statuts hors `revoked` et `excused`)\n\n```rb\n{\n  \"rdvs\": [\n    {\n      \"id\": 8,\n      \"collectif\": true,\n      \"status\": \"seen\",\n      \"participations\": [\n        {\n          \"id\": 8,\n          \"status\": \"seen\",\n          \"user\": {\n            \"id\": 10,\n            \"first_name\": \"Tristan\",\n            \"last_name\": \"LEROUX\",\n          }\n        },\n        {\n          \"id\": 9,\n          \"status\": \"noshow\",\n          \"user\": {\n            \"id\": 11,\n            \"first_name\": \"Roger\",\n            \"last_name\": \"LAPIN\",\n          }\n        },\n        {\n          \"id\": 7,\n          \"status\": \"excused\",\n          \"user\": {\n            \"id\": 12,\n            \"first_name\": \"Marie\",\n            \"last_name\": \"DUPONT\",\n          }\n        },\n      ],\n      \"participations\": [\n        {\n          \"id\": 8,\n          \"status\": \"seen\",\n          \"user\": {\n            \"id\": 10,\n            \"first_name\": \"Tristan\",\n            \"last_name\": \"LEROUX\",\n          }\n        },\n        {\n          \"id\": 9,\n          \"status\": \"noshow\",\n          \"user\": {\n            \"id\": 11,\n            \"first_name\": \"Roger\",\n            \"last_name\": \"LAPIN\",\n          }\n        },\n        {\n          \"id\": 7,\n          \"status\": \"excused\",\n          \"user\": {\n            \"id\": 12,\n            \"first_name\": \"Marie\",\n            \"last_name\": \"DUPONT\",\n          }\n        },\n      ],\n      \"users_count\": 2,\n    }\n  ],\n}\n```\n"
+    "description": "L'API de RDV Service Public permet à nos partenaires, comme par exemple Démarche Numérique et RDV Insertion, d'ajouter de la gestion de rendez-vous dans leurs applications métier.\nElle peut aussi être utilisée pour synchroniser les calendriers des agents de votre administration avec ceux qu'ils ont sur leur compte RDV Service Public.\n\nToutes les fonctionnalités de l'application ne sont pas encore disponibles via l’API. Contactez-nous si vous avez besoin de fonctionnalités qui ne sont pas encore présentes.\n\n# Requêtes\n\nL'API adhère aux principes REST :\n\n- requêtes `GET` : lecture sans modification\n- requêtes `POST` : création de nouvelle ressource\n- requêtes `PATCH` : mise à jour d'une ressource existante\n- requêtes `DELETE` : suppression d'une ressource\n\nLes paramètres des requêtes `GET` doivent être envoyés via les query string de la requête.\n\nLes paramètres des requêtes `POST` doivent être transmis dans le corps de la requête sous un format JSON valide, et doivent contenir le header `Content-Type: application/json`.\n\nLes paramètres doivent respecter les formats suivants :\n- `DATE` : \"YYYY-MM-DD\" par exemple : \"2021-10-21\"\n- `TIME` : H:m[:s], par exemple : \"10:30\"\n\n# Authentification par OAuth 2.0\n\nPresque tous les points de terminaison de l'API sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.\nNous proposons uniquement l'authentification via le [protocole standard OAuth 2.0 (documentation en anglais)](https://oauth.net/2/).\n\nPour utiliser l’API via OAuth 2.0, voici les grandes étapes :\n- [Nous contacter](https://rdv.anct.gouv.fr/aide/demande_support/new?role=agent&sujet=OAuth) en nous fournissant l'URI de redirection (`redirect_uri`) de votre application, c'est-à-dire l'URL vers laquelle l'agent sera renvoyé après son consentement. Vous pouvez aussi nous fournir un nom à afficher aux agents et un logo.\n- Nous créons alors pour vous une application OAuth (appelée *client* dans la spécification OAuth 2.0) et nous vous envoyons ses identifiants : le `client_id` et le `client_secret`.\n- Vous implémentez le flux *Authorization Code* (`grant_type=authorization_code`), le seul flux activé chez nous :\n    - `GET/POST /oauth/authorize` — page d'autorisation : après consentement de l'agent, il est renvoyé vers votre `redirect_uri` avec un code d'autorisation (`code`)\n    - `POST /oauth/token` — échange du code d'autorisation contre un jeton d'accès (`access_token`) et un `refresh_token`\n      La requête doit être envoyée en `application/x-www-form-urlencoded` avec `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id` et `client_secret`\n    - `POST /oauth/revoke` — révocation d'un jeton\n    - `GET /oauth/token/info` — informations sur le jeton présenté\n- Vous appelez ensuite l'API en passant le jeton dans le header `Authorization: Bearer <access_token>`\n\nTous les jetons sont délivrés avec le scope `write`.\n\n**À noter :**\nSi vous avez surtout besoin d'être notifié des changements (création, modification, suppression de RDV, plages d'ouvertures, absences ou usagers), notre système de webhooks est plus adapté qu'un appel régulier à l'API : nous envoyons une notification HTTP POST vers votre service à chaque événement.\nVoir la [documentation dédiée aux webhooks](https://github.com/betagouv/rdv-service-public/blob/production/docs/api/webhooks/api-notifications-webhooks.md).\n\n## Permissions\n\nLes rôles et permissions des agents sont les mêmes via l'API que depuis l'interface web.\n\nC'est à dire que les agents classiques ont accès à leur service uniquement, les agents du service secrétariat peuvent accéder aux agendas des agents des autres services, les agents admin ont accès à toute l'organisation, etc.\n\nPar défaut, les requêtes en lecture n'appliquent aucun filtre et retourneront toutes les ressources auxquelles a accès l'agent connecté. Par exemple si un agent admin fait une requête pour accéder à la liste des absences sans filtre, l'API retournera toutes les absences de tous les agents appartenant aux organisations dont fait partie cet agent admin, ce qui peut faire beaucoup.\n\n\n\n# Sérialisation\n\nL'API supporte uniquement le format JSON. Toutes les réponses envoyées par l'API contiendront le header `Content-Type: application/json` et leur contenu est présent dans le body dans un format JSON à désérialiser.\n\n# Pagination des réponses par listes\n\nTous les points de terminaison qui retournent des listes sont paginés. De manière générale, tout point de terminaison qui retourne une liste peut retourner une liste vide.\n\n## Paramètres\n\nLe paramètre (optionnel) `page` permet d'accéder à une page donnée. Sauf précision contraire dans la documentation d'un point de terminaison donné, on retrouve 100 éléments par page.\n\n## Résultats\n\nLa réponse contient en outre un objet meta qui indique le nombre total de pages et d’items, par exemple :\n\n```rb\n{\n  […],\n  \"meta\": {\n      \"current_page\": 1,\n      \"total_count\": 112,\n      \"total_pages\": 2\n  }\n}\n```\n\n# Dépréciations\n\n**ATTENTION le champ `created_by` des `rdvs` et des `participations` est déprécié au profit du champ `created_by_type`.**\n\nL'authentification via l'endpoint api/v1/auth/sign_in` en passant en paramètres JSON l'email et le mot de passe de l'agent est dépréciée en faveur de l'OAuth.\n\n\n# Codes de retour\n\nL'API est susceptible de retourner les codes suivants :\n\n| Code  | Nom                   | Description                                                                   |\n| ----  | --------              | --------                                                                      |\n| `200` | Success               | Succès                                                                        |\n| `204` | No Content            | Succès mais la réponse ne contient pas de données (exemple : suppression)     |\n| `400` | Bad Request           | La requête est invalide                                                       |\n| `401` | Unauthorized          | L'authentification a échoué                                                   |\n| `403` | Forbidden             | Droits insuffisants pour réaliser l'action demandée                           |\n| `404` | Not Found             | La ressource est introuvable                                                  |\n| `422` | Unprocessable Entity  | La donnée transmise est mal formattée                                         |\n| `429` | Too Many Requests     | Trop de requêtes ont été effectuées                                           |\n| `500` | Internal Server Error | Une erreur serveur produite (l'équipe technique est notifiée automatiquement) |\n\n# Erreurs\n\nEn cas d'erreur reconnue par le système (par exemple erreur 422), les champs suivants seront présents dans la réponse pour vous informer sur les problèmes :\n\n- `errors` : liste d'erreurs groupées par attribut problèmatique au format machine\n- `error_messages` : idem mais dans un format plus facilement lisible.\n\n# Principes fonctionnels\n\nDans le cadre des rendez-vous collectifs, chaque participation a un statut, qui peut etre différent de celui du rendez-vous.\nPour plus d'information, voir https://github.com/betagouv/rdv-service-public/blob/production/docs/api/v1/statuts.md.\n"
   },
   "components": {
-    "securitySchemes": {
-      "access_token": {
-        "type": "apiKey",
-        "name": "access-token",
-        "in": "header"
-      },
-      "uid": {
-        "type": "apiKey",
-        "name": "uid",
-        "in": "header"
-      },
-      "client": {
-        "type": "apiKey",
-        "name": "client",
-        "in": "header"
-      }
-    },
     "schemas": {
       "rdvs": {
         "type": "object",
@@ -708,7 +691,8 @@
             "type": "integer"
           },
           "motif_category": {
-            "$ref": "#/components/schemas/motif_category"
+            "$ref": "#/components/schemas/motif_category",
+            "nullable": true
           },
           "bookable_publicly": {
             "type": "boolean"
@@ -978,20 +962,6 @@
           "errors"
         ]
       },
-      "error_authentication": {
-        "type": "object",
-        "properties": {
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "errors"
-        ]
-      },
       "error_forbidden": {
         "type": "object",
         "properties": {
@@ -1028,12 +998,15 @@
       "error_not_found": {
         "type": "object",
         "properties": {
-          "not_found": {
-            "type": "string"
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "not_found"
+          "errors"
         ]
       },
       "error_unprocessable_entity": {
@@ -1058,40 +1031,40 @@
   },
   "tags": [
     {
-      "name": "Invitation",
-      "description": "Désigner un jeton d'invitation. Il est lié à un·e usager·ère, et il est unique."
-    },
-    {
       "name": "User",
-      "description": "Désigne le compte unique d'un·e usager·ère.\n            Il contient les informations de l'état civil ainsi que des informations communes comme les préférences de notifications.\n            Il contient également un profil (voir UserProfile)."
+      "description": "Le compte unique d'un·e usager·ère. Les usager·ères sont les personnes qui prennent rendez-vous avec le service public.\n          C'est souvent des particuliers, mais ça peut aussi être des professionnels, et parfois même certains agents du service public.\n            Il contient les informations de l'état civil ainsi que des informations communes comme les préférences de notifications.\n            Il contient également un profil (voir UserProfile)."
     },
     {
       "name": "UserProfile",
-      "description": "Un profil lie un·e usager·ère à une organisation.\n            La plupart des usager·ères n'ont un lien qu'avec une seule organisation, mais une partie interagit avec plusieurs.\n            Ce profil contient aussi quelques informations sur l'usager·ère, indépendantes et non-partagées entre organisations."
+      "description": "Un profil lie un·e usager·ère à une organisation.\n            La plupart des usager·ères n'ont un lien qu'avec une seule organisation, mais une partie interagit avec plusieurs."
     },
     {
       "name": "Agent",
-      "description": "Désigne un·e agent·e. Un·e agent·e est lié·e à une ou plusieurs organisations."
+      "description": "Un·e agent·e est une personne qui travaille pour le service public et gère des rendez-vous,\nsoit en recevant du public, soit en faisant du secrétariat ou de l'administration.\nUn·e agent·e est lié·e à une ou plusieurs organisations.,\n"
     },
     {
       "name": "RDV",
       "description": "Désigne un rendez-vous.\n            Il contient des informations sur le rendez-vous lui-même, le ou les agent·es, le ou les usager·ères, le lieu, le motif, l'organisation."
     },
     {
+      "name": "RDV Plan",
+      "description": "Un brouillon de rendez-vous créé dans le cadre d'une intégration. Permet de lier un rendez-vous à un dossier dans un autre système."
+    },
+    {
+      "name": "RDV Invitation",
+      "description": "Une invitation à prendre rendez-vous.\nLes invitations permettent aux agents de proposer aux usagers de prendre rendez-vous\nà l'horaire qui les arrange sans avoir à ouvrir la réservation en ligne à tout le monde.\n"
+    },
+    {
       "name": "Motif",
-      "description": "Désigne le motif d'un rendez-vous.\n            Il contient des informations telles que le nom du motif, s'il est téléphonique, sur place ou à domicile, ainsi que des détails annexes (collectif ou non, catégorie)."
+      "description": "Le motif d'un rendez-vous.\n            Il contient des informations telles que le nom du motif, s'il est téléphonique, sur place ou à domicile, ainsi que des détails annexes (collectif ou non, catégorie)."
     },
     {
       "name": "Organisation",
-      "description": "Désigne une organisation. Une organisation contient des agent·es."
-    },
-    {
-      "name": "PublicLink",
-      "description": "Utilisé pour faire la correspondance entre des ids externes et des liens de prises de RDV au sein d'un espace. Ces liens permettent d'accéder directement à la recherche de créneaux pour une organisation donnée.\nCet endpoint est limité à 50 appels par minute par adresse IP.\n"
+      "description": "Une organisation regroupe des agent·es qui travaillent ensemble, avec une configuration commune (motifs, lieux, etc...)."
     },
     {
       "name": "Absence",
-      "description": "Désigne une absence d'un·e agent·e.\n            Elle contient des informations telles que le début et la fin de l'absence, son titre et l'agent·e concerné·e.\n            L'absence y est aussi représentée au format iCal."
+      "description": "Aussi appelées Indisponibilités dans l'interface graphique. Une absence indique que l'agent·e associé·e ne peut pas assurer de rendez-vous pendant la période indiquée.\n            Elle contient des informations telles que le début et la fin de l'absence, son titre et l'agent·e concerné·e.\n            L'absence y est aussi représentée au format iCal."
     }
   ],
   "servers": [
@@ -1105,11 +1078,7 @@
     },
     {
       "url": "https://rdv.numerique.gouv.fr",
-      "description": "Serveur de production pour RDV Service Public pour les services de l'état"
-    },
-    {
-      "url": "https://rdv.anct.gouv.fr",
-      "description": "Serveur de production pour RDV Service Public pour les collectivités"
+      "description": "Serveur de production pour RDV Service Public"
     },
     {
       "url": "https://www.rdv-solidarites.fr",
@@ -1120,37 +1089,20 @@
     "/api/v1/absences": {
       "get": {
         "summary": "Lister les absences",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -1178,15 +1130,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -1195,37 +1140,20 @@
       },
       "post": {
         "summary": "Créer une absence",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -1314,13 +1242,13 @@
                         "agent": {
                           "id": 15,
                           "email": "agent@example.com",
-                          "first_name": "Althée",
-                          "last_name": "Guillot"
+                          "first_name": "Angilbe",
+                          "last_name": "Reynaud"
                         },
                         "end_day": "2023-11-20",
                         "end_time": "15:00:00",
                         "first_day": "2023-11-20",
-                        "ical": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:RDV Solidarités\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Paris\r\nBEGIN:DAYLIGHT\r\nDTSTART:20240331T030000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3\r\nTZNAME:CEST\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20231029T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10\r\nTZNAME:CET\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTAMP:20260106T142249Z\r\nUID:absence_12@RDV Solidarités\r\nDTSTART;TZID=Europe/Paris:20231120T080000\r\nDTEND;TZID=Europe/Paris:20231120T150000\r\nDESCRIPTION:Voir sur RDV Service Public : http://www.rdv-service-public-tes\r\n t.localhost/admin/organisations/12/planning/absences/12/edit\r\nORGANIZER:mailto:secretariat-auto@rdv-service-public.fr\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Super absence\r\nCATEGORIES:RDV Service Public\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+                        "ical": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:RDV Solidarités\r\nCALSCALE:GREGORIAN\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Paris\r\nBEGIN:DAYLIGHT\r\nDTSTART:20240331T030000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3\r\nTZNAME:CEST\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20231029T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10\r\nTZNAME:CET\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTAMP:20240101T090000Z\r\nUID:absence_12@RDV Solidarités\r\nDTSTART;TZID=Europe/Paris:20231120T080000\r\nDTEND;TZID=Europe/Paris:20231120T150000\r\nDESCRIPTION:Voir sur RDV Service Public : http://www.rdv-service-public-tes\r\n t.localhost/admin/organisations/12/planning/absences/12/edit\r\nORGANIZER:mailto:secretariat-auto@rdv-service-public.fr\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Super absence\r\nATTENDEE;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:agent@example.com\r\nCATEGORIES:RDV Service Public\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
                         "ical_uid": "absence_12@RDV Solidarités",
                         "organisation": {
                           "id": 12,
@@ -1349,27 +1277,22 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
           },
           "404": {
-            "description": "Renvoie 'not_found' quand l'agent.e est introuvable",
+            "description": "Renvoie 'not_found' quand l'agent·e est dans un service différent",
             "content": {
               "application/json": {
                 "examples": {
                   "example": {
                     "value": {
-                      "not_found": "agent"
+                      "errors": [
+                        "ActiveRecord::RecordNotFound: Couldn't find Agent"
+                      ]
                     }
                   }
                 },
@@ -1404,30 +1327,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Renvoie 'forbidden' quand l'agent·e est dans un service différent",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "example": {
-                    "value": {
-                      "errors": [
-                        {
-                          "base": "forbidden"
-                        }
-                      ],
-                      "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
-                      ]
-                    }
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_forbidden"
-                }
-              }
-            }
           }
         }
       }
@@ -1435,37 +1334,20 @@
     "/api/v1/absences/{absence_id}": {
       "get": {
         "summary": "Récupérer une absence",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -1499,13 +1381,13 @@
                         "agent": {
                           "id": 33,
                           "email": "agent_1@lapin.fr",
-                          "first_name": "Amaranthe",
-                          "last_name": "Nguyen"
+                          "first_name": "Paulette",
+                          "last_name": "Hubert"
                         },
-                        "end_day": "2026-01-07",
+                        "end_day": "2024-01-02",
                         "end_time": "15:30:00",
-                        "first_day": "2026-01-07",
-                        "ical": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:RDV Solidarités\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Paris\r\nBEGIN:DAYLIGHT\r\nDTSTART:20260329T030000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3\r\nTZNAME:CEST\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20251026T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10\r\nTZNAME:CET\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTAMP:20260106T142249Z\r\nUID:absence_21@RDV Solidarités\r\nDTSTART;TZID=Europe/Paris:20260107T100000\r\nDTEND;TZID=Europe/Paris:20260107T153000\r\nDESCRIPTION:Voir sur RDV Service Public : http://www.rdv-service-public-tes\r\n t.localhost/admin/organisations/26/planning/absences/21/edit\r\nORGANIZER:mailto:secretariat-auto@rdv-service-public.fr\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Indisponibilité 1\r\nCATEGORIES:RDV Service Public\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+                        "first_day": "2024-01-02",
+                        "ical": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:RDV Solidarités\r\nCALSCALE:GREGORIAN\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Paris\r\nBEGIN:DAYLIGHT\r\nDTSTART:20240331T030000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3\r\nTZNAME:CEST\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20231029T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10\r\nTZNAME:CET\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTAMP:20240101T090000Z\r\nUID:absence_21@RDV Solidarités\r\nDTSTART;TZID=Europe/Paris:20240102T100000\r\nDTEND;TZID=Europe/Paris:20240102T153000\r\nDESCRIPTION:Voir sur RDV Service Public : http://www.rdv-service-public-tes\r\n t.localhost/admin/organisations/26/planning/absences/21/edit\r\nORGANIZER:mailto:secretariat-auto@rdv-service-public.fr\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Indisponibilité 1\r\nATTENDEE;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:agent_1@lapin.fr\r\nCATEGORIES:RDV Service Public\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
                         "ical_uid": "absence_21@RDV Solidarités",
                         "organisation": {
                           "id": 26,
@@ -1534,15 +1416,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -1560,7 +1435,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -1578,7 +1453,9 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "not_found": "absence"
+                      "errors": [
+                        "ActiveRecord::RecordNotFound: Couldn't find Absence"
+                      ]
                     }
                   }
                 },
@@ -1592,37 +1469,20 @@
       },
       "patch": {
         "summary": "Modifier une absence",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -1706,13 +1566,13 @@
                         "agent": {
                           "id": 45,
                           "email": "agent_1@lapin.fr",
-                          "first_name": "Coralie",
-                          "last_name": "Chevallier"
+                          "first_name": "Serge",
+                          "last_name": "Jacquet"
                         },
-                        "end_day": "2026-01-07",
+                        "end_day": "2024-01-02",
                         "end_time": "15:30:00",
-                        "first_day": "2026-01-07",
-                        "ical": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:RDV Solidarités\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Paris\r\nBEGIN:DAYLIGHT\r\nDTSTART:20260329T030000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3\r\nTZNAME:CEST\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20251026T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10\r\nTZNAME:CET\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTAMP:20260106T142250Z\r\nUID:absence_33@RDV Solidarités\r\nDTSTART;TZID=Europe/Paris:20260107T100000\r\nDTEND;TZID=Europe/Paris:20260107T153000\r\nDESCRIPTION:Voir sur RDV Service Public : http://www.rdv-service-public-tes\r\n t.localhost/admin/organisations/38/planning/absences/33/edit\r\nORGANIZER:mailto:secretariat-auto@rdv-service-public.fr\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Nouveau titre\r\nCATEGORIES:RDV Service Public\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+                        "first_day": "2024-01-02",
+                        "ical": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:RDV Solidarités\r\nCALSCALE:GREGORIAN\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Paris\r\nBEGIN:DAYLIGHT\r\nDTSTART:20240331T030000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3\r\nTZNAME:CEST\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20231029T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10\r\nTZNAME:CET\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTAMP:20240101T090000Z\r\nUID:absence_33@RDV Solidarités\r\nDTSTART;TZID=Europe/Paris:20240102T100000\r\nDTEND;TZID=Europe/Paris:20240102T153000\r\nDESCRIPTION:Voir sur RDV Service Public : http://www.rdv-service-public-tes\r\n t.localhost/admin/organisations/38/planning/absences/33/edit\r\nORGANIZER:mailto:secretariat-auto@rdv-service-public.fr\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Nouveau titre\r\nATTENDEE;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:agent_1@lapin.fr\r\nCATEGORIES:RDV Service Public\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
                         "ical_uid": "absence_33@RDV Solidarités",
                         "organisation": {
                           "id": 38,
@@ -1741,15 +1601,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -1767,7 +1620,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -1785,7 +1638,9 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "not_found": "absence"
+                      "errors": [
+                        "ActiveRecord::RecordNotFound: Couldn't find Absence"
+                      ]
                     }
                   }
                 },
@@ -1799,37 +1654,20 @@
       },
       "delete": {
         "summary": "Détruire une absence",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -1869,15 +1707,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -1895,7 +1726,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -1913,7 +1744,9 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "not_found": "absence"
+                      "errors": [
+                        "ActiveRecord::RecordNotFound: Couldn't find Absence"
+                      ]
                     }
                   }
                 },
@@ -1929,37 +1762,20 @@
     "/api/v1/agents": {
       "get": {
         "summary": "Lister les agent·es",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -2002,8 +1818,8 @@
                         {
                           "id": 69,
                           "email": "agent_1@lapin.fr",
-                          "first_name": "Régine",
-                          "last_name": "Renault"
+                          "first_name": "Faustine",
+                          "last_name": "Da silva"
                         }
                       ],
                       "meta": {
@@ -2028,15 +1844,80 @@
               "application/json": {
                 "examples": {
                   "example": {
+                    "value": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Inviter un agent",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Agent"
+        ],
+        "operationId": "inviteAgent",
+        "description": "Invite un agent dans une ou plusieurs organisations. Si l'agent invité n'a pas encore de compte, il sera créé à la volée.",
+        "responses": {
+          "201": {
+            "description": "Invite et renvoie un agent",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "example": {
                     "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
+                      "agent": {
+                        "id": 84,
+                        "email": "francis.factice@exemple.gouv.fr",
+                        "first_name": null,
+                        "last_name": null
+                      }
                     }
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organisation_ids": {
+                    "type": "array",
+                    "description": "Un tableau d'ids des organisations dans lesquelles l'agent sera invité.\nL'agent qui envoie l'invitation doit avoir les droits d'administatrion de toutes ces organisations pour que l'appel fonctionne.\", example: [1234, 1235],\n"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "L'adresse email de l'agent à inviter.",
+                    "example": "francis.factice@exemple.gouv.fr"
+                  },
+                  "access_level": {
+                    "type": "string",
+                    "description": "Le nouveau de permission de l'agent à inviter. Les valeurs autorisées sont basic ou admin."
+                  }
                 }
               }
             }
@@ -2047,16 +1928,11 @@
     "/api/v1/lieux": {
       "get": {
         "summary": "Lister les lieux",
-        "security": [
-          {
-            "content-type": [],
-            "autorization": []
-          }
-        ],
         "parameters": [
           {
             "name": "content-type",
             "in": "header",
+            "example": "application/json",
             "schema": {
               "type": "string"
             }
@@ -2115,16 +1991,11 @@
       },
       "post": {
         "summary": "Créer un lieu",
-        "security": [
-          {
-            "content-type": [],
-            "autorization": []
-          }
-        ],
         "parameters": [
           {
             "name": "content-type",
             "in": "header",
+            "example": "application/json",
             "schema": {
               "type": "string"
             }
@@ -2137,76 +2008,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "organisation_id",
-            "in": "query",
-            "description": "ID de l'organisation",
-            "example": 12,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "name",
-            "in": "query",
-            "description": "Le nom de l'organisation",
-            "example": "Maison France Service de Montreuil",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "address",
-            "in": "query",
-            "description": "L'adresse au format 123 Rue Exemple, 12345 Ville",
-            "example": "77 avenue de Ségur, 75015 Paris",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "latitude",
-            "in": "query",
-            "schema": {
-              "type": "float"
-            }
-          },
-          {
-            "name": "longitude",
-            "in": "query",
-            "schema": {
-              "type": "float"
-            }
-          },
-          {
-            "name": "phone_number",
-            "in": "query",
-            "description": "Numéro de téléphone",
-            "example": "33600008012",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "external_reference",
-            "in": "query",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "external_reference": {
-                  "type": "object",
-                  "properties": {
-                    "external_id": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            },
-            "description": "L'id du lieu dans votre système pour éviter la création de doublons",
-            "required": false
           }
         ],
         "tags": [
@@ -2215,7 +2016,7 @@
         "operationId": "createLieu",
         "description": "Crée un lieu",
         "responses": {
-          "200": {
+          "201": {
             "description": "Crée et renvoie un lieu",
             "content": {
               "application/json": {
@@ -2227,7 +2028,7 @@
                       "latitude": 44.5569244,
                       "longitude": 4.7521632,
                       "name": "Maison France Service de Montreuil",
-                      "organisation_id": 76,
+                      "organisation_id": 78,
                       "phone_number": "01 22 33 44 55",
                       "single_use": false
                     }
@@ -2235,6 +2036,66 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/lieu"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organisation_id": {
+                    "type": "integer",
+                    "description": "ID de l'organisation",
+                    "example": 12
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Le nom de l'organisation",
+                    "example": "Maison France Service de Montreuil"
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "L'adresse au format 123 Rue Exemple, 12345 Ville",
+                    "example": "77 avenue de Ségur, 75015 Paris"
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "required": true,
+                    "example": "48.8475271"
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "required": true,
+                    "example": "2.3036545"
+                  },
+                  "phone_number": {
+                    "type": "string",
+                    "description": "Numéro de téléphone",
+                    "example": "33600008012",
+                    "required": false
+                  },
+                  "external_reference": {
+                    "type": "object",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "external_reference": {
+                          "type": "object",
+                          "properties": {
+                            "external_id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": "L'id du lieu dans votre système pour éviter la création de doublons",
+                    "required": false
+                  }
                 }
               }
             }
@@ -2250,37 +2111,20 @@
         ],
         "operationId": "getMotifs",
         "description": "Renvoie tous les motifs à partir d'une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -2361,7 +2205,7 @@
                             "short_name": "1_motif_cat"
                           },
                           "name": "Motif 1",
-                          "organisation_id": 82,
+                          "organisation_id": 84,
                           "service_id": 19
                         },
                         {
@@ -2382,7 +2226,7 @@
                             "short_name": "2_motif_cat"
                           },
                           "name": "Motif 2",
-                          "organisation_id": 82,
+                          "organisation_id": 84,
                           "service_id": 19
                         }
                       ],
@@ -2408,15 +2252,91 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/motifs": {
+      "post": {
+        "summary": "Créer un motif",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Motif"
+        ],
+        "operationId": "createMotif",
+        "description": "Crée un motif",
+        "responses": {
+          "200": {
+            "description": "Crée et renvoie un motif",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
+                  "$ref": "#/components/schemas/motif"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organisation_id": {
+                    "type": "integer",
+                    "description": "ID de l'organisation",
+                    "example": 12
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Le nom de l'organisation",
+                    "example": "Maison France Service de Montreuil"
+                  },
+                  "location_type": {
+                    "type": "string"
+                  },
+                  "external_reference": {
+                    "type": "object",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "external_reference": {
+                          "type": "object",
+                          "properties": {
+                            "external_id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": "L'id du motif dans votre système pour éviter la création de doublons",
+                    "required": false
+                  }
                 }
               }
             }
@@ -2425,39 +2345,93 @@
       }
     },
     "/api/v1/organisations": {
-      "get": {
-        "summary": "Lister les organisations",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
+      "post": {
+        "summary": "Créer une organisation",
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "createOrganisation",
+        "description": "Ouvre une nouvelle organisation sur laquelle l'agent aura des droits d'administration.\n<br />\nCet endpoint est uniquement destiné à la création d'une première organisation pour un agent qui\nn'est dans aucune organisation. Il ne permet pas de créer de nouvelles organisations pour un agent qui est déjà\nadmin d'un espace.\n<br />\nCette organisation sera dans un espace sans titre dont l'agent sera aussi admin.\n<br />\n",
+        "responses": {
+          "201": {
+            "description": "Crée l'organisation",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "example": {
+                    "value": {
+                      "organisation": {
+                        "id": 102,
+                        "email": null,
+                        "name": "Maison France Service de Romainville",
+                        "phone_number": null,
+                        "verticale": "rdv_solidarites",
+                        "website": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Le nom de l'organisation. Il sera affiché aux agents et aux usagers."
+                  },
+                  "email": {
+                    "type": "string",
+                    "required": false,
+                    "description": "L'email de contact de l'organisation, qui sera affiché aux usagers lors de la prise de rendez-vous en ligne si aucun créneau n'est disponible."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Lister les organisations",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "client",
+            "name": "authorization",
             "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -2508,7 +2482,7 @@
                     "value": {
                       "organisations": [
                         {
-                          "id": 117,
+                          "id": 121,
                           "email": null,
                           "name": "Organisation n°1",
                           "phone_number": null,
@@ -2516,7 +2490,7 @@
                           "website": null
                         },
                         {
-                          "id": 118,
+                          "id": 122,
                           "email": null,
                           "name": "Organisation n°2",
                           "phone_number": null,
@@ -2524,7 +2498,7 @@
                           "website": null
                         },
                         {
-                          "id": 119,
+                          "id": 123,
                           "email": null,
                           "name": "Organisation n°3",
                           "phone_number": null,
@@ -2532,7 +2506,7 @@
                           "website": null
                         },
                         {
-                          "id": 120,
+                          "id": 124,
                           "email": null,
                           "name": "Organisation n°4",
                           "phone_number": null,
@@ -2540,7 +2514,7 @@
                           "website": null
                         },
                         {
-                          "id": 121,
+                          "id": 125,
                           "email": null,
                           "name": "Organisation n°5",
                           "phone_number": null,
@@ -2570,15 +2544,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -2586,40 +2553,23 @@
         }
       }
     },
-    "api/v1/organisations/{organisation_id}": {
+    "/api/v1/organisations/{organisation_id}": {
       "get": {
         "summary": "Récupérer une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -2659,7 +2609,7 @@
                   "example": {
                     "value": {
                       "organisation": {
-                        "id": 128,
+                        "id": 132,
                         "email": null,
                         "name": "Organisation n°1",
                         "phone_number": null,
@@ -2679,37 +2629,20 @@
       },
       "patch": {
         "summary": "Mettre à jour une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -2762,14 +2695,14 @@
         "description": "Met à jour une organisation",
         "responses": {
           "200": {
-            "description": "Met à jour et renvoie un·e usager·ère",
+            "description": "Met à jour et renvoie un·e organisation",
             "content": {
               "application/json": {
                 "examples": {
                   "example": {
                     "value": {
                       "organisation": {
-                        "id": 132,
+                        "id": 134,
                         "email": "pole@parcours.fr",
                         "name": "Pole parcours",
                         "phone_number": "33100008012",
@@ -2791,15 +2724,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -2817,7 +2743,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -2831,46 +2757,177 @@
         }
       }
     },
+    "/api/v1/rdv_invitations": {
+      "get": {
+        "summary": "Lister les invitations à prendre rendez-vous",
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "description": "Token d'accès (authentification)",
+            "example": "Bearer 123456",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "La page souhaitée",
+            "example": "1",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "user_external_id",
+            "in": "query",
+            "description": "Filtre pour obtenir uniquement les invitations de l'usager qui a cet id dans votre système.",
+            "example": "123AB",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "description": "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu et inviting_agent. Par défaut, aucune association n'est renvoyée.",
+            "example": "motif,lieu,inviting_agent",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "RDV Invitation"
+        ],
+        "operationId": "getRdvInvitations",
+        "description": "Renvoie toutes les invitations à prendre rendez-vous accessibles à l'agent·e authentifié·e, de manière paginée",
+        "responses": {
+          "200": {
+            "description": "Renvoie des invitations",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "example": {
+                    "value": {
+                      "rdv_invitations": [
+                        {
+                          "id": 2,
+                          "cancelled": false,
+                          "created_at": "2024-01-01 10:00:00 +0100",
+                          "inviting_agent": {
+                            "id": 139,
+                            "email": "agent_1@lapin.fr",
+                            "first_name": "Barbe",
+                            "last_name": "Hubert"
+                          },
+                          "lieu": {
+                            "id": 7,
+                            "address": "1 rue de l'adresse, Ville, 12345",
+                            "latitude": 38.8951,
+                            "longitude": -77.0364,
+                            "name": "Lieu n°1",
+                            "organisation_id": 167,
+                            "phone_number": null,
+                            "single_use": false
+                          },
+                          "motif": {
+                            "id": 50,
+                            "bookable_by": "everyone",
+                            "bookable_publicly": true,
+                            "collectif": false,
+                            "default_duration_in_min": 45,
+                            "deleted_at": null,
+                            "follow_up": false,
+                            "instruction_for_rdv": null,
+                            "location_type": "public_office",
+                            "max_public_booking_delay": 15778476,
+                            "min_public_booking_delay": 1800,
+                            "motif_category": {
+                              "id": 49,
+                              "name": "Catégorie de motif n°1",
+                              "short_name": "1_motif_cat"
+                            },
+                            "name": "Motif 1",
+                            "organisation_id": 167,
+                            "service_id": null
+                          },
+                          "rdv_id": null,
+                          "updated_at": "2024-01-01 10:00:00 +0100"
+                        }
+                      ],
+                      "meta": {
+                        "current_page": 1,
+                        "next_page": null,
+                        "prev_page": null,
+                        "total_pages": 1,
+                        "total_count": 1
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rdv_invitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/meta"
+                    }
+                  },
+                  "required": [
+                    "rdv_invitations",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/rdv_plans": {
       "post": {
         "summary": "Créer un brouillon de rendez-vous",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
           }
         ],
         "description": "Permet de créer un brouillon de rendez-vous",
+        "tags": [
+          "RDV Plan"
+        ],
         "responses": {
           "201": {
             "description": "Crée le rdv plan",
@@ -2881,11 +2938,11 @@
                     "value": {
                       "rdv_plan": {
                         "id": 2,
-                        "created_at": "2026-01-06 15:22:54 +0100",
+                        "created_at": "2024-01-01 10:00:00 +0100",
                         "rdv": null,
-                        "updated_at": "2026-01-06 15:22:54 +0100",
+                        "updated_at": "2024-01-01 10:00:00 +0100",
                         "url": "http://www.rdv-service-public-test.localhost/agents/rdv_plans/2",
-                        "user_id": 8
+                        "user_id": 10
                       }
                     }
                   }
@@ -2939,37 +2996,20 @@
     "/api/v1/rdv_plans/{rdv_plan_id}": {
       "get": {
         "summary": "Consulter un rdv plan",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -2985,6 +3025,9 @@
           }
         ],
         "description": "Permet de savoir si un rendez-vous a été pris pour ce rdv plan",
+        "tags": [
+          "RDV Plan"
+        ],
         "responses": {
           "200": {
             "description": "Retourne un rdv plan",
@@ -2995,16 +3038,16 @@
                     "value": {
                       "rdv_plan": {
                         "id": 4,
-                        "created_at": "2026-01-06 15:22:54 +0100",
+                        "created_at": "2024-01-01 10:00:00 +0100",
                         "rdv": {
                           "id": 5,
                           "status": "unknown",
-                          "starts_at": "2026-01-09 15:22:00 +0100",
+                          "starts_at": "2024-01-04 10:00:00 +0100",
                           "location_type": "public_office"
                         },
-                        "updated_at": "2026-01-06 15:22:54 +0100",
+                        "updated_at": "2024-01-01 10:00:00 +0100",
                         "url": "http://www.rdv-service-public-test.localhost/agents/rdv_plans/4",
-                        "user_id": 12
+                        "user_id": 16
                       }
                     }
                   }
@@ -3018,37 +3061,20 @@
     "/api/v1/rdvs": {
       "get": {
         "summary": "Lister les rendez-vous",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -3071,6 +3097,16 @@
             "required": false,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "user_external_id",
+            "in": "query",
+            "description": "Filtre pour obtenir uniquement les rendez-vous de l'usager qui a cet id dans votre systeme.",
+            "example": "123AB",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -3137,34 +3173,34 @@
                           "address": "1 rue de l'adresse, Ville, 12345",
                           "agents": [
                             {
-                              "id": 141,
+                              "id": 148,
                               "email": "agent_1@lapin.fr",
-                              "first_name": "Florent",
-                              "last_name": "Mercier"
+                              "first_name": "Alexine",
+                              "last_name": "Carlier"
                             }
                           ],
                           "cancelled_at": null,
                           "collectif": false,
                           "context": null,
-                          "created_at": "2026-01-06 15:22:54 +0100",
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "created_by": "agent",
-                          "created_by_id": 141,
+                          "created_by_id": 148,
                           "created_by_type": "Agent",
                           "duration_in_min": 45,
                           "ends_at": "2022-01-01 08:45:00 +0100",
                           "lieu": {
-                            "id": 8,
+                            "id": 10,
                             "address": "1 rue de l'adresse, Ville, 12345",
                             "latitude": 38.8951,
                             "longitude": -77.0364,
                             "name": "Lieu n°1",
-                            "organisation_id": 170,
+                            "organisation_id": 172,
                             "phone_number": null,
                             "single_use": false
                           },
                           "max_participants_count": null,
                           "motif": {
-                            "id": 50,
+                            "id": 53,
                             "bookable_by": "everyone",
                             "bookable_publicly": true,
                             "collectif": false,
@@ -3176,17 +3212,17 @@
                             "max_public_booking_delay": 15778476,
                             "min_public_booking_delay": 1800,
                             "motif_category": {
-                              "id": 50,
+                              "id": 52,
                               "name": "Catégorie de motif n°1",
                               "short_name": "1_motif_cat"
                             },
                             "name": "Motif 1",
-                            "organisation_id": 170,
+                            "organisation_id": 172,
                             "service_id": 40
                           },
                           "name": null,
                           "organisation": {
-                            "id": 170,
+                            "id": 172,
                             "email": null,
                             "name": "Organisation n°1",
                             "phone_number": null,
@@ -3198,26 +3234,29 @@
                               "id": 9,
                               "created_by": "agent",
                               "created_by_agent_prescripteur": false,
-                              "created_by_id": 141,
+                              "created_by_id": 148,
                               "created_by_type": "Agent",
                               "send_lifecycle_notifications": true,
                               "send_reminder_notification": true,
                               "status": "unknown",
                               "user": {
-                                "id": 13,
+                                "id": 17,
                                 "address": "20 avenue de Ségur, Paris, 75012",
                                 "address_details": null,
                                 "affiliation_number": "39012093812038",
                                 "birth_date": "1985-07-20",
                                 "birth_name": null,
-                                "created_at": "2026-01-06 15:22:54 +0100",
+                                "city_code": null,
+                                "city_name": null,
+                                "created_at": "2024-01-01 10:00:00 +0100",
                                 "email": "usager_1@lapin.fr",
-                                "first_name": "Chrysole",
-                                "last_name": "LE GALL",
+                                "first_name": "Michèle",
+                                "last_name": "MICHAUD",
                                 "notify_by_email": true,
                                 "notify_by_sms": true,
-                                "phone_number": "7 70 91 44 97",
-                                "phone_number_formatted": "+33770914497",
+                                "phone_number": "06 34 00 35 90",
+                                "phone_number_formatted": "+33634003590",
+                                "post_code": null,
                                 "responsible": null,
                                 "responsible_id": null,
                                 "user_profiles": null
@@ -3226,30 +3265,35 @@
                           ],
                           "starts_at": "2022-01-01 08:00:00 +0100",
                           "status": "unknown",
+                          "time_zone": "Europe/Paris",
                           "url_for_agents": "http://www.rdv-solidarites-test.localhost/agents/rdvs/6",
                           "users": [
                             {
-                              "id": 13,
+                              "id": 17,
                               "address": "20 avenue de Ségur, Paris, 75012",
                               "address_details": null,
                               "affiliation_number": "39012093812038",
                               "birth_date": "1985-07-20",
                               "birth_name": null,
-                              "created_at": "2026-01-06 15:22:54 +0100",
+                              "city_code": null,
+                              "city_name": null,
+                              "created_at": "2024-01-01 10:00:00 +0100",
                               "email": "usager_1@lapin.fr",
-                              "first_name": "Chrysole",
-                              "last_name": "LE GALL",
+                              "first_name": "Michèle",
+                              "last_name": "MICHAUD",
                               "notify_by_email": true,
                               "notify_by_sms": true,
-                              "phone_number": "7 70 91 44 97",
-                              "phone_number_formatted": "+33770914497",
+                              "phone_number": "06 34 00 35 90",
+                              "phone_number_formatted": "+33634003590",
+                              "post_code": null,
                               "responsible": null,
                               "responsible_id": null,
                               "user_profiles": null
                             }
                           ],
                           "users_count": 1,
-                          "uuid": "6383d3b9-98f3-4ec5-9279-aeef43b74079"
+                          "uuid": "2f6b0731-d3e2-467f-a685-429f35dc5dd1",
+                          "visio_url": null
                         }
                       ],
                       "meta": {
@@ -3274,37 +3318,20 @@
     "/api/v1/organisations/{organisation_id}/rdvs": {
       "get": {
         "summary": "Lister les rendez-vous d'une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -3379,34 +3406,34 @@
                           "address": "1 rue de l'adresse, Ville, 12345",
                           "agents": [
                             {
-                              "id": 148,
+                              "id": 155,
                               "email": "agent_1@lapin.fr",
-                              "first_name": "Gédéon",
-                              "last_name": "Mallet"
+                              "first_name": "Amaranthe",
+                              "last_name": "Guyot"
                             }
                           ],
                           "cancelled_at": null,
                           "collectif": false,
                           "context": null,
-                          "created_at": "2026-01-06 15:22:55 +0100",
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "created_by": "agent",
-                          "created_by_id": 148,
+                          "created_by_id": 155,
                           "created_by_type": "Agent",
                           "duration_in_min": 45,
                           "ends_at": "2022-01-01 08:45:00 +0100",
                           "lieu": {
-                            "id": 13,
+                            "id": 15,
                             "address": "1 rue de l'adresse, Ville, 12345",
                             "latitude": 38.8951,
                             "longitude": -77.0364,
                             "name": "Lieu n°1",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "phone_number": null,
                             "single_use": false
                           },
                           "max_participants_count": null,
                           "motif": {
-                            "id": 56,
+                            "id": 59,
                             "bookable_by": "everyone",
                             "bookable_publicly": true,
                             "collectif": false,
@@ -3418,17 +3445,17 @@
                             "max_public_booking_delay": 15778476,
                             "min_public_booking_delay": 1800,
                             "motif_category": {
-                              "id": 56,
+                              "id": 58,
                               "name": "Catégorie de motif n°1",
                               "short_name": "1_motif_cat"
                             },
                             "name": "Motif 1",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "service_id": 43
                           },
                           "name": null,
                           "organisation": {
-                            "id": 173,
+                            "id": 175,
                             "email": null,
                             "name": "Organisation n°1",
                             "phone_number": null,
@@ -3440,26 +3467,29 @@
                               "id": 14,
                               "created_by": "agent",
                               "created_by_agent_prescripteur": false,
-                              "created_by_id": 148,
+                              "created_by_id": 155,
                               "created_by_type": "Agent",
                               "send_lifecycle_notifications": true,
                               "send_reminder_notification": true,
                               "status": "unknown",
                               "user": {
-                                "id": 18,
+                                "id": 22,
                                 "address": "20 avenue de Ségur, Paris, 75012",
                                 "address_details": null,
                                 "affiliation_number": "39012093812038",
                                 "birth_date": "1985-07-20",
                                 "birth_name": null,
-                                "created_at": "2026-01-06 15:22:55 +0100",
+                                "city_code": null,
+                                "city_name": null,
+                                "created_at": "2024-01-01 10:00:00 +0100",
                                 "email": "usager_1@lapin.fr",
-                                "first_name": "Armandine",
-                                "last_name": "ROUSSEL",
+                                "first_name": "Charlaine",
+                                "last_name": "PERRIER",
                                 "notify_by_email": true,
                                 "notify_by_sms": true,
-                                "phone_number": "6 60 77 38 60",
-                                "phone_number_formatted": "+33660773860",
+                                "phone_number": "797892255",
+                                "phone_number_formatted": "+33797892255",
+                                "post_code": null,
                                 "responsible": null,
                                 "responsible_id": null,
                                 "user_profiles": null
@@ -3468,64 +3498,69 @@
                           ],
                           "starts_at": "2022-01-01 08:00:00 +0100",
                           "status": "unknown",
+                          "time_zone": "Europe/Paris",
                           "url_for_agents": "http://www.rdv-solidarites-test.localhost/agents/rdvs/11",
                           "users": [
                             {
-                              "id": 18,
+                              "id": 22,
                               "address": "20 avenue de Ségur, Paris, 75012",
                               "address_details": null,
                               "affiliation_number": "39012093812038",
                               "birth_date": "1985-07-20",
                               "birth_name": null,
-                              "created_at": "2026-01-06 15:22:55 +0100",
+                              "city_code": null,
+                              "city_name": null,
+                              "created_at": "2024-01-01 10:00:00 +0100",
                               "email": "usager_1@lapin.fr",
-                              "first_name": "Armandine",
-                              "last_name": "ROUSSEL",
+                              "first_name": "Charlaine",
+                              "last_name": "PERRIER",
                               "notify_by_email": true,
                               "notify_by_sms": true,
-                              "phone_number": "6 60 77 38 60",
-                              "phone_number_formatted": "+33660773860",
+                              "phone_number": "797892255",
+                              "phone_number_formatted": "+33797892255",
+                              "post_code": null,
                               "responsible": null,
                               "responsible_id": null,
                               "user_profiles": null
                             }
                           ],
                           "users_count": 1,
-                          "uuid": "97a3de97-1822-4d4a-b42b-8dde8a597b9a"
+                          "uuid": "2f6b0731-d3e2-467f-a685-429f35dc5dd1",
+                          "visio_url": null
                         },
                         {
                           "id": 14,
                           "address": "4 rue de l'adresse, Ville, 12345",
                           "agents": [
                             {
-                              "id": 151,
+                              "id": 158,
                               "email": "agent_4@lapin.fr",
-                              "first_name": "Emmelie",
-                              "last_name": "David"
+                              "first_name": "Alain",
+                              "last_name": "Rey"
                             }
                           ],
                           "cancelled_at": null,
                           "collectif": false,
                           "context": null,
-                          "created_at": "2026-01-06 15:22:55 +0100",
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "created_by": "agent",
-                          "created_by_id": 151,
+                          "created_by_id": 158,
                           "created_by_type": "Agent",
                           "duration_in_min": 45,
                           "ends_at": "2024-01-01 08:45:00 +0100",
                           "lieu": {
-                            "id": 16,
+                            "id": 18,
                             "address": "4 rue de l'adresse, Ville, 12345",
                             "latitude": 38.8951,
                             "longitude": -77.0364,
                             "name": "Lieu n°4",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "phone_number": null,
                             "single_use": false
                           },
                           "max_participants_count": null,
                           "motif": {
-                            "id": 60,
+                            "id": 63,
                             "bookable_by": "everyone",
                             "bookable_publicly": true,
                             "collectif": false,
@@ -3537,17 +3572,17 @@
                             "max_public_booking_delay": 15778476,
                             "min_public_booking_delay": 1800,
                             "motif_category": {
-                              "id": 60,
+                              "id": 62,
                               "name": "Catégorie de motif n°5",
                               "short_name": "5_motif_cat"
                             },
                             "name": "Motif 5",
-                            "organisation_id": 173,
+                            "organisation_id": 175,
                             "service_id": null
                           },
                           "name": null,
                           "organisation": {
-                            "id": 173,
+                            "id": 175,
                             "email": null,
                             "name": "Organisation n°1",
                             "phone_number": null,
@@ -3559,26 +3594,29 @@
                               "id": 17,
                               "created_by": "agent",
                               "created_by_agent_prescripteur": false,
-                              "created_by_id": 151,
+                              "created_by_id": 158,
                               "created_by_type": "Agent",
                               "send_lifecycle_notifications": true,
                               "send_reminder_notification": true,
                               "status": "unknown",
                               "user": {
-                                "id": 21,
+                                "id": 25,
                                 "address": "20 avenue de Ségur, Paris, 75012",
                                 "address_details": null,
                                 "affiliation_number": "39012093812038",
                                 "birth_date": "1985-07-20",
                                 "birth_name": null,
-                                "created_at": "2026-01-06 15:22:55 +0100",
+                                "city_code": null,
+                                "city_name": null,
+                                "created_at": "2024-01-01 10:00:00 +0100",
                                 "email": "usager_4@lapin.fr",
-                                "first_name": "Narcisse",
-                                "last_name": "REYNAUD",
+                                "first_name": "Dimitri",
+                                "last_name": "LEMAITRE",
                                 "notify_by_email": true,
                                 "notify_by_sms": true,
-                                "phone_number": "651303455",
-                                "phone_number_formatted": "+33651303455",
+                                "phone_number": "07 91 86 46 95",
+                                "phone_number_formatted": "+33791864695",
+                                "post_code": null,
                                 "responsible": null,
                                 "responsible_id": null,
                                 "user_profiles": null
@@ -3587,30 +3625,35 @@
                           ],
                           "starts_at": "2024-01-01 08:00:00 +0100",
                           "status": "unknown",
+                          "time_zone": "Europe/Paris",
                           "url_for_agents": "http://www.rdv-solidarites-test.localhost/agents/rdvs/14",
                           "users": [
                             {
-                              "id": 21,
+                              "id": 25,
                               "address": "20 avenue de Ségur, Paris, 75012",
                               "address_details": null,
                               "affiliation_number": "39012093812038",
                               "birth_date": "1985-07-20",
                               "birth_name": null,
-                              "created_at": "2026-01-06 15:22:55 +0100",
+                              "city_code": null,
+                              "city_name": null,
+                              "created_at": "2024-01-01 10:00:00 +0100",
                               "email": "usager_4@lapin.fr",
-                              "first_name": "Narcisse",
-                              "last_name": "REYNAUD",
+                              "first_name": "Dimitri",
+                              "last_name": "LEMAITRE",
                               "notify_by_email": true,
                               "notify_by_sms": true,
-                              "phone_number": "651303455",
-                              "phone_number_formatted": "+33651303455",
+                              "phone_number": "07 91 86 46 95",
+                              "phone_number_formatted": "+33791864695",
+                              "post_code": null,
                               "responsible": null,
                               "responsible_id": null,
                               "user_profiles": null
                             }
                           ],
                           "users_count": 1,
-                          "uuid": "b682efe9-b19a-412d-9c67-f6e3db780bb9"
+                          "uuid": "9a5cc646-1e20-4232-ab7e-47cd9e84aed0",
+                          "visio_url": null
                         }
                       ],
                       "meta": {
@@ -3635,15 +3678,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -3654,16 +3690,11 @@
     "/api/v1/rdvs/{rdv_id}/update_status": {
       "patch": {
         "summary": "Mettre à jour le statut d'un rendez-vous",
-        "security": [
-          {
-            "content-type": [],
-            "autorization": []
-          }
-        ],
         "parameters": [
           {
             "name": "content-type",
             "in": "header",
+            "example": "application/json",
             "schema": {
               "type": "string"
             }
@@ -3758,37 +3789,20 @@
     "/api/v1/referent_assignations": {
       "post": {
         "summary": "Créer une assignation à un référent",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -3827,26 +3841,29 @@
                     "value": {
                       "referent_assignation": {
                         "agent": {
-                          "id": 270,
+                          "id": 277,
                           "email": "agent_2@lapin.fr",
-                          "first_name": "Guérin",
-                          "last_name": "Legrand"
+                          "first_name": "Guillemette",
+                          "last_name": "Boulanger"
                         },
                         "user": {
-                          "id": 113,
+                          "id": 117,
                           "address": "20 avenue de Ségur, Paris, 75012",
                           "address_details": null,
                           "affiliation_number": "39012093812038",
                           "birth_date": "1985-07-20",
                           "birth_name": null,
-                          "created_at": "2026-01-06 15:23:00 +0100",
+                          "city_code": null,
+                          "city_name": null,
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "email": "usager_1@lapin.fr",
-                          "first_name": "Ombline",
-                          "last_name": "LEVEQUE",
+                          "first_name": "Julie",
+                          "last_name": "CHEVALLIER",
                           "notify_by_email": true,
                           "notify_by_sms": true,
-                          "phone_number": "07 49 59 08 84",
-                          "phone_number_formatted": "+33749590884",
+                          "phone_number": "0698433003",
+                          "phone_number_formatted": "+33698433003",
+                          "post_code": null,
                           "responsible": null,
                           "responsible_id": null,
                           "user_profiles": null
@@ -3874,7 +3891,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -3891,15 +3908,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -3908,37 +3918,20 @@
       },
       "delete": {
         "summary": "Détruit une assignation à un référent",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -3993,7 +3986,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -4010,15 +4003,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -4031,7 +4017,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find ReferentAssignation with [WHERE \"referent_assignations\".\"agent_id\" = $1 AND \"referent_assignations\".\"user_id\" = $2]"
+                        "ActiveRecord::RecordNotFound: Couldn't find ReferentAssignation"
                       ]
                     }
                   }
@@ -4045,37 +4031,20 @@
     "/api/v1/teams": {
       "get": {
         "summary": "Lister les équipes",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -4099,27 +4068,27 @@
                           "id": 5,
                           "agents": [
                             {
-                              "id": 302,
+                              "id": 309,
                               "email": "agent_2@lapin.fr",
-                              "first_name": "Maguelone",
-                              "last_name": "Weber"
+                              "first_name": "Ascension",
+                              "last_name": "Simon"
                             },
                             {
-                              "id": 303,
+                              "id": 310,
                               "email": "agent_3@lapin.fr",
-                              "first_name": "Mathilde",
-                              "last_name": "Collin"
+                              "first_name": "Adonise",
+                              "last_name": "Boyer"
                             },
                             {
-                              "id": 304,
+                              "id": 311,
                               "email": "agent_4@lapin.fr",
-                              "first_name": "Zénobe",
-                              "last_name": "Fontaine"
+                              "first_name": "Alcyone",
+                              "last_name": "Laporte"
                             }
                           ],
-                          "name": "Champagne-Ardenne buffalo b681b280",
+                          "name": "Guadeloupe sons 2f6b0731",
                           "territory": {
-                            "id": 234,
+                            "id": 239,
                             "departement_number": "01",
                             "motif_categories": [],
                             "name": "Espace n°1"
@@ -4148,15 +4117,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -4167,37 +4129,20 @@
     "/api/v1/user_profiles": {
       "delete": {
         "summary": "Détruit le profil utilisateur de l'organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -4252,7 +4197,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -4269,15 +4214,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -4290,7 +4228,7 @@
                   "example": {
                     "value": {
                       "errors": [
-                        "Couldn't find UserProfile with [WHERE \"user_profiles\".\"organisation_id\" = $1 AND \"user_profiles\".\"user_id\" = $2]"
+                        "ActiveRecord::RecordNotFound: Couldn't find UserProfile"
                       ]
                     }
                   }
@@ -4304,37 +4242,20 @@
     "/api/v1/users/{user_id}": {
       "get": {
         "summary": "Récupérer un·e usager·ère",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -4364,26 +4285,29 @@
                   "example": {
                     "value": {
                       "user": {
-                        "id": 146,
+                        "id": 141,
                         "address": "20 avenue de Ségur, Paris, 75012",
                         "address_details": null,
                         "affiliation_number": "39012093812038",
                         "birth_date": "1985-07-20",
                         "birth_name": null,
-                        "created_at": "2026-01-06 15:23:03 +0100",
+                        "city_code": null,
+                        "city_name": null,
+                        "created_at": "2024-01-01 10:00:00 +0100",
                         "email": "jean@jacques.fr",
                         "first_name": "Jean",
                         "last_name": "JACQUES",
                         "notify_by_email": true,
                         "notify_by_sms": true,
-                        "phone_number": "6 18 69 74 08",
-                        "phone_number_formatted": "+33618697408",
+                        "phone_number": "6 84 75 24 43",
+                        "phone_number_formatted": "+33684752443",
+                        "post_code": null,
                         "responsible": null,
                         "responsible_id": null,
                         "user_profiles": [
                           {
                             "organisation": {
-                              "id": 259,
+                              "id": 254,
                               "email": null,
                               "name": "Organisation n°1",
                               "phone_number": null,
@@ -4408,15 +4332,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -4449,37 +4366,20 @@
       },
       "patch": {
         "summary": "Mettre à jour un·e usager·ère",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -4679,13 +4579,15 @@
                   "example": {
                     "value": {
                       "user": {
-                        "id": 153,
+                        "id": 148,
                         "address": "10 rue du Havre, Paris, 75016",
                         "address_details": null,
                         "affiliation_number": "101010",
                         "birth_date": "1976-10-01",
                         "birth_name": "Fripouille",
-                        "created_at": "2026-01-06 15:23:03 +0100",
+                        "city_code": "75116",
+                        "city_name": "Paris",
+                        "created_at": "2024-01-01 10:00:00 +0100",
                         "email": "jean@jacques.fr",
                         "first_name": "Alain",
                         "last_name": "Verse",
@@ -4693,26 +4595,30 @@
                         "notify_by_sms": false,
                         "phone_number": "33600008012",
                         "phone_number_formatted": "+33600008012",
+                        "post_code": "75016",
                         "responsible": {
-                          "id": 152,
+                          "id": 147,
                           "address": "20 avenue de Ségur, Paris, 75012",
                           "address_details": null,
                           "affiliation_number": "39012093812038",
                           "birth_date": "1985-07-20",
                           "birth_name": null,
-                          "created_at": "2026-01-06 15:23:03 +0100",
+                          "city_code": null,
+                          "city_name": null,
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "email": "usager_1@lapin.fr",
-                          "first_name": "Amaryllis",
-                          "last_name": "LEMAITRE",
+                          "first_name": "Hippolyte",
+                          "last_name": "CARRE",
                           "notify_by_email": true,
                           "notify_by_sms": true,
-                          "phone_number": "0730968393",
-                          "phone_number_formatted": "+33730968393",
+                          "phone_number": "649349861",
+                          "phone_number_formatted": "+33649349861",
+                          "post_code": null,
                           "responsible": null,
                           "responsible_id": null,
                           "user_profiles": null
                         },
-                        "responsible_id": 152,
+                        "responsible_id": 147,
                         "user_profiles": null
                       }
                     }
@@ -4762,134 +4668,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/users/{user_id}/rdv_invitation_token": {
-      "post": {
-        "summary": "Récupérer le token d'invitation à prendre un rdv d'un usager·ère",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "access-token",
-            "in": "header",
-            "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "user_id",
-            "in": "path",
-            "description": "ID de l'usager·ère",
-            "example": 123,
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "tags": [
-          "User",
-          "Invitation"
-        ],
-        "operationId": "createUserInvitation",
-        "description": "Renvoie le token d'invitation à prendre rdv de l'usager·ère",
-        "responses": {
-          "200": {
-            "description": "Renvoie le token d'invitation à prendre rdv de l'usager·ère",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "example": {
-                    "value": {
-                      "invitation_token": "5RBQLEW7"
-                    }
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/invitation"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Renvoie 'unauthorized' quand l'authentification est impossible",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Renvoie 'forbidden' quand l'usager·ère est lié·e à une autre organisation",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "example": {
-                    "value": {
-                      "errors": [
-                        {
-                          "base": "forbidden"
-                        }
-                      ],
-                      "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
-                      ]
-                    }
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_forbidden"
                 }
               }
             }
@@ -4900,37 +4680,20 @@
     "/api/v1/users": {
       "get": {
         "summary": "Récupérer une liste d'usager·rès",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -4974,20 +4737,23 @@
                     "value": {
                       "users": [
                         {
-                          "id": 180,
+                          "id": 170,
                           "address": "20 avenue de Ségur, Paris, 75012",
                           "address_details": null,
                           "affiliation_number": "39012093812038",
                           "birth_date": "1985-07-20",
                           "birth_name": null,
-                          "created_at": "2026-01-06 15:23:04 +0100",
+                          "city_code": null,
+                          "city_name": null,
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "email": "usager_1@lapin.fr",
-                          "first_name": "Fabien",
-                          "last_name": "ANDRÉ",
+                          "first_name": "Sylvain",
+                          "last_name": "BOUCHET",
                           "notify_by_email": true,
                           "notify_by_sms": true,
-                          "phone_number": "0686706215",
-                          "phone_number_formatted": "+33686706215",
+                          "phone_number": "06 29 55 44 53",
+                          "phone_number_formatted": "+33629554453",
+                          "post_code": null,
                           "responsible": null,
                           "responsible_id": null,
                           "user_profiles": null
@@ -5015,15 +4781,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -5032,37 +4791,20 @@
       },
       "post": {
         "summary": "Créer un·e usager·ère",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -5274,13 +5016,15 @@
                   "example": {
                     "value": {
                       "user": {
-                        "id": 191,
+                        "id": 181,
                         "address": "10 rue du Havre, Paris, 75016",
                         "address_details": null,
                         "affiliation_number": "101010",
                         "birth_date": "1976-10-01",
                         "birth_name": "Fripouille",
-                        "created_at": "2026-01-06 15:23:04 +0100",
+                        "city_code": "75116",
+                        "city_name": "Paris",
+                        "created_at": "2024-01-01 10:00:00 +0100",
                         "email": "jean@jacques.fr",
                         "first_name": "Johnny",
                         "last_name": "Silverhand",
@@ -5288,26 +5032,30 @@
                         "notify_by_sms": false,
                         "phone_number": "33600008012",
                         "phone_number_formatted": "+33600008012",
+                        "post_code": "75016",
                         "responsible": {
-                          "id": 190,
+                          "id": 180,
                           "address": "20 avenue de Ségur, Paris, 75012",
                           "address_details": null,
                           "affiliation_number": "39012093812038",
                           "birth_date": "1985-07-20",
                           "birth_name": null,
-                          "created_at": "2026-01-06 15:23:04 +0100",
+                          "city_code": null,
+                          "city_name": null,
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "email": "usager_1@lapin.fr",
-                          "first_name": "Sylviane",
-                          "last_name": "ANTOINE",
+                          "first_name": "Odon",
+                          "last_name": "POULAIN",
                           "notify_by_email": true,
                           "notify_by_sms": true,
-                          "phone_number": "6 72 78 90 58",
-                          "phone_number_formatted": "+33672789058",
+                          "phone_number": "7 35 21 55 34",
+                          "phone_number_formatted": "+33735215534",
+                          "post_code": null,
                           "responsible": null,
                           "responsible_id": null,
                           "user_profiles": null
                         },
-                        "responsible_id": 190,
+                        "responsible_id": 180,
                         "user_profiles": null
                       }
                     }
@@ -5325,15 +5073,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -5376,37 +5117,20 @@
     "/api/v1/organisations/{organisation_id}/users": {
       "get": {
         "summary": "Récupérer une liste d'usager·rès d'une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -5447,20 +5171,23 @@
                     "value": {
                       "users": [
                         {
-                          "id": 200,
+                          "id": 189,
                           "address": "20 avenue de Ségur, Paris, 75012",
                           "address_details": null,
                           "affiliation_number": "39012093812038",
                           "birth_date": "1985-07-20",
                           "birth_name": null,
-                          "created_at": "2026-01-06 15:23:05 +0100",
+                          "city_code": null,
+                          "city_name": null,
+                          "created_at": "2024-01-01 10:00:00 +0100",
                           "email": "usager_1@lapin.fr",
-                          "first_name": "Eubert",
-                          "last_name": "REYNAUD",
+                          "first_name": "Alberte",
+                          "last_name": "GAUTHIER",
                           "notify_by_email": true,
                           "notify_by_sms": true,
-                          "phone_number": "07 98 65 29 65",
-                          "phone_number_formatted": "+33798652965",
+                          "phone_number": "772055092",
+                          "phone_number_formatted": "+33772055092",
+                          "post_code": null,
                           "responsible": null,
                           "responsible_id": null,
                           "user_profiles": null
@@ -5488,15 +5215,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -5507,37 +5227,20 @@
     "/api/v1/organisations/{organisation_id}/users/{user_id}": {
       "get": {
         "summary": "Récupérer un·e usager·ère d'une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -5577,26 +5280,29 @@
                   "example": {
                     "value": {
                       "user": {
-                        "id": 205,
+                        "id": 194,
                         "address": "20 avenue de Ségur, Paris, 75012",
                         "address_details": null,
                         "affiliation_number": "39012093812038",
                         "birth_date": "1985-07-20",
                         "birth_name": null,
-                        "created_at": "2026-01-06 15:23:05 +0100",
+                        "city_code": null,
+                        "city_name": null,
+                        "created_at": "2024-01-01 10:00:00 +0100",
                         "email": "jean@jacques.fr",
                         "first_name": "Jean",
                         "last_name": "JACQUES",
                         "notify_by_email": true,
                         "notify_by_sms": true,
-                        "phone_number": "07 87 23 05 13",
-                        "phone_number_formatted": "+33787230513",
+                        "phone_number": "6 56 84 85 27",
+                        "phone_number_formatted": "+33656848527",
+                        "post_code": null,
                         "responsible": null,
                         "responsible_id": null,
                         "user_profiles": [
                           {
                             "organisation": {
-                              "id": 324,
+                              "id": 314,
                               "email": null,
                               "name": "Organisation n°1",
                               "phone_number": null,
@@ -5621,15 +5327,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -5647,7 +5346,7 @@
                         }
                       ],
                       "error_messages": [
-                        "Vous n’avez pas les droits suffisants pour voir cette fiche usager. Une raison fréquente est que cet usager ne fait pas partie d’une de vos organisations."
+                        "Vous n’avez pas les droits suffisants pour accéder à cette page ou effectuer cette action"
                       ]
                     }
                   }
@@ -5665,7 +5364,9 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "not_found": "user"
+                      "errors": [
+                        "ActiveRecord::RecordNotFound: Couldn't find User"
+                      ]
                     }
                   }
                 },
@@ -5681,37 +5382,20 @@
     "api/v1/organisations/{organisation_id}/webhook_endpoints": {
       "get": {
         "summary": "Lister les webhook_endpoints d'une organisation",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -5783,15 +5467,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -5800,37 +5477,20 @@
       },
       "post": {
         "summary": "Créer un webhook_endpoint",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -5904,7 +5564,7 @@
                     "value": {
                       "webhook_endpoint": {
                         "id": 26,
-                        "organisation_id": 344,
+                        "organisation_id": 334,
                         "subscriptions": [
                           "rdv",
                           "user",
@@ -5932,15 +5592,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }
@@ -5987,37 +5640,20 @@
     "api/v1/organisations/{organisation_id}/webhook_endpoints/{webhook_endpoint_id}": {
       "patch": {
         "summary": "Mettre à jour un webhook_endpoint",
-        "security": [
-          {
-            "access_token": [],
-            "uid": [],
-            "client": []
-          }
-        ],
         "parameters": [
           {
-            "name": "access-token",
+            "name": "content-type",
+            "in": "header",
+            "example": "application/json",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
             "in": "header",
             "description": "Token d'accès (authentification)",
-            "example": "SFYBngO55ImjD1HOcv-ivQ",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client",
-            "in": "header",
-            "description": "Clé client d'accès (authentification)",
-            "example": "Z6EihQAY9NWsZByfZ47i_Q",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "uid",
-            "in": "header",
-            "description": "Identifiant d'accès (authentification)",
-            "example": "martine@demo.rdv-solidarites.fr",
+            "example": "Bearer 123456",
             "schema": {
               "type": "string"
             }
@@ -6101,7 +5737,7 @@
                     "value": {
                       "webhook_endpoint": {
                         "id": 28,
-                        "organisation_id": 351,
+                        "organisation_id": 339,
                         "subscriptions": [
                           "rdv",
                           "user",
@@ -6129,15 +5765,8 @@
               "application/json": {
                 "examples": {
                   "example": {
-                    "value": {
-                      "errors": [
-                        "Vous devez vous connecter ou vous inscrire pour continuer."
-                      ]
-                    }
+                    "value": ""
                   }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/error_authentication"
                 }
               }
             }

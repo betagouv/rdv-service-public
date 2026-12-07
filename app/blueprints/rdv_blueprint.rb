@@ -1,9 +1,11 @@
 class RdvBlueprint < Blueprinter::Base
+  include ConditionalAssociations
+
   identifier :id
 
   fields :uuid, :status, :duration_in_min, :address, :context, :cancelled_at,
          :max_participants_count, :users_count, :name, :collectif, :created_by_type, :created_by_id, :created_at,
-         :visio_url, :time_zone
+         :time_zone
 
   # Retrocompatibilité avec l'ancien format de l'API pour created_by
   field :created_by do |rdv, _options|
@@ -21,22 +23,16 @@ class RdvBlueprint < Blueprinter::Base
     Rails.application.routes.url_helpers.agents_rdv_url(rdv, host: rdv.domain.host_name)
   end
 
+  field :visio_url do |rdv, _options|
+    rdv.visio_join_url if rdv.motif.visio?
+  end
+
   field :starts_at do |rdv, _options|
     rdv.starts_at_in_time_zone
   end
 
   field :ends_at do |rdv, _options|
     rdv.ends_at_in_time_zone
-  end
-
-  # On permet des associations optionnelles, mais on les charge toutes si le paramètre `include` n'est pas utilisé
-  def self.conditional_association(association_name, blueprint_class)
-    field(association_name, if: ->(_field_name, _rdv, options) { !options["include"].is_a?(Array) || association_name.to_s.in?(options["include"]) }) do |rdv, _options|
-      associated_object = rdv.public_send(association_name)
-      if associated_object
-        blueprint_class.render_as_hash(associated_object)
-      end
-    end
   end
 
   conditional_association(:organisation, OrganisationBlueprint)

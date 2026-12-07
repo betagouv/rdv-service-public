@@ -8,7 +8,7 @@ Ce bouton déclenchera une connexion par OAuth avec RDV Service Public, puis red
 
 ## Interface recommandée
 
-Vous pouvez vous inspirer des interfaces proposées par Démarches Simplifiées ou Mon Suivi Social pour cette intégration.
+Vous pouvez vous inspirer des interfaces proposées par Démarche Numérique ou Mon Suivi Social pour cette intégration.
 
 Le parcours utilisateur pour les agents est généralement en deux temps :
 
@@ -53,7 +53,8 @@ Exemple :
 POST /api/v1/rdv_plans
 {
     "user": {
-        "id": 123
+        "external_id": "123456", // facultatif. L'id de l'usager dans votre système. Permet de faire un "upsert" et d'éviter de re-créer le même usager plusieurs fois.
+        // Si vous avez l'id de l'usager dans RDV Service Public, vous pouvez aussi le passer
         "first_name": "Francis", // obligatoire
         "last_name": "Factice", // obligatoire
         "email": "francis.factice@gmail.com",
@@ -67,6 +68,7 @@ POST /api/v1/rdv_plans
 ```
 
 Seuls les champs `user.first_name` et `user.last_name` sont obligatoires, les autres sont facultatifs.
+Cependant, nous recommandons d'utiliser `user.external_id` : vous pouvez passer n'importe quelle chaine de caractères qui correspond à l'id de l'usager dans votre système. Cela permettra d'éviter de créer des usagers en doublons. Par exemple lorsque vous créez deux rdv_plans successif pour la même personne physique en réutilisant le même `user.external_id`, le compte usager créé la première fois sera réutilisé pour le deuxième rdv_plan.
 
 Vous obtiendrez une réponse à ce format :
 ```
@@ -82,7 +84,12 @@ Vous obtiendrez une réponse à ce format :
 
 Vous pouvez ensuite rediriger votre agent à l'url indiquée pour qu'il prenne le rendez-vous.
 
-Après ce premier appel, vous pouvez faire des requêtes sur le RDV Plan pour savoir si le rendez-vous associé a été crée: `GET /api/v1/rdv_plans/23`.
+Si vous avez utilisé le champs `user.external_id`, il n'est pas nécessaire de sauvegarder les données de cette réponse.
+
+Vous pourrez ensuite retrouver les rendez-vous et/ou les invitations à prendre rendez-vous en attente avec les endpoints de listes de rendez-vous et de liste des invitations à prendre rendez-vous, en les filtrant avec le paramètre `user_external_id`.
+
+
+Vous pouvez faire des requêtes sur le RDV Plan pour savoir si le rendez-vous associé a été crée (`GET /api/v1/rdv_plans/23`), mais ce n'est pas forcément nécessaire.
 
 ### Obtenir des informations sur les rendez-vous après leur création
 
@@ -90,3 +97,4 @@ Après ce premier appel, vous pouvez faire des requêtes sur le RDV Plan pour sa
 Vous pouvez utiliser l'endpoint `/api/v1/rdvs` pour obtenir une liste de rendez-vous. Il est possible de filtrer cette liste par agent et ou par usager.
 [La documentation Swagger](https://rdv.numerique.gouv.fr/api-docs/index.html) donne plus d'informations sur cet endpoint.
 L'api renvoie sur chaque rendez-vous un attribut `url_for_agents`, qui indique l'url de ce rendez-vous pour les agents (les usagers ne peuvent pas y accéder via cette url).
+Pour les rendez-vous en visio, l'attribut `visio_url` donne un lien stable vers la visioconférence, utilisable par les usagers comme par les agents, y compris avant que le salon ait été généré.

@@ -7,7 +7,7 @@ module IcsPayloads
         ends_at: ends_at,
         ical_uid: uuid,
         summary: ics_summary(sensitive_data: sensitive_data),
-        location: ics_location(recipient: recipient, sensitive_data: sensitive_data),
+        location: ics_location(sensitive_data: sensitive_data),
         domain: domain,
         status: ics_status,
         tzid: organisation&.time_zone,
@@ -25,10 +25,10 @@ module IcsPayloads
       payload
     end
 
-    def ics_location(recipient: users.first, sensitive_data: false)
+    def ics_location(sensitive_data: false)
       case motif.location_type.to_sym
       when :phone then users.first&.phone_number_formatted if sensitive_data
-      when :visio then visio_join_url(recipient)
+      when :visio then visio_join_url
       when :home then users.first&.address if sensitive_data
       else address
       end
@@ -39,6 +39,7 @@ module IcsPayloads
       description += ics_description_link(recipient)
       description += ics_description_dossier_link(recipient)
       description += ics_description_context(recipient, sensitive_data)
+      description += ics_description_users(recipient, sensitive_data)
       description
     end
 
@@ -75,9 +76,21 @@ module IcsPayloads
       "\nContexte : #{context}"
     end
 
+    def ics_description_users(recipient, sensitive_data)
+      return "" unless sensitive_data && recipient.is_a?(Agent) && users.any?
+
+      lines = users.map do |user|
+        email = user.user_to_notify&.email
+        email.present? ? "- #{user.full_name} : #{email}" : "- #{user.full_name}"
+      end
+      "\nParticipants :\n#{lines.join("\n")}"
+    end
+
     def ics_summary(sensitive_data:)
       if motif.collectif?
         motif&.name
+      elsif sensitive_data && users.many?
+        "#{motif&.name} avec #{users.size} participants"
       elsif sensitive_data
         "#{users.first.full_name} - #{motif&.name}"
       else

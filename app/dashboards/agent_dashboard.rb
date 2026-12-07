@@ -9,7 +9,7 @@ class AgentDashboard < Administrate::BaseDashboard
   # on pages throughout the dashboard.
   ATTRIBUTE_TYPES = {
     id: Field::Number,
-    email: Field::String,
+    email: CopyableEmailField,
     first_name: Field::String,
     last_name: Field::String,
     organisations: Field::HasMany,
@@ -20,9 +20,11 @@ class AgentDashboard < Administrate::BaseDashboard
     agent_services: Field::HasMany,
     rdvs: Field::HasMany.with_options(sort_by: :starts_at, direction: :desc),
     invitation_sent_at: Field::DateTime,
+    last_sign_in_at: Field::DateTime,
     pro_connect_openid_sub: Field::String,
     pro_connect_idp_id: Field::String,
     pro_connect_2fa_active: Field::Boolean,
+    sensitive_account: Field::Boolean,
     deleted_at: Field::DateTime,
     created_at: Field::DateTime,
     updated_at: Field::DateTime,
@@ -52,9 +54,11 @@ class AgentDashboard < Administrate::BaseDashboard
     agent_territorial_access_rights
     rdvs
     invitation_sent_at
+    last_sign_in_at
     pro_connect_openid_sub
     pro_connect_idp_id
     pro_connect_2fa_active
+    sensitive_account
     created_at
     deleted_at
     updated_at
@@ -71,6 +75,7 @@ class AgentDashboard < Administrate::BaseDashboard
     services
     territories
     pro_connect_openid_sub
+    pro_connect_idp_id
     deleted_at
   ].freeze
 
