@@ -55,10 +55,9 @@
     }
   }
 
-  // Séparateur optionnel : <li role="separator">
-  &__separator {
-    height: 1px;
-    background-color: var(--border-default-grey);
+  // Trait au-dessus d'une action marquée separator: true (jamais au-dessus de la première)
+  li + li.dropdown-button__item--separated {
+    border-top: 1px solid var(--border-default-grey);
   }
 }
 

@@ -21,8 +21,7 @@
       - items << { label: t("admin.motifs.actions.unarchive"), icon: "fr-icon-upload-line", url: unarchive_admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :post } }
 
     - if @motif_policy.destroy?
-      - items << { separator: true } if items.any?
-      - items << { label: t("admin.motifs.actions.destroy"), icon: "fr-icon-delete-line", url: admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :delete, data: { confirm: t("admin.motifs.actions.destroy_confirm") } } }
+      - items << { separator: true, label: t("admin.motifs.actions.destroy"), icon: "fr-icon-delete-line", url: admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :delete, data: { confirm: t("admin.motifs.actions.destroy_confirm") } } }
 
     - if items.any?
       = render "common/dropdown_button", label: t("admin.motifs.actions.more"), items:
