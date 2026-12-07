@@ -1,5 +1,6 @@
 class RdvInvitation < ApplicationRecord
   has_paper_trail
+  include WebhookDeliverable
 
   encrypts :token, deterministic: true
 
@@ -11,6 +12,7 @@ class RdvInvitation < ApplicationRecord
   belongs_to :rdv, optional: true
 
   has_one :rdv_plan, dependent: :destroy
+  has_many :webhook_endpoints, through: :motif
 
   # Delegates
   delegate :organisation, to: :motif

@@ -18,6 +18,28 @@ RSpec.describe "WebhookEndpoints API" do
     end
   end
 
+  describe "abonnement aux invitations à prendre rendez-vous" do
+    stub_env_with(ALLOWED_WEBHOOK_HOSTS: "ALLOW_ALL_HOSTS")
+
+    it "est retiré si l'agent n'a pas la feature rdv_invitations" do
+      post "/api/v1/organisations/#{organisation.id}/webhook_endpoints", headers: oauth_client_headers(oauth_token), as: :json, params: {
+        target_url: "https://exemple.fr/webhook", subscriptions: %w[rdv rdv_invitation], secret: "fake_test_secret_123",
+      }
+
+      expect(organisation.reload.webhook_endpoints.sole.subscriptions).to eq(["rdv"])
+    end
+
+    it "est conservé si l'agent a la feature rdv_invitations" do
+      agent.enable_feature!("rdv_invitations")
+
+      post "/api/v1/organisations/#{organisation.id}/webhook_endpoints", headers: oauth_client_headers(oauth_token), as: :json, params: {
+        target_url: "https://exemple.fr/webhook", subscriptions: %w[rdv rdv_invitation], secret: "fake_test_secret_123",
+      }
+
+      expect(organisation.reload.webhook_endpoints.sole.subscriptions).to eq(%w[rdv rdv_invitation])
+    end
+  end
+
   describe "mail prévenant les admins d'une nouvelle URL" do
     stub_env_with(ALLOWED_WEBHOOK_HOSTS: "ALLOW_ALL_HOSTS")
 
