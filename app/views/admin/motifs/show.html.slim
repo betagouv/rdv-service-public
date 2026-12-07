@@ -10,17 +10,22 @@
   .fr-btns-group.fr-btns-group--inline
     - if !@motif.archived? && @motif_policy.edit?
       = link_to t("admin.motifs.actions.edit"), edit_admin_organisation_motif_path(current_organisation, @motif), class: "fr-btn"
-    - more_actions = []
-    - more_actions << { label: t("admin.motifs.actions.duplicate"), icon: "fr-icon-ri-file-copy-2-line", url: new_admin_organisation_motif_path(current_organisation, duplicated_from_motif_id: @motif.id) } if @motif_policy.duplicate?
-    - if @motif.archived?
-      - more_actions << { label: t("admin.motifs.actions.unarchive"), icon: "fr-icon-upload-line", url: unarchive_admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :post } } if @motif_policy.unarchive?
-    - elsif @motif_policy.archive?
-      - more_actions << { label: t("admin.motifs.actions.archive"), icon: "fr-icon-archive-line", url: archive_admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :post, data: { confirm: t("admin.motifs.actions.archive_confirm") } } }
+
+    - items = []
+    - if @motif_policy.duplicate?
+      - items << { label: t("admin.motifs.actions.duplicate"), icon: "fr-icon-ri-file-copy-2-line", url: new_admin_organisation_motif_path(current_organisation, duplicated_from_motif_id: @motif.id) }
+
+    - if !@motif.archived? && @motif_policy.archive?
+      - items << { label: t("admin.motifs.actions.archive"), icon: "fr-icon-archive-line", url: archive_admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :post, data: { confirm: t("admin.motifs.actions.archive_confirm") } } }
+    - if @motif.archived? && @motif_policy.unarchive?
+      - items << { label: t("admin.motifs.actions.unarchive"), icon: "fr-icon-upload-line", url: unarchive_admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :post } }
+
     - if @motif_policy.destroy?
-      - more_actions << { separator: true } if more_actions.any?
-    - more_actions << { label: t("admin.motifs.actions.destroy"), icon: "fr-icon-delete-line", url: admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :delete, data: { confirm: t("admin.motifs.actions.destroy_confirm") } } } if @motif_policy.destroy?
-    - if more_actions.any?
-      = render "common/dropdown_button", label: t("admin.motifs.actions.more"), items: more_actions
+      - items << { separator: true } if items.any?
+      - items << { label: t("admin.motifs.actions.destroy"), icon: "fr-icon-delete-line", url: admin_organisation_motif_path(current_organisation, @motif), html_options: { method: :delete, data: { confirm: t("admin.motifs.actions.destroy_confirm") } } }
+
+    - if items.any?
+      = render "common/dropdown_button", label: t("admin.motifs.actions.more"), items:
 
 .fr-grid-row.rdv-max-width-1024
   .fr-col-12
