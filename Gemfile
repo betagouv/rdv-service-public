@@ -8,7 +8,7 @@ gem "rails", "8.1.4.1"
 # Deliver assets for Rails
 gem "propshaft"
 # Puma is a simple, fast, threaded, and highly parallel HTTP 1.1 server for Ruby/Rack applications
-gem "puma"
+gem "puma", "< 8.0"
 # Bundle and transpile JavaScript in Rails with esbuild, rollup.js, or Webpack.
 gem "jsbundling-rails"
 # Boot large ruby/rails apps faster
@@ -223,6 +223,8 @@ group :development do
   gem "letter_opener_web" # Saves sent emails and serves them on /letter_opener
   # Entity-relationship diagram for your Rails models.
   gem "rails-erd", require: false # Keeps docs/domain_model.svg up-to-date. See .erdconfig
+  # Patch-level verification for Bundler
+  gem "bundler-audit"
 end
 
 group :development, :test do

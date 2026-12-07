@@ -13,7 +13,7 @@ class Api::V1::WebhookEndpointsController < Api::V1::AgentAuthBaseController
   def create
     create_permitted_params = params.permit(:target_url, :secret, :organisation_id, subscriptions: [])
 
-    @webhook_endpoint = WebhookEndpoint.new(create_permitted_params)
+    @webhook_endpoint = WebhookEndpoint.new(create_permitted_params.merge(oauth_application: doorkeeper_token&.application))
     authorize(@webhook_endpoint, policy_class: Agent::WebhookEndpointPolicy)
 
     @webhook_endpoint.save!
