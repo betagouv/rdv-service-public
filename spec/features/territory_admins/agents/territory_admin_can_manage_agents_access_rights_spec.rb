@@ -16,7 +16,7 @@ RSpec.describe "territory admin can manage access rights", type: :feature do
 
       visit edit_admin_territory_agent_path(territory, target_agent)
 
-      check("Administrateur de #{territory.name_for_agent}")
+      check("Administrateur")
 
       expect { click_on("Enregistrer les droits d'accès") }.to change { target_agent.reload.territorial_admin_in?(territory) }.to(true)
       expect(page).to have_content "Droits d'accès mis à jour"
@@ -26,7 +26,7 @@ RSpec.describe "territory admin can manage access rights", type: :feature do
       create(:agent_territorial_access_right, :territory_admin, agent: target_agent, territory: territory)
 
       visit edit_admin_territory_agent_path(territory, target_agent)
-      uncheck("Administrateur de #{territory.name_for_agent}")
+      uncheck("Administrateur")
 
       expect { click_on("Enregistrer les droits d'accès") }.to change { target_agent.reload.territorial_admin_in?(territory) }.to(false)
       expect(page).to have_content "Droits d'accès mis à jour"
@@ -41,7 +41,7 @@ RSpec.describe "territory admin can manage access rights", type: :feature do
 
     it "does not allow removing the last territory admin" do
       visit edit_admin_territory_agent_path(territory, solo_admin)
-      uncheck("Administrateur de #{territory.name_for_agent}")
+      uncheck("Administrateur")
       click_on("Enregistrer les droits d'accès")
 
       expect(page).to have_content "Il doit toujours y avoir au moins un agent responsable par espace"
