@@ -32,7 +32,7 @@ RSpec.describe "Agent can see RDV details correctly" do
         expect(page).to have_content("Afficher plus de détails usagers")
         expect(page).to have_no_content("Participants")
         expect(page).to have_no_content("10 rue des Lilas")
-        expect(page).to have_css("table")
+        expect(page).to have_css(".users-table")
       end
 
       it "renders users details when show_details=true" do
