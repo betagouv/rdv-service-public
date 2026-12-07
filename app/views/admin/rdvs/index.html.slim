@@ -40,8 +40,9 @@
   - if @rdvs.total_count > 0
     .mb-2
       h4>= "#{@rdvs.total_count} rendez-vous"
-      .custom-control.custom-switch data-controller="navigate-on-change" data-navigate-on-change-checked-url-value="#{request.path}?#{request.query_parameters.except("page").merge("show_details" => "true").to_query}" data-navigate-on-change-unchecked-url-value="#{request.path}?#{request.query_parameters.except("show_details", "page").to_query}"
-        input.custom-control-input[type="checkbox" id="show-users-details-switch" checked=show_details? data-action="change->navigate-on-change#go"]
+
+      .custom-control.custom-switch data-controller="rdvs-list-user-details-toggle"
+        input.custom-control-input[type="checkbox" id="show-users-details-switch" checked=show_details? data-action="change->rdvs-list-user-details-toggle#toggle"]
         label.custom-control-label for="show-users-details-switch" Afficher plus de détails usagers
 
     .fr-grid-row.fr-pb-3w
