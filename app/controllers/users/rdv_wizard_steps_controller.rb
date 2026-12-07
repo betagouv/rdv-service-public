@@ -3,8 +3,7 @@ class Users::RdvWizardStepsController < UserAuthController
 
   # Pour éviter qu'un attaquant puisse saturer des agendas, mais en gênant le moins possible des véritables usagers
   # qui ont peut-être besoin de réessayer plusieurs fois avant de prendre un ou plusieurs rendez-vous.
-  MAX_TRIES_PER_IP_PER_HOUR = 30
-  rate_limit to: MAX_TRIES_PER_IP_PER_HOUR, within: 1.hour, only: :create, by: -> { request.remote_ip }, with: :display_rate_limit_error
+  rate_limit to: 30, within: 1.hour, only: :create, by: -> { request.remote_ip }, with: :display_rate_limit_error
 
   RDV_PERMITTED_PARAMS = [:starts_at, :motif_id, :context, { user_ids: [] }].freeze
 
