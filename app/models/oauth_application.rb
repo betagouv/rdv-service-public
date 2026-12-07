@@ -8,4 +8,8 @@ class OauthApplication < Doorkeeper::Application
       .where(grants_autonomous_signup: true)
       .any?
   end
+
+  def domain_names
+    redirect_uri.to_s.split.map { |uri| URI.parse(uri).host }
+  end
 end

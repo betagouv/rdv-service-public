@@ -4,6 +4,9 @@ class WebhookEndpoint < ApplicationRecord
   belongs_to :organisation
   has_one :territory, through: :organisation
 
+  # L'application OAuth qui crée le webhook_endpoint par API (pas enregistrée en base)
+  attr_accessor :oauth_application
+
   # Validations
   validates :target_url, presence: true, uniqueness: { scope: :organisation_id }
   validate :subscriptions_validity
@@ -79,11 +82,21 @@ class WebhookEndpoint < ApplicationRecord
 
   def warn_admins_if_new_url
     return unless previously_new_record? || target_url_previously_changed?
+    # Une application OAuth qui a créé l'organisation peut s'y abonner sur son propre domaine sans alerter les admins.
+    return if organisation_created_by_oauth_application? && target_url_on_oauth_application_domain?
     # On ne veut notifier les admins que si l'URL est nouvelle dans cet espace
     return if self.class.where(target_url:).joins(:territory).where(territories: { id: territory.id }).where.not(id:).any?
 
     territory.admin_agents.each do |admin_agent|
       Agents::WebhookMailer.new_webhook_url(webhook_endpoint_id: id, notified_agent_id: admin_agent.id).deliver_later
     end
+  end
+
+  def organisation_created_by_oauth_application?
+    oauth_application.present? && organisation.external_references.exists?(oauth_application:)
+  end
+
+  def target_url_on_oauth_application_domain?
+    target_url_parsed.host.in?(oauth_application.domain_names)
   end
 end
