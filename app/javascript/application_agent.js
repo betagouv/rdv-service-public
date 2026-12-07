@@ -47,6 +47,7 @@ import DestroyableController from './controllers/destroyable_controller'
 import DependentInputController from './controllers/dependent_input_controller'
 import FormController from "./controllers/form_controller"
 import PrintController from "./controllers/print_controller"
+import RdvsListUserDetailsToggleController from "./controllers/rdvs_list_user_details_toggle_controller"
 import LagaufreController from "./controllers/lagaufre"
 import BlogPostsModalController from "./controllers/blog_posts_modal_controller"
 import DropdownButtonController from './controllers/dropdown_button_controller'
@@ -58,6 +59,7 @@ Stimulus.register('destroyable', DestroyableController)
 Stimulus.register('dependent-input', DependentInputController)
 Stimulus.register('form', FormController)
 Stimulus.register('print', PrintController)
+Stimulus.register('rdvs-list-user-details-toggle', RdvsListUserDetailsToggleController)
 Stimulus.register('lagaufre', LagaufreController)
 Stimulus.register('blog-posts-modal', BlogPostsModalController)
 Stimulus.register('dropdown-button', DropdownButtonController)
