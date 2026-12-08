@@ -9,7 +9,7 @@ RSpec.describe "Rate limiting on the users side" do
     travel_to(now)
 
     # Write to the cache to pretend that we are one request away from being rate limited
-    Rails.cache.write("rate-limit:users/rdv_wizard_steps:127.0.0.1", 29, expires_in: 1.hour.minutes, raw: true)
+    Rails.cache.write("rate-limit:users/rdv_wizard_steps:127.0.0.1", 29, expires_in: 1.hour, raw: true)
   end
 
   it "affiche un message d'erreur si on essaye de prendre trop de rendez-vous" do
