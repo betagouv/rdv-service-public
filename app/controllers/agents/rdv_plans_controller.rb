@@ -125,19 +125,24 @@ class Agents::RdvPlansController < AgentAuthController
                                  { send_lifecycle_notifications: false, send_reminder_notification: false }
                                end
 
-    result = @rdv_plan.create_rdv_or_send_invitation(user_attributes:, participation_attributes:, pro_connect_access_token: session[:pro_connect_access_token])
+    invitation_attributes = rdv_plan_params.fetch(:rdv_invitation, {}).permit(:sent_via)
+
+    result = @rdv_plan.create_rdv_or_send_invitation(
+      user_attributes:, participation_attributes:, invitation_attributes:,
+      pro_connect_access_token: session[:pro_connect_access_token]
+    )
 
     if result.valid?
       if result.is_a?(Rdv)
         flash[:success] = "Le rendez-vous a été créé."
         redirect_to rdv_agents_rdv_plan_path(@rdv_plan)
       else
-        flash[:success] = "L'invitation à prendre rendez-vous a été envoyée à #{@rdv_plan.user.email}."
+        flash[:success] = "L'invitation à prendre rendez-vous a été envoyée à #{@rdv_plan.user.full_name}."
         redirect_to rdv_invitation_agents_rdv_plan_path(@rdv_plan)
       end
     else
       flash[:error] = result.errors.full_messages.to_sentence
-      redirect_to edit_user_agents_rdv_plan_path(@rdv_plan)
+      redirect_to edit_user_agents_rdv_plan_path(@rdv_plan, sent_via: invitation_attributes[:sent_via])
     end
   end
 

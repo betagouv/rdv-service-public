@@ -3,6 +3,8 @@ class RdvInvitation < ApplicationRecord
 
   encrypts :token, deterministic: true
 
+  enum :sent_via, { email: "email", sms: "sms" }, prefix: true
+
   # Relations
   belongs_to :inviting_agent, class_name: "Agent"
   belongs_to :user
@@ -85,9 +87,11 @@ class RdvInvitation < ApplicationRecord
   private
 
   def user_can_be_notified
-    return if user.email.present?
-
-    errors.add(:base, "#{user.full_name} n'a pas d'adresse email, et ne peut donc pas recevoir d'invitation.")
+    if sent_via_sms? && !user.notifiable_by_sms?
+      errors.add(:base, "#{user.full_name} ne peut pas recevoir d'invitation par SMS : son numéro de mobile n'est pas renseigné, ou ses notifications par SMS sont désactivées.")
+    elsif sent_via_email? && !user.notifiable_by_email?
+      errors.add(:base, "#{user.full_name} ne peut pas recevoir d'invitation par email : son adresse email n'est pas renseignée, ou ses notifications par email sont désactivées.")
+    end
   end
 
   def validate_phone_number_present_for_motif_by_phone

@@ -23,13 +23,13 @@ class RdvPlan < ApplicationRecord
 
   validate :return_url_is_authorized
 
-  def create_rdv_or_send_invitation(user_attributes:, participation_attributes: nil, pro_connect_access_token: nil)
+  def create_rdv_or_send_invitation(user_attributes:, participation_attributes: nil, invitation_attributes: {}, pro_connect_access_token: nil)
     user.update!(user_attributes)
 
     UserProfile.find_or_initialize_by(user_id: user.id, organisation_id: motif.organisation_id).save!
 
     if by_invitation?
-      create_rdv_invitation(pro_connect_access_token)
+      create_rdv_invitation(invitation_attributes:, pro_connect_access_token:)
     else
       create_rdv(participation_attributes:, pro_connect_access_token:)
     end
@@ -60,12 +60,13 @@ class RdvPlan < ApplicationRecord
     rdv
   end
 
-  def create_rdv_invitation(pro_connect_access_token)
+  def create_rdv_invitation(invitation_attributes:, pro_connect_access_token:)
     invitation = build_invitation
+    invitation.assign_attributes(invitation_attributes)
     invitation.visio_url_custom = visio_url_custom(pro_connect_access_token)
     if invitation.save
       update!(rdv_invitation_id: invitation.id)
-      Users::RdvInvitationMailer.with(rdv_invitation: invitation).new_invitation.deliver_later
+      Notifiers::RdvInvitationCreated.perform_with(invitation)
     end
 
     invitation

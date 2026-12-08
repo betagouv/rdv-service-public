@@ -17,7 +17,7 @@ RSpec.describe "Agents can send an invitation to a rdv" do
       # On devrait sans doute plutôt gérer ce cas lors de la sélection de l'usager, ça fait partie des améliorations à prévoir
       visit new_admin_organisation_rdv_invitation_path(organisation, motif_id: motif.id, user_id: user.id)
       click_on "Envoyer l'invitation"
-      expect(page).to have_content "ne peut donc pas recevoir d'invitation"
+      expect(page).to have_content "ne peut pas recevoir d'invitation par email"
       expect(RdvInvitation.count).to eq 0
     end
   end

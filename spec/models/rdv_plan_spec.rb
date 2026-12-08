@@ -25,6 +25,20 @@ RSpec.describe RdvPlan do
         expect(ActionMailer::Base.deliveries.map(&:to).flatten).to include("francis@factice.org")
       end
 
+      context "when sent by SMS" do
+        let(:user) { create(:user, email: nil, phone_number: "0612345678") }
+
+        before { stub_netsize_ok }
+
+        it "sends an SMS and keeps a receipt for the organisation" do
+          rdv_plan.create_rdv_or_send_invitation(user_attributes: {}, invitation_attributes: { sent_via: "sms" })
+          perform_enqueued_jobs
+
+          expect(rdv_plan.reload.rdv_invitation).to be_sent_via_sms
+          expect(Receipt.last).to have_attributes(user:, organisation:, channel: "sms", event: "new_invitation", sms_phone_number: "+33612345678")
+        end
+      end
+
       it "adds the user to the organisation to make sure they are visible" do
         rdv_plan.create_rdv_or_send_invitation(user_attributes: { email: "francis@factice.org" })
         expect(user.reload.organisations).to eq [organisation]

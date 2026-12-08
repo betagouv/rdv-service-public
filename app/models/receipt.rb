@@ -14,5 +14,6 @@ class Receipt < ApplicationRecord
   scope :most_recent_first, -> { order(created_at: :desc) }
 
   # Callbacks
-  before_validation { self.organisation = rdv.organisation }
+  # Un accusé sans rdv (SMS d'invitation à prendre rdv) reçoit son organisation à la création
+  before_validation { self.organisation ||= rdv.organisation }
 end

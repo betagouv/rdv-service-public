@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   create_enum "export_type", ["rdv_export", "participations_export"]
   create_enum "lieu_availability", ["enabled", "disabled", "single_use"]
   create_enum "location_type", ["public_office", "home", "phone", "visio"]
+  create_enum "rdv_invitation_sent_via", ["email", "sms"]
   create_enum "rdv_status", ["unknown", "seen", "excused", "revoked", "noshow"]
   create_enum "receipts_channel", ["sms", "mail", "webhook"]
   create_enum "receipts_result", ["processed", "sent", "delivered", "failure"]
@@ -713,6 +714,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.datetime "updated_at", null: false
     t.boolean "cancelled", default: false, null: false
     t.string "visio_url_custom"
+    t.enum "sent_via", default: "email", null: false, enum_type: "rdv_invitation_sent_via"
     t.index ["inviting_agent_id"], name: "index_rdv_invitations_on_inviting_agent_id"
     t.index ["lieu_id"], name: "index_rdv_invitations_on_lieu_id"
     t.index ["motif_id"], name: "index_rdv_invitations_on_motif_id"

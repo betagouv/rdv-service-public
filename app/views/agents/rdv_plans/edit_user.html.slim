@@ -14,9 +14,15 @@
       = f.fields_for :user, @rdv_plan.user do |ff|
         .fr-grid-row.fr-grid-row--gutters
           .fr-col-6
-            = ff.dsfr_email_field :email, autocomplete: "off", hint: ("Cet usager utilise cette adresse email pour se connecter." if @rdv_plan.user.already_logged_in?), required: @rdv_plan.by_invitation?
+            = ff.dsfr_email_field :email, autocomplete: "off", hint: ("Cet usager utilise cette adresse email pour se connecter." if @rdv_plan.user.already_logged_in?)
           .fr-col-6
             = ff.dsfr_phone_field :phone_number, as: :tel, required: @rdv_plan.motif.phone?
+
+      - if @rdv_plan.by_invitation?
+        .fr-grid-row.fr-grid-row--gutters
+          .fr-col-12
+            = f.fields_for :rdv_invitation, @rdv_plan.build_invitation do |ff|
+              = ff.dsfr_radio_buttons :sent_via, [{ value: "email", label: "Email", checked: params[:sent_via] != "sms" }, { value: "sms", label: "SMS", checked: params[:sent_via] == "sms" }], legend: "Envoyer l'invitation par"
 
       - if @rdv_plan.motif.visible_and_notified?
         .fr-grid-row.fr-grid-row--gutters

@@ -6,7 +6,7 @@
     .card.card-body
       .rdv-display-md-flex.rdv-justify-content-space-between
         - unless @rdv_invitation.cancelled?
-          = dsfr_svg "artwork/pictograms/digital/mail-send", class: "fr-artwork--green-emeraude fr-mb-2w"
+          = dsfr_svg "artwork/pictograms/digital/#{@rdv_invitation.sent_via_sms? ? 'smartphone' : 'mail-send'}", class: "fr-artwork--green-emeraude fr-mb-2w"
           - if @rdv_invitation.rdv_id.blank?
             = button_to "Résilier l'invitation", cancel_admin_organisation_rdv_invitation_path(current_organisation, @rdv_invitation), class: "fr-btn fr-btn--secondary", method: :patch
       - if @rdv_invitation.cancelled?
@@ -16,7 +16,10 @@
           | #{@rdv_invitation.user.full_name} était invité·e à prendre rendez-vous pour #{@rdv_invitation.motif.name}, mais l'invitation a été annulée.
       - else
         p
-          |> Un email a été envoyé à #{@rdv_invitation.user.full_name} pour l'inviter à prendre rendez-vous
+          - if @rdv_invitation.sent_via_sms?
+            |> Un SMS a été envoyé à #{@rdv_invitation.user.full_name} pour l'inviter à prendre rendez-vous
+          - else
+            |> Un email a été envoyé à #{@rdv_invitation.user.full_name} pour l'inviter à prendre rendez-vous
           | pour le motif <b>#{@rdv_invitation.motif.name}</b>
           - if @rdv_invitation.lieu_id
             |< à <b>#{@rdv_invitation.lieu.name}</b>
