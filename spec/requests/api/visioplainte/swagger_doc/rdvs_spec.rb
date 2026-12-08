@@ -105,7 +105,10 @@ RSpec.describe "Visioplainte API", swagger_doc: "visioplainte/api.json" do # rub
       with_visioplainte_authentication
 
       tags "Rendez-vous"
-      description "Supprime le rdv. Il n'apparaîtra plus dans aucune requête de l'api"
+      description <<~DESCRIPTION
+        Supprime le rdv et libère le créneau. Il n'apparaîtra plus dans aucune requête de l'api.<br />
+        On s'attend à ce que cet endpoint soit appelé si l'usager ne rempli pas son dossier dans le temps imparti sur le téléservice Visioplainte.
+      DESCRIPTION
 
       response 204, "Supprime le rdv" do
         run_test!
