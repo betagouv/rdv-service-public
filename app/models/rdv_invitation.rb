@@ -21,8 +21,9 @@ class RdvInvitation < ApplicationRecord
   before_create :set_token
 
   # Validation
-  validate :user_can_be_notified
-  validate :validate_phone_number_present_for_motif_by_phone
+  # Seulement à la création : l'usager peut changer ses coordonnées après l'envoi sans bloquer la prise de rdv
+  validate :user_can_be_notified, on: :create
+  validate :validate_phone_number_present_for_motif_by_phone, on: :create
 
   # Not yet supported
   validate :user_cannot_be_relative
