@@ -1100,7 +1100,7 @@
         "tags": [
           "Rendez-vous"
         ],
-        "description": "Supprime le rdv et libère le créneau. Il n'apparaîtra plus dans aucune requête de l'api. On s'attend à ce que cet endpoint soit appelé si l'usager ne rempli pas son dossier dans le temps imparti sur le téléservice Visioplainte.",
+        "description": "Supprime le rdv et libère le créneau. Il n'apparaîtra plus dans aucune requête de l'api.<br />\nOn s'attend à ce que cet endpoint soit appelé si l'usager ne rempli pas son dossier dans le temps imparti sur le téléservice Visioplainte.\n",
         "responses": {
           "204": {
             "description": "Supprime le rdv",
