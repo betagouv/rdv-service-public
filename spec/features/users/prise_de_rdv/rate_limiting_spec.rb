@@ -31,7 +31,7 @@ RSpec.describe "Rate limiting on the users side" do
     visit public_link_to_motif_path(public_link_id: motif.public_link_id, motif_slug: motif.slug)
 
     first(:link, "08:00").click
-    click_button("Confirmer mon RDV")
-    expect(page).not_to have_content("Votre rendez vous a été confirmé")
+    expect { click_button("Confirmer mon RDV") }.not_to change(Rdv, :count)
+    expect(page).to have_content("Trop de rendez-vous ont été pris depuis votre adresse IP dans l'heure écoulée")
   end
 end
