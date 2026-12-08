@@ -2801,8 +2801,8 @@
           {
             "name": "include",
             "in": "query",
-            "description": "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu et inviting_agent. Par défaut, aucune association n'est renvoyée.",
-            "example": "motif,lieu,inviting_agent",
+            "description": "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu, inviting_agent et user. Par défaut, aucune association n'est renvoyée.",
+            "example": "motif,lieu,inviting_agent,user",
             "required": false,
             "schema": {
               "type": "string"
@@ -2865,7 +2865,29 @@
                             "service_id": null
                           },
                           "rdv_id": null,
-                          "updated_at": "2024-01-01 10:00:00 +0100"
+                          "updated_at": "2024-01-01 10:00:00 +0100",
+                          "user": {
+                            "id": 8,
+                            "address": "20 avenue de Ségur, Paris, 75012",
+                            "address_details": null,
+                            "affiliation_number": "39012093812038",
+                            "birth_date": "1985-07-20",
+                            "birth_name": null,
+                            "city_code": null,
+                            "city_name": null,
+                            "created_at": "2024-01-01 10:00:00 +0100",
+                            "email": "usager_1@lapin.fr",
+                            "first_name": "Théophile",
+                            "last_name": "GAUTIER",
+                            "notify_by_email": true,
+                            "notify_by_sms": true,
+                            "phone_number": "06 19 87 76 17",
+                            "phone_number_formatted": "+33619877617",
+                            "post_code": null,
+                            "responsible": null,
+                            "responsible_id": null,
+                            "user_profiles": null
+                          }
                         }
                       ],
                       "meta": {

@@ -8,6 +8,7 @@ class Api::V1::RdvInvitationsController < Api::V1::AgentAuthBaseController
       rdv_invitations = rdv_invitations.includes(motif: :motif_category) if "motif".in?(params[:include])
       rdv_invitations = rdv_invitations.includes(:lieu) if "lieu".in?(params[:include])
       rdv_invitations = rdv_invitations.includes(:inviting_agent) if "inviting_agent".in?(params[:include])
+      rdv_invitations = rdv_invitations.includes(:user) if "user".in?(params[:include])
     end
 
     if params[:user_external_id].present?

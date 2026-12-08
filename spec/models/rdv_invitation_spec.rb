@@ -111,4 +111,20 @@ RSpec.describe RdvInvitation do
       expect(rdv_invitation.errors.full_messages).to eq ["Cette invitation a été annulée, il n'est pas possible de prendre ce rendez-vous."]
     end
   end
+
+  describe "#generate_webhook_payload" do
+    it "renvoie le motif, le lieu, l'agent qui invite et l'usager" do
+      rdv_invitation.save!
+
+      payload = JSON.parse(rdv_invitation.generate_webhook_payload(:created, event_occurred_at: Time.zone.now))
+
+      expect(payload["data"]).to include(
+        "id" => rdv_invitation.id,
+        "motif" => include("id" => motif.id),
+        "lieu" => include("id" => lieu.id),
+        "inviting_agent" => include("id" => agent.id),
+        "user" => include("id" => user.id)
+      )
+    end
+  end
 end
