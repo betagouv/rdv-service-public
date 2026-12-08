@@ -10,7 +10,7 @@
 
     hr.fr-mt-2w
     h3.fr-h3 Coordonnées de #{@rdv_plan.user.full_name}
-    = form_for @rdv_plan, url: create_rdv_agents_rdv_plan_path(@rdv_plan), method: :post, builder: Dsfr::FormBuilder do |f|
+    = form_for @rdv_plan, url: create_rdv_or_send_invitation_agents_rdv_plan_path(@rdv_plan), method: :post, builder: Dsfr::FormBuilder do |f|
       = f.fields_for :user, @rdv_plan.user do |ff|
         .fr-grid-row.fr-grid-row--gutters
           .fr-col-6

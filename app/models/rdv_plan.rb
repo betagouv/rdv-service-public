@@ -35,8 +35,8 @@ class RdvPlan < ApplicationRecord
     end
   end
 
-  def build_invitation
-    RdvInvitation.new(motif:, lieu:, user:, inviting_agent: planning_agent)
+  def build_invitation(attributes = {})
+    RdvInvitation.new(**attributes.to_h, motif:, lieu:, user:, inviting_agent: planning_agent)
   end
 
   private
@@ -61,8 +61,7 @@ class RdvPlan < ApplicationRecord
   end
 
   def create_rdv_invitation(invitation_attributes:, pro_connect_access_token:)
-    invitation = build_invitation
-    invitation.assign_attributes(invitation_attributes)
+    invitation = build_invitation(invitation_attributes)
     invitation.visio_url_custom = visio_url_custom(pro_connect_access_token)
     if invitation.save
       update!(rdv_invitation_id: invitation.id)

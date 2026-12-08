@@ -111,7 +111,7 @@ class Agents::RdvPlansController < AgentAuthController
 
   def edit_user; end
 
-  def create_rdv
+  def create_rdv_or_send_invitation
     rdv_plan_params = params.require(:rdv_plan)
 
     user_attributes = rdv_plan_params.require(:user).permit(:email, :phone_number)

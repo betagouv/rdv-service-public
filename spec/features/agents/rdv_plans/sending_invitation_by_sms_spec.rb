@@ -36,7 +36,7 @@ RSpec.describe "Un agent peut envoyer l'invitation à prendre rendez-vous par SM
     choose "SMS"
     click_on "Envoyer l'invitation"
 
-    expect(page).to have_content("ne peut pas recevoir d'invitation par SMS")
+    expect(page).to have_content("ne peut donc pas recevoir d'invitation par SMS")
     expect(page).to have_checked_field("SMS")
     expect(RdvInvitation.count).to eq(0)
   end

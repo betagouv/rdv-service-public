@@ -88,10 +88,10 @@ class RdvInvitation < ApplicationRecord
   private
 
   def user_can_be_notified
-    if sent_via_sms? && !user.notifiable_by_sms?
-      errors.add(:base, "#{user.full_name} ne peut pas recevoir d'invitation par SMS : son numéro de mobile n'est pas renseigné, ou ses notifications par SMS sont désactivées.")
-    elsif sent_via_email? && !user.notifiable_by_email?
-      errors.add(:base, "#{user.full_name} ne peut pas recevoir d'invitation par email : son adresse email n'est pas renseignée, ou ses notifications par email sont désactivées.")
+    if sent_via_sms? && !user.phone_number_mobile?
+      errors.add(:base, "#{user.full_name} n'a pas de numéro de mobile, et ne peut donc pas recevoir d'invitation par SMS.")
+    elsif sent_via_email? && user.email.blank?
+      errors.add(:base, "#{user.full_name} n'a pas d'adresse email, et ne peut donc pas recevoir d'invitation.")
     end
   end
 

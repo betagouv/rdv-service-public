@@ -27,7 +27,7 @@ RSpec.describe Agents::RdvPlansController do
     let(:by_invitation) { true }
 
     it "sets the custom visio url for the invitation" do
-      post :create_rdv, params: { id: rdv_plan.id, rdv_plan: { user: { email: "francis@factice.org" }, participation: { send_lifecycle_notifications: true } } }
+      post :create_rdv_or_send_invitation, params: { id: rdv_plan.id, rdv_plan: { user: { email: "francis@factice.org" }, participation: { send_lifecycle_notifications: true } } }
 
       expect(RdvInvitation.last.visio_url_custom).to eq("https://visio.numerique.gouv.fr/room-xyz")
     end
@@ -37,7 +37,10 @@ RSpec.describe Agents::RdvPlansController do
     let(:by_invitation) { false }
 
     it "sets the custom visio url for the rdv" do
-      post :create_rdv, params: { id: rdv_plan.id, rdv_plan: { user: { email: "francis@factice.org" }, participation: { send_lifecycle_notifications: true, send_reminder_notification: true } } }
+      post :create_rdv_or_send_invitation, params: {
+        id: rdv_plan.id,
+        rdv_plan: { user: { email: "francis@factice.org" }, participation: { send_lifecycle_notifications: true, send_reminder_notification: true } },
+      }
 
       expect(Rdv.last.visio_url_custom).to eq("https://visio.numerique.gouv.fr/room-xyz")
     end
