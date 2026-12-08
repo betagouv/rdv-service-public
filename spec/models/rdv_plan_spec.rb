@@ -19,18 +19,19 @@ RSpec.describe RdvPlan do
         )
       end
 
-      it "sends an email" do
+      it "envoie un email et garde un accusé rattaché à l'organisation" do
         rdv_plan.create_rdv_or_send_invitation(user_attributes: { email: "francis@factice.org" })
         perform_enqueued_jobs
         expect(ActionMailer::Base.deliveries.map(&:to).flatten).to include("francis@factice.org")
+        expect(Receipt.last).to have_attributes(user:, organisation:, channel: "mail", event: "new_invitation", email_address: "francis@factice.org")
       end
 
-      context "when sent by SMS" do
+      context "quand l'invitation est envoyée par SMS" do
         let(:user) { create(:user, email: nil, phone_number: "0612345678") }
 
         before { stub_netsize_ok }
 
-        it "sends an SMS and keeps a receipt for the organisation" do
+        it "envoie un SMS et garde un accusé rattaché à l'organisation" do
           rdv_plan.create_rdv_or_send_invitation(user_attributes: {}, invitation_attributes: { sent_via: "sms" })
           perform_enqueued_jobs
 

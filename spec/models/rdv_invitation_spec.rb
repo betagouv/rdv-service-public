@@ -77,12 +77,12 @@ RSpec.describe RdvInvitation do
       end
     end
 
-    context "when the user disabled email notifications after the invitation was sent" do
+    context "quand l'usager désactive ses notifications par email après l'envoi de l'invitation" do
       let!(:rdv_invitation) { create(:rdv_invitation, motif:, lieu:, user:, inviting_agent: agent) }
 
       before { user.update!(notify_by_email: false) }
 
-      it "still links the rdv to the invitation" do
+      it "rattache quand même le rdv à l'invitation" do
         rdv = rdv_invitation.create_rdv_and_notify(starts_at: plage_ouverture.starts_at)
 
         expect(rdv_invitation.reload.rdv).to eq(rdv)
