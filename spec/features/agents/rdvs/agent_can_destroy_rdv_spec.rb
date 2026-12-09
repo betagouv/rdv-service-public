@@ -55,9 +55,9 @@ RSpec.describe "Un agent peut supprimer un RDV" do
 
     within("#delete-rdv-modal-#{rdv.id}") do
       expect(page).to have_content("Supprimer définitivement ce rendez-vous")
+      expect(page).to have_content("Vous vous apprêtez à supprimer définitivement le rendez-vous de #{user.full_name} du mardi 15 décembre 2026 à 10:30.")
       expect(page).to have_content("Cette action est irréversible.")
       expect(page).to have_content("L’usager ne sera pas prévenu.")
-      expect(page).to have_content("Préférez l’annuler en changeant son statut.")
     end
   end
 
