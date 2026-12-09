@@ -7,18 +7,19 @@ turbo-frame.card.rdv-item[id= "rdv-#{rdv.id}" target="_top"]
       p.fr-mb-0= success_message
 
   .card-header.border-white
-    .d-flex.flex-wrap.align-items-center.flex-gap-1em
+    .d-flex.align-items-center.flex-gap-1em
       .flex-grow-1
         h5.header
           - if link_in_header
             = link_to rdv_title(rdv), admin_organisation_rdv_path(rdv.organisation, rdv)
           - else
             = rdv_title(rdv)
-      = render "admin/rdvs/waiting_room", rdv: rdv
-      - if rdv.collectif?
-        = render "admin/rdvs/collective_rdv_status_dropdown", rdv: rdv
-      - else
-        = render "admin/rdvs/individual_rdv_status_dropdown", rdv: rdv
+      .d-flex.flex-wrap.justify-content-end.align-items-center.flex-gap-1em
+        = render "admin/rdvs/waiting_room", rdv: rdv
+        - if rdv.collectif?
+          = render "admin/rdvs/collective_rdv_status_dropdown", rdv: rdv
+        - else
+          = render "admin/rdvs/individual_rdv_status_dropdown", rdv: rdv
   hr.fr-my-0.fr-pb-0.fr-mx-3
   .card-body.fr-grid-row.fr-pb-0
     .fr-col-12.d-flex.flex-direction-column.rdv-flex-direction-row-md.rdv-justify-content-space-between.align-items-start-or-stretch
