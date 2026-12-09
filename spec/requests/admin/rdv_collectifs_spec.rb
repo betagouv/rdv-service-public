@@ -153,7 +153,7 @@ RSpec.describe "Admin::RdvCollectifs", type: :request do
 
       get admin_organisation_rdvs_collectifs_path(organisation)
 
-      expect(response.body).to include("Confirmez-vous la suppression de ce rendez-vous collectif ?")
+      expect(response.body).to include("Supprimer définitivement ce rendez-vous")
     end
 
     context "with an basic role in organisation agent" do
@@ -164,7 +164,7 @@ RSpec.describe "Admin::RdvCollectifs", type: :request do
 
         get admin_organisation_rdvs_collectifs_path(organisation)
 
-        expect(response.body).not_to include("Confirmez-vous la suppression de ce rendez-vous collectif ?")
+        expect(response.body).not_to include("Supprimer définitivement ce rendez-vous")
       end
     end
   end

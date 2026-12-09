@@ -1,0 +1,43 @@
+/# locals: (rdv:)
+
+- modal_id = "delete-rdv-modal-#{rdv.id}"
+- users_count = rdv.users.size
+
+dialog.fr-modal id=modal_id aria-labelledby="#{modal_id}-title" data-fr-concealing-backdrop="true"
+  .fr-container.fr-container--fluid.fr-container-md
+    .fr-grid-row.fr-grid-row--center
+      .fr-col-12.fr-col-md-10.fr-col-lg-8
+        .fr-modal__body
+          .fr-modal__header
+            button.fr-btn--close.fr-btn aria-controls=modal_id title="Fermer" type="button" Fermer
+          .fr-modal__content
+            h2.fr-modal__title id="#{modal_id}-title"
+              span.fr-icon-warning-line.fr-icon--lg aria-hidden="true"
+              |  Supprimer définitivement ce rendez-vous ?
+            p
+              ' Vous vous apprêtez à supprimer définitivement le rendez-vous
+              - if users_count.positive?
+                ' de
+                strong= rdv.users.map(&:full_name).to_sentence
+              '  du
+              strong= l(rdv.starts_at, format: "%A %-d %B %Y à %H:%M")
+              | .
+
+            ul.fr-mb-0
+              li
+                strong Cette action est irréversible.
+                |  Le rendez-vous et ses participations seront effacés de la base de données, sans aucun moyen de les récupérer.
+              - if users_count.positive?
+                li
+                  strong= users_count == 1 ? "L’usager ne sera pas prévenu." : "Les #{users_count} usagers ne seront pas prévenus."
+                  |  Aucune notification ne sera envoyée et le rendez-vous disparaîtra de l’espace usager sans explication.
+              li Le rendez-vous n’apparaîtra plus dans l’historique des usagers ni dans les statistiques.
+              li Les autres agents du rendez-vous recevront un email les informant de la suppression.
+
+          .fr-modal__footer
+            .fr-btns-group.fr-btns-group--right.fr-btns-group--inline-reverse.fr-btns-group--inline-lg.fr-btns-group--icon-left
+              button.fr-btn type="button" aria-controls=modal_id Conserver le rendez-vous
+              = link_to "Supprimer définitivement",
+                admin_organisation_rdv_path(rdv.organisation, rdv, agent_id: nil),
+                method: :delete,
+                class: "fr-btn fr-btn--secondary fr-icon-delete-bin-line"
