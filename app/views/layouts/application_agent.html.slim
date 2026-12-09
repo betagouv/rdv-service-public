@@ -7,10 +7,9 @@ html lang="fr"
     - links = [dsfr_link_to("Contenu", "#main"), dsfr_link_to("Menu", "#menu"), dsfr_link_to("Pied de page", "#footer")]
     = dsfr_skiplink label: "Accès rapide", links: links
 
-    = render "layouts/agent_header"
-    / doit être dans <body> et pas dans <head>
-
+    / Sur desktop, une grille CSS place le menu latéral sur toute la hauteur, à gauche du header
     .content-and-left-menu-wrapper
+      = render "layouts/agent_header", logo_in_left_menu: true
       = render "layouts/left_menu"
       main#main.content-page[style="flex-grow: 1;" role="main"]
         .content
