@@ -13,20 +13,20 @@ dialog.fr-modal id=modal_id aria-labelledby="#{modal_id}-title" data-fr-conceali
           .fr-modal__content
             h2.fr-modal__title id="#{modal_id}-title"
               span.fr-icon-warning-line.fr-icon--lg aria-hidden="true"
-              |  Supprimer définitivement ce rendez-vous ?
+              |< Supprimer définitivement ce rendez-vous ?
             p
-              ' Vous vous apprêtez à supprimer définitivement le rendez-vous
+              |> Vous vous apprêtez à supprimer définitivement le rendez-vous
               - if users_count.positive?
-                ' de
+                |> de
                 strong= rdv.users.map(&:full_name).to_sentence
-              '  du
+              |>  du
               strong= l(rdv.starts_at, format: "%A %-d %B %Y à %H:%M")
               | .
 
             ul.fr-mb-0
               li
                 strong Cette action est irréversible.
-                |  Le rendez-vous et ses participations seront effacés de la base de données, sans aucun moyen de les récupérer.
+                |  Le rendez-vous et ses liens aux usagers seront effacés de la base de données, sans aucun moyen de les récupérer.
               - if users_count.positive?
                 li
                   strong= users_count == 1 ? "L’usager ne sera pas prévenu." : "Les #{users_count} usagers ne seront pas prévenus."
