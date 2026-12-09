@@ -8,7 +8,7 @@
 }
 
 .content-page {
-  overflow: hidden;
+  overflow-x: clip;
   min-height: calc(
     100vh - 73px
   ); // 73px correspond à la taille du header, arrondie au supérieur
