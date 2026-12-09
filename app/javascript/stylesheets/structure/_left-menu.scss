@@ -1,3 +1,8 @@
+// Hauteur qu'avait la barre du header quand elle contenait le logo :
+// padding-top de .navbar-dsfr (0.2rem) + logo (40px) + padding du logo (2 × 0.3rem).
+// Elle sert à aligner le séparateur sous le logo du menu latéral avec la bordure du header.
+$agent-navbar-height: calc(40px + 0.8rem);
+
 .content-and-left-menu-wrapper {
   display: flex;
   flex-direction: column;
@@ -13,6 +18,11 @@
     > .header {
       grid-column: 2;
       grid-row: 1;
+
+      // Sans le logo, la barre du header serait un peu moins haute : on lui garde sa hauteur d'origine
+      .navbar-dsfr {
+        min-height: $agent-navbar-height;
+      }
     }
 
     > .left-side-menu-wrapper {
@@ -120,11 +130,20 @@
     }
   }
 
-  // Logo intégré en haut du menu latéral (desktop), aligné sur la hauteur du header
-  .left-side-menu__brand {
+  // Logo intégré en haut du menu latéral (desktop).
+  // On reproduit la structure du header (padding de .navbar-dsfr, marge ml-4 du lien) pour que le logo
+  // ait la même taille et la même position, et que le séparateur soit aligné avec la bordure du header.
+  .left-side-menu__brand-wrapper {
     align-items: center;
-    min-height: 73px;
-    padding: 0.5rem 1rem;
+    height: calc(
+      #{$agent-navbar-height} + 1px
+    ); // + 1px pour la bordure, comme celle du header
+    padding-top: 0.2rem;
+    border-bottom: 1px solid $card-border-color;
+  }
+
+  .left-side-menu__brand {
+    margin-left: 1.5rem;
     background-image: none;
 
     &:hover {
@@ -234,10 +253,6 @@
 
     > * {
       flex-shrink: 0; // on veut que le menu scrolle plutôt que ses blocs se compriment
-    }
-    // On rapproche le bouton "Trouver un RDV" du logo
-    .left-side-menu__brand + .fr-p-2w {
-      padding-top: 0.25rem !important; // surcharge la classe utilitaire DSFR fr-p-2w
     }
   }
 }

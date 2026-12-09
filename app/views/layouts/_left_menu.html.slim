@@ -1,8 +1,9 @@
 - support_path = admin_organisation_support_path(current_organisation)
 aside.left-side-menu-wrapper
   div.left-side-menu
-    = link_to root_path, class: "left-side-menu__brand d-none d-md-flex" do
-      = image_tag current_domain.dark_logo_path, alt: current_domain.name, class: "logo-dsfr"
+    .left-side-menu__brand-wrapper.d-none.d-md-flex
+      = link_to root_path, class: "left-side-menu__brand" do
+        = image_tag current_domain.dark_logo_path, alt: current_domain.name, class: "logo-dsfr logo-dsfr--compactable"
     .fr-p-2w.d-flex.justify-content-center
       = link_to "Trouver un RDV", search_rdv_slot_url_with(@user), class: "fr-btn"
     .current-organisation
