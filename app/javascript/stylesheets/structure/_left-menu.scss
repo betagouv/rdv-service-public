@@ -241,15 +241,27 @@ $agent-navbar-height: calc(40px + 0.8rem);
     width: 100%;
   }
 
+  .left-side-menu-wrapper {
+    border-right: none;
+  }
+
   .left-side-menu {
     width: $leftbar-width;
+    bottom: 0;
     position: sticky;
     top: 0;
-    height: 100vh; // le menu prend toute la hauteur de l'écran
-    overflow-y: auto; // pour permettre de scroller dans le menu
+    max-height: 100vh; // pour permettre de scroller dans le menu
+    overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  .left-side-menu-wrapper > .left-side-menu {
+    height: 100vh;
     display: flex;
     flex-direction: column;
+    // Ombre portée à droite pour séparer le menu du header et du contenu (remplace la bordure)
+    box-shadow: 1px 0 6px 0 rgba(0, 0, 18, 0.16);
+    z-index: 1; // pour que l'ombre passe au-dessus du contenu
 
     > * {
       flex-shrink: 0; // on veut que le menu scrolle plutôt que ses blocs se compriment
