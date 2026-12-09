@@ -108,10 +108,7 @@ module RdvsHelper
   end
 
   def rdv_status_delete_dropdown_item(rdv)
-    link_to admin_organisation_rdv_path(rdv.organisation, rdv),
-            method: :delete,
-            class: "dropdown-item",
-            data: { confirm: t("admin.rdvs.delete.confirm") } do
+    tag.button(type: "button", class: "dropdown-item", aria: { controls: "delete-rdv-modal-#{rdv.id}" }, data: { fr_opened: "false" }) do
       tag.div(t("helpers.delete"), class: "text-danger") +
         tag.div(t("admin.rdvs.delete.details"), class: "text-wrap fr-text-mention--grey")
     end

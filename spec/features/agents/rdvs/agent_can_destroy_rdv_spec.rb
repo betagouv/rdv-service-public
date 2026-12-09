@@ -17,7 +17,7 @@ RSpec.describe "Un agent peut supprimer un RDV" do
 
   def supprimer_le_rdv
     visit admin_organisation_rdv_path(organisation, rdv)
-    click_link "Supprimer"
+    click_link "Supprimer définitivement"
     expect(page).to have_content("Le rendez-vous a été supprimé.")
     expect(Rdv.where(id: rdv.id)).to be_empty
     perform_enqueued_jobs
@@ -48,6 +48,17 @@ RSpec.describe "Un agent peut supprimer un RDV" do
     supprimer_le_rdv
 
     expect(ActionMailer::Base.deliveries).to be_empty
+  end
+
+  it "affiche une modale qui détaille les conséquences de la suppression" do
+    visit admin_organisation_rdv_path(organisation, rdv)
+
+    within("#delete-rdv-modal-#{rdv.id}") do
+      expect(page).to have_content("Supprimer définitivement ce rendez-vous")
+      expect(page).to have_content("Vous vous apprêtez à supprimer définitivement le rendez-vous de #{user.full_name} du mardi 15 décembre 2026 à 10:30.")
+      expect(page).to have_content("Cette action est irréversible.")
+      expect(page).to have_content("L’usager ne sera pas prévenu.")
+    end
   end
 
   context "quand le RDV a plusieurs usagers" do
