@@ -65,42 +65,11 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
   outline-offset: 2px;
 }
 
-// Sélections multiples : on conserve l'apparence historique des choix Select2
-// (fond transparent, fine bordure grise, angles droits, croix avant le texte)
+// Sélections multiples : on garde la forme native de Tom Select (thème bootstrap4), avec un fond blanc
+// pour qu'elles ressortent sur le fond gris du champ
 .ts-wrapper.multi .ts-control > div.item {
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  padding: 0.125rem 0.5rem;
-  background: transparent;
-  border: 1px solid #343a40;
-  border-radius: 0;
-  color: #495057;
-  font-size: 1rem;
-  line-height: 1.5rem;
-
-  &.active {
-    background: transparent;
-    color: #495057;
-  }
-
-  .remove {
-    order: -1; // la croix passe avant le libellé
-    display: inline-flex;
-    align-items: center;
-    margin: 0 0.375rem 0 0;
-    padding: 0;
-    border: none;
-    color: #868e96;
-    font-size: 1.25rem;
-    font-weight: bold;
-    line-height: 1;
-
-    &:hover {
-      background: none;
-      color: #343a40;
-    }
-  }
+  background-color: var(--background-default-grey);
+  border: 1px solid #d0d0d0;
 }
 
 .ts-wrapper.plugin-clear_button .clear-button {
@@ -141,17 +110,7 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
     text-transform: uppercase;
   }
 
-  .option.active,
-  .option:hover {
-    background-color: var(--background-contrast-grey-hover);
-    color: var(--text-default-grey);
-  }
-
-  .option.selected {
-    background-color: var(--background-contrast-grey);
-    color: var(--text-default-grey);
-  }
-
+  // Survol et sélection : apparence native de Tom Select
   .option mark,
   .highlight {
     background-color: transparent;
