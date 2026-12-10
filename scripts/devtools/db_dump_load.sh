@@ -53,4 +53,4 @@ bundle exec rails db:environment:set
 # vous devez au moins anonymiser les données usager avec :
 # bundle exec rails runner scripts/devtools/anonymize_user_data.rb
 
-#bundle exec rails runner scripts/devtools/anonymize_database.rb
+bundle exec rails runner scripts/devtools/anonymize_database.rb
