@@ -5,7 +5,6 @@ RSpec.describe "territory admin can manage agents", type: :feature do
   describe "listing agents" do
     it "works" do
       zarg = create(:agent, last_name: "Zarg", admin_role_in_organisations: [organisation], admin_in_territories: [territory])
-      create(:agent_territorial_access_right, agent: zarg, territory: territory)
       blot = create(:agent, last_name: "Blot", basic_role_in_organisations: [organisation])
       create(:agent_territorial_access_right, agent: blot, territory: territory)
       login_as(zarg, scope: :agent)
@@ -127,7 +126,7 @@ RSpec.describe "territory admin can manage agents", type: :feature do
     before do
       current_agent = create(:agent, admin_role_in_organisations: [organisation], admin_in_territories: [territory], services: [service_c])
       # l'agent qui édite doit avoir les droits d'édition
-      create(:agent_territorial_access_right, agent: current_agent, territory: territory, allow_to_manage_access_rights: true)
+      current_agent.access_rights_for_territory(territory).update!(allow_to_manage_access_rights: true)
       # l'agent édité doit avoir un agent_territorial_access_right car sinon le formulaire plante
       create(:agent_territorial_access_right, agent: edited_agent, territory: territory)
 
@@ -159,7 +158,7 @@ RSpec.describe "territory admin can manage agents", type: :feature do
     before do
       current_agent = create(:agent, admin_role_in_organisations: [organisation], admin_in_territories: [territory], services: [service_a])
       # l'agent qui édite doit avoir les droits d'édition
-      create(:agent_territorial_access_right, agent: current_agent, territory: territory, allow_to_manage_access_rights: true)
+      current_agent.access_rights_for_territory(territory).update!(allow_to_manage_access_rights: true)
       # l'agent édité doit avoir un agent_territorial_access_right car sinon le formulaire plante
       create(:agent_territorial_access_right, agent: edited_agent, territory: territory)
 
@@ -183,7 +182,7 @@ RSpec.describe "territory admin can manage agents", type: :feature do
 
     it "allows modifying them" do
       login_as(current_agent, scope: :agent)
-      create(:agent_territorial_access_right, agent: current_agent, territory: territory, allow_to_manage_access_rights: true)
+      current_agent.access_rights_for_territory(territory).update!(allow_to_manage_access_rights: true)
 
       agent = create(:agent, basic_role_in_organisations: [organisation])
       create(:agent_territorial_access_right, agent: agent, territory: territory)
@@ -201,11 +200,13 @@ RSpec.describe "territory admin can manage agents", type: :feature do
     let!(:non_member_organisation) { create(:organisation, name: "MDS de Chambéry", territory: territory) }
     let!(:closed_organisation) { create(:organisation, name: "MDS fermée", territory: territory, disabled_at: Time.zone.now) }
     let!(:admin) { create(:agent, admin_in_territories: [territory], admin_role_in_organisations: [organisation]) }
-    let!(:access_right) { create(:agent_territorial_access_right, agent: admin, territory: territory, allow_to_invite_agents: true) }
     let!(:agent) { create(:agent, last_name: "Blot", basic_role_in_organisations: [organisation]) }
     let!(:agent_access_right) { create(:agent_territorial_access_right, agent: agent, territory: territory) }
 
-    before { login_as(admin, scope: :agent) }
+    before do
+      admin.access_rights_for_territory(territory).update!(allow_to_invite_agents: true)
+      login_as(admin, scope: :agent)
+    end
 
     it "les propose lors de l'invitation d'un agent" do
       visit new_admin_territory_agent_path(territory_id: territory.id)
