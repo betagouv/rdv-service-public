@@ -31,6 +31,7 @@ export default class extends Controller {
 
   connect() {
     this.loaded = false
+    this.resultIds = new Set() // mode "search" : ids renvoyés par la dernière recherche
     this.tomSelect = new TomSelect(this.element, this.config())
   }
 
@@ -77,6 +78,10 @@ export default class extends Controller {
         : {
             shouldLoad: (term) => term.length > 0,
             loadThrottle: 500, // évite une requête à chaque frappe
+            // C'est le serveur qui filtre (il peut chercher sur des champs absents du libellé : ID, email,
+            // téléphone…) : on affiche exactement les résultats de sa dernière réponse, sans refiltrer
+            // localement sur le libellé.
+            score: () => (option) => (this.resultIds.has(String(option.id)) ? 1 : 0),
           }),
     }
   }
@@ -101,6 +106,12 @@ export default class extends Controller {
         }
       })
       if (this.modeValue === "lazy") this.loaded = true
+      // En mode recherche, les résultats remplacent ceux de la recherche précédente (les options
+      // sélectionnées sont conservées par Tom Select).
+      if (this.modeValue === "search") {
+        this.resultIds = new Set(results.map(({ id }) => String(id)))
+        this.tomSelect.clearOptions()
+      }
       callback(results)
     } catch (error) {
       console.error(error)

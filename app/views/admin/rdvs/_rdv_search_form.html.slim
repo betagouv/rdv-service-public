@@ -76,10 +76,18 @@
             }, \
             wrapper: "horizontal_form"
       - temporal_statuses = Rdv.statuses.keys - ["unknown"] + ["unknown_past", "unknown_future"]
-      .form-group.row
-        = f.label :status, "Statut", class: "col-sm-3 col-form-label"
-        .col-sm-9
-          = f.select :status, temporal_statuses.map { [Rdv.human_attribute_value(:status, _1, disable_cast: true), _1] }, { include_blank: "Tous" }, class: "fr-select"
+      = f.input :status, collection: temporal_statuses.map { [Rdv.human_attribute_value(:status, _1, disable_cast: true), _1] }, \
+              selected: form.statuses, \
+              label: "Statut", \
+              input_html: { \
+                multiple: true, \
+                placeholder: "Tous", \
+                data: { \
+                  controller: "tom-select", \
+                  "tom-select-checkboxes-value": true, \
+                }, \
+              }, \
+              wrapper: "horizontal_form"
       = date_input(f, :start, label = "Période - Début", wrapper: "horizontal_form")
       = date_input(f, :end, label = "Période - Fin", wrapper: "horizontal_form")
   .fr-btns-group.fr-btns-group--inline.fr-btns-group--right.fr-btns-group--icon-left.fr-mb-n4v

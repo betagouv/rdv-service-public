@@ -97,6 +97,14 @@ RSpec.describe "Agent can list RDVs" do
       click_on("Rafraîchir la liste")
       expect(page).to have_content(motif.name) # Permet de vérifier que le rdv est bien affiché
     end
+
+    it "allows searching by user ID, which is not part of the option label", js: true do
+      visit admin_organisation_rdvs_path(organisation)
+
+      find("#user_id + .ts-wrapper").click
+      find(".ts-dropdown input.dropdown-input").fill_in(with: user.id.to_s)
+      expect(page).to have_css(".ts-dropdown .option", text: user.last_name)
+    end
   end
 
   describe "filtres chargés à la demande", js: true do

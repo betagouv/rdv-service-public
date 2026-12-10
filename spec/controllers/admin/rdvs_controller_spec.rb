@@ -34,6 +34,20 @@ RSpec.describe Admin::RdvsController, type: :controller do
       expect(assigns(:rdvs)).to contain_exactly(rdv, rdv_binome)
     end
 
+    it "filtre sur plusieurs statuts" do
+      excused = create(:rdv, agents: [agent], organisation:, motif:, status: "excused", starts_at: 2.days.ago)
+      create(:rdv, agents: [agent], organisation:, motif:, status: "seen", starts_at: 2.days.ago)
+      get(:index, params: { organisation_id: organisation.id, status: %w[excused revoked] })
+
+      expect(assigns(:rdvs)).to contain_exactly(excused)
+    end
+
+    it "accepte un statut seul (liens existants)" do
+      get(:index, params: { organisation_id: organisation.id, status: "unknown_past" })
+
+      expect(response).to be_successful
+    end
+
     it "assign form" do
       get(:index, params: { organisation_id: organisation.id, agent_id: agent.id, start: Time.zone.parse("20/07/2019 08:00"), end: Time.zone.parse("27/07/2019 09:00") })
 
