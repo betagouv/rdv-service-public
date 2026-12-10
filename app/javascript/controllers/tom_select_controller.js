@@ -13,6 +13,10 @@ import TomSelect from "tom-select"
 // - "search" : seules les options sélectionnées sont dans le HTML. Les options sont cherchées
 //   côté serveur à chaque saisie. Pour les listes non bornées (ex. agents, usagers).
 //
+// L'option data-tom-select-checkboxes-value="true" affiche une case à cocher devant chaque option
+// (plugin checkbox_options), utile pour les listes à sélection multiple.
+// Le bouton d'effacement (plugin clear_button) est présent sur tous les selects.
+//
 // Les modes "lazy" et "search" nécessitent data-tom-select-url-value, un endpoint JSON répondant
 // { results: [{ id, text, group? }, ...] } (et acceptant un paramètre `term` en mode "search").
 //
@@ -22,6 +26,7 @@ export default class extends Controller {
   static values = {
     url: String,
     mode: { type: String, default: "local" },
+    checkboxes: Boolean,
   }
 
   connect() {
@@ -35,7 +40,9 @@ export default class extends Controller {
 
   config() {
     const multiple = this.element.multiple
-    const plugins = multiple ? ["remove_button", "clear_button"] : []
+    const plugins = ["clear_button"]
+    if (multiple) plugins.push("remove_button")
+    if (this.checkboxesValue) plugins.push("checkbox_options")
     // Pour un select simple avec recherche, un champ de saisie dans le menu rend la saisie évidente
     if (!multiple && this.modeValue !== "local") plugins.push("dropdown_input")
     const config = {
@@ -43,6 +50,7 @@ export default class extends Controller {
       allowEmptyOption: true, // permet de choisir l'option vide « Tous »
       closeAfterSelect: !multiple,
       maxOptions: null,
+      hidePlaceholder: true, // « Tous » ne s'affiche que quand rien n'est sélectionné
       loadThrottle: 500,
       refreshThrottle: 50,
       placeholder: this.element.getAttribute("placeholder") || undefined,

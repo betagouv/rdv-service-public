@@ -112,6 +112,7 @@ RSpec.describe "Agent can list RDVs" do
 
       find("#motif_ids-ts-control").click
       find(".ts-dropdown .option", text: "Bilan de santé").click
+      find("h1", text: "Liste des RDV").click # ferme le menu, resté ouvert en sélection multiple
       click_on("Rafraîchir la liste")
 
       expect(page).to have_css(".ts-control .item", text: "Bilan de santé")
@@ -134,15 +135,9 @@ RSpec.describe "Agent can list RDVs" do
       visit admin_organisation_rdvs_path(organisation)
       find("#lieu_ids-ts-control").click
       find(".ts-dropdown .option", text: "Maison des solidarités").click
+      find("h1", text: "Liste des RDV").click # ferme le menu, resté ouvert en sélection multiple
       click_on("Rafraîchir la liste")
       expect(page).to have_css(".ts-control .item", text: "Maison des solidarités")
-    end
-
-    it "permet de filtrer par statut" do
-      visit admin_organisation_rdvs_path(organisation)
-      find("#status + .ts-wrapper").click
-      find(".ts-dropdown .option", text: "Annulé (excusé)").click
-      expect(page).to have_css("#status + .ts-wrapper .item", text: "Annulé (excusé)")
     end
 
     context "quand l'agent est dans plusieurs organisations" do
@@ -152,7 +147,8 @@ RSpec.describe "Agent can list RDVs" do
       it "charge les organisations à l'ouverture" do
         visit admin_organisation_rdvs_path(organisation)
         expect(page.html).not_to include("Autre orga</option>")
-        find("#scoped_organisation_ids-ts-control").click
+        # clic dans la zone vide du champ, à droite des organisations déjà sélectionnées
+        page.driver.with_playwright_page { |pw| pw.click("#scoped_organisation_ids + .ts-wrapper .ts-control", position: { x: 300, y: 10 }) }
         expect(page).to have_css(".ts-dropdown .option", text: "Autre orga")
         expect(page).to have_css(".ts-dropdown .option", text: "Toutes")
       end

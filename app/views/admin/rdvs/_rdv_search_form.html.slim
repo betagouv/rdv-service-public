@@ -54,6 +54,7 @@
                 data: { \
                   controller: "tom-select", \
                   "tom-select-mode-value": "lazy", \
+                  "tom-select-checkboxes-value": true, \
                   "tom-select-url-value": agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id)), \
                 }, \
               }, \
@@ -69,17 +70,16 @@
               data: { \
                 controller: "tom-select", \
                 "tom-select-mode-value": "lazy", \
+                "tom-select-checkboxes-value": true, \
                 "tom-select-url-value": agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id)), \
               }, \
             }, \
             wrapper: "horizontal_form"
       - temporal_statuses = Rdv.statuses.keys - ["unknown"] + ["unknown_past", "unknown_future"]
-      = f.input :status, collection: temporal_statuses,
-              label_method: -> { Rdv.human_attribute_value(:status, _1, disable_cast: true) },
-              prompt: "Tous",
-              label: "Statut",
-              wrapper: "horizontal_form",
-              input_html: { data: { controller: "tom-select" } }
+      .form-group.row
+        = f.label :status, "Statut", class: "col-sm-3 col-form-label"
+        .col-sm-9
+          = f.select :status, temporal_statuses.map { [Rdv.human_attribute_value(:status, _1, disable_cast: true), _1] }, { include_blank: "Tous" }, class: "fr-select"
       = date_input(f, :start, label = "Période - Début", wrapper: "horizontal_form")
       = date_input(f, :end, label = "Période - Fin", wrapper: "horizontal_form")
   .fr-btns-group.fr-btns-group--inline.fr-btns-group--right.fr-btns-group--icon-left.fr-mb-n4v
