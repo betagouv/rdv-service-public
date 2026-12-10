@@ -204,7 +204,8 @@ Rails.application.routes.draw do
           patch :update_lieu
 
           get :edit_user
-          post :create_rdv_or_send_invitation
+          post :create_rdv
+          post :create_and_send_rdv_invitation
 
           get :rdv
           get :rdv_invitation

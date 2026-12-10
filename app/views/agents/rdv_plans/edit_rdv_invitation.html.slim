@@ -6,7 +6,7 @@
 
     hr.fr-mt-2w
 
-    - creneaux_search = @rdv_plan.build_invitation.creneaux_search(Time.zone.now)
+    - creneaux_search = @rdv_plan.build_base_invitation.creneaux_search(Time.zone.now)
     - creneaux_count = creneaux_search.creneaux.count
 
     - if creneaux_count > 0

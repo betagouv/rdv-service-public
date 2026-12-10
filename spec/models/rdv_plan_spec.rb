@@ -1,49 +1,26 @@
 RSpec.describe RdvPlan do
-  describe "#create_rdv_or_send_invitation" do
-    context "for an invitation" do
-      let(:user) { create(:user, email: nil) }
+  describe "#update_user_and_add_to_organisation!" do
+    let(:user) { create(:user, email: nil) }
+    let(:organisation) { create(:organisation) }
+    let(:motif) { create(:motif, organisation:) }
+    let(:rdv_plan) { create(:rdv_plan, user:, motif:) }
 
-      let(:organisation) { create(:organisation) }
-      let(:motif) { create(:motif, organisation:) }
-      let(:lieu) { create(:lieu, organisation:) }
+    it "adds the user to the organisation to make sure they are visible" do
+      rdv_plan.update_user_and_add_to_organisation!(email: "francis@factice.org")
+      expect(user.reload).to have_attributes(email: "francis@factice.org", organisations: [organisation])
+    end
+  end
 
-      let(:rdv_plan) { create(:rdv_plan, by_invitation: true, user:, motif:, lieu:) }
+  describe "#build_invitation" do
+    let(:organisation) { create(:organisation) }
+    let(:motif) { create(:motif, organisation:) }
+    let(:lieu) { create(:lieu, organisation:) }
+    let(:rdv_plan) { create(:rdv_plan, by_invitation: true, motif:, lieu:) }
 
-      it "creates an invitation" do
-        rdv_plan.create_rdv_or_send_invitation(user_attributes: { email: "francis@factice.org" })
-        expect(rdv_plan.reload.rdv_invitation).to have_attributes(
-          motif: rdv_plan.motif,
-          lieu: rdv_plan.lieu,
-          user: rdv_plan.user,
-          persisted?: true
-        )
-      end
-
-      it "envoie un email et garde un accusé rattaché à l'organisation" do
-        rdv_plan.create_rdv_or_send_invitation(user_attributes: { email: "francis@factice.org" })
-        perform_enqueued_jobs
-        expect(ActionMailer::Base.deliveries.map(&:to).flatten).to include("francis@factice.org")
-        expect(Receipt.last).to have_attributes(user:, organisation:, channel: "mail", event: "new_invitation", email_address: "francis@factice.org")
-      end
-
-      context "quand l'invitation est envoyée par SMS" do
-        let(:user) { create(:user, email: nil, phone_number: "0612345678") }
-
-        before { stub_netsize_ok }
-
-        it "envoie un SMS et garde un accusé rattaché à l'organisation" do
-          rdv_plan.create_rdv_or_send_invitation(user_attributes: {}, invitation_attributes: { sent_via: "sms" })
-          perform_enqueued_jobs
-
-          expect(rdv_plan.reload.rdv_invitation).to be_sent_via_sms
-          expect(Receipt.last).to have_attributes(user:, organisation:, channel: "sms", event: "new_invitation", sms_phone_number: "+33612345678")
-        end
-      end
-
-      it "adds the user to the organisation to make sure they are visible" do
-        rdv_plan.create_rdv_or_send_invitation(user_attributes: { email: "francis@factice.org" })
-        expect(user.reload.organisations).to eq [organisation]
-      end
+    it "construit une invitation pour le motif, le lieu et l'usager du rdv plan" do
+      expect(rdv_plan.build_invitation({ sent_via: "sms" }, pro_connect_access_token: nil)).to have_attributes(
+        motif:, lieu:, user: rdv_plan.user, inviting_agent: rdv_plan.planning_agent, sent_via: "sms"
+      )
     end
   end
 

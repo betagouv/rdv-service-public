@@ -21,11 +21,6 @@ class RdvInvitation < ApplicationRecord
   # Hooks
   before_create :set_token
 
-  # Validation
-  # Seulement à la création : l'usager peut changer ses coordonnées après l'envoi sans bloquer la prise de rdv
-  validate :user_can_be_notified, on: :create
-  validate :validate_phone_number_present_for_motif_by_phone, on: :create
-
   # Not yet supported
   validate :user_cannot_be_relative
   validate :motif_is_supported
@@ -87,20 +82,6 @@ class RdvInvitation < ApplicationRecord
   end
 
   private
-
-  def user_can_be_notified
-    if sent_via_sms? && !user.phone_number_mobile?
-      errors.add(:base, "#{user.full_name} n'a pas de numéro de mobile, et ne peut donc pas recevoir d'invitation par SMS.")
-    elsif sent_via_email? && user.email.blank?
-      errors.add(:base, "#{user.full_name} n'a pas d'adresse email, et ne peut donc pas recevoir d'invitation.")
-    end
-  end
-
-  def validate_phone_number_present_for_motif_by_phone
-    if motif.phone? && user.phone_number.blank?
-      errors.add(:base, "Le motif est par téléphone mais  le numéro de #{user.full_name} n'est pas renseigné.")
-    end
-  end
 
   def user_cannot_be_relative
     if user.relative?

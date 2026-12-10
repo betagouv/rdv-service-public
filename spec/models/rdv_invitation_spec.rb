@@ -26,15 +26,6 @@ RSpec.describe RdvInvitation do
       end
     end
 
-    context "when the motif is phone" do
-      let(:motif) { create(:motif, organisation:, location_type: :phone) }
-      let(:user) { create(:user, organisations: [organisation], phone_number: nil) }
-
-      it "requires the user to have a phone number" do
-        expect(rdv_invitation).not_to be_valid
-      end
-    end
-
     context "when the user is a relative" do
       let(:user) { create(:user, :relative, organisations: [organisation]) }
 
