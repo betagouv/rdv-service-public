@@ -1,9 +1,39 @@
+// Hauteur qu'avait la barre du header quand elle contenait le logo :
+// padding-top de .navbar-dsfr (0.2rem) + logo (40px) + padding du logo (2 × 0.3rem).
+// Elle sert à aligner le séparateur sous le logo du menu latéral avec la bordure du header.
+$agent-navbar-height: calc(40px + 0.8rem);
+
 .content-and-left-menu-wrapper {
   display: flex;
   flex-direction: column;
 
+  // Sur desktop : le menu latéral occupe toute la hauteur à gauche, le header et le contenu à droite.
+  // On passe par une grille pour garder l'ordre du DOM (header, menu, contenu) utilisé sur mobile.
   @include media-breakpoint-up(md) {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: $leftbar-width minmax(0, 1fr); // minmax évite que le contenu large (planning) ne déborde
+    grid-template-rows: auto 1fr;
+    position: relative; // le footer agent, en position absolue, se place par rapport à cette grille
+
+    > .header {
+      grid-column: 2;
+      grid-row: 1;
+
+      // Sans le logo, la barre du header serait un peu moins haute : on lui garde sa hauteur d'origine
+      .navbar-dsfr {
+        min-height: $agent-navbar-height;
+      }
+    }
+
+    > .left-side-menu-wrapper {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    > .content-page {
+      grid-column: 2;
+      grid-row: 2;
+    }
   }
 }
 
@@ -100,6 +130,35 @@
     }
   }
 
+  // Logo intégré en haut du menu latéral (desktop).
+  // On reproduit la structure du header (padding de .navbar-dsfr, marge ml-4 du lien) pour que le logo
+  // ait la même taille et la même position, et que le séparateur soit aligné avec la bordure du header.
+  .left-side-menu__brand-wrapper {
+    align-items: center;
+    height: calc(
+      #{$agent-navbar-height} + 1px
+    ); // + 1px pour la bordure, comme celle du header
+    padding-top: 0.2rem;
+    border-bottom: 1px solid $card-border-color;
+  }
+
+  .left-side-menu__brand {
+    margin-left: 1.5rem;
+    background-image: none;
+
+    &:hover {
+      background-color: rgb(246, 246, 246);
+    }
+  }
+
+  // Lien "Aide et support" poussé en bas du menu (desktop)
+  .left-side-menu__bottom {
+    position: relative; // ancre l’indicateur de page courante du lien DSFR
+    margin-top: auto;
+    border-top: 1px solid $card-border-color;
+    padding: 0.5rem 0;
+  }
+
   .current-organisation {
     background-color: lighten($bg-leftbar, 10%);
     font-size: 1.25rem;
@@ -184,12 +243,17 @@
 
   .left-side-menu {
     width: $leftbar-width;
-    bottom: 0;
     position: sticky;
     top: 0;
-    max-height: 100vh; // pour permettre de scroller dans le menu
-    overflow-y: auto;
+    height: 100vh; // le menu prend toute la hauteur de l'écran
+    overflow-y: auto; // pour permettre de scroller dans le menu
     overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+
+    > * {
+      flex-shrink: 0; // on veut que le menu scrolle plutôt que ses blocs se compriment
+    }
   }
 }
 
