@@ -1,6 +1,10 @@
 class Users::RdvWizardStepsController < UserAuthController
   layout "application_base"
 
+  # Pour éviter qu'un attaquant puisse saturer des agendas, mais en gênant le moins possible des véritables usagers
+  # qui ont peut-être besoin de réessayer plusieurs fois avant de prendre un ou plusieurs rendez-vous.
+  rate_limit to: 30, within: 1.hour, only: :create, by: -> { request.remote_ip }, with: :display_rate_limit_error
+
   RDV_PERMITTED_PARAMS = [:starts_at, :motif_id, :context, { user_ids: [] }].freeze
 
   EXTRA_PERMITTED_PARAMS = [
@@ -119,5 +123,16 @@ class Users::RdvWizardStepsController < UserAuthController
     flash[:error] = "Ce créneau n'est plus disponible. Veuillez en sélectionner un autre."
     skip_authorization
     redirect_to prendre_rdv_path(@rdv_builder.to_query_for_search_redirection)
+  end
+
+  def display_rate_limit_error
+    @rdv_builder = Users::RdvBuilder.new(current_user, query_params)
+    @rdv = @rdv_builder.rdv
+
+    @rdv_booking_form = Users::RdvBookingForm.new(user: current_user, rdv_builder: @rdv_builder, domain: current_domain)
+    authorize(@rdv_booking_form, policy_class: User::RdvBookingPolicy)
+    flash[:error] =
+      "Trop de rendez-vous ont été pris depuis votre adresse IP dans l'heure écoulée. Vous pouvez réessayer dans une heure. Si vous pensez qu'il s'agit d'une erreur, contactez le support."
+    render :new
   end
 end

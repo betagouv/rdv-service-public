@@ -21,7 +21,13 @@ module Admin::AuthenticatedControllerConcern
 
   def agent_not_authorized(exception)
     policy_name = exception.policy.class.to_s.underscore
-    flash[:error] = t "#{policy_name}.#{exception.query}", scope: "pundit", default: :default
+    message = t "#{policy_name}.#{exception.query}", scope: "pundit", default: :default
+
+    if request.format.json?
+      render status: :forbidden, json: { errors: [message] } and return
+    end
+
+    flash[:error] = message
 
     if request.referer.present? &&
        request.original_url != request.referer && # évite les boucles infinies

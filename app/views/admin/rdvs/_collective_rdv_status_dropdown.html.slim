@@ -16,3 +16,6 @@
     - if policy(rdv, policy_class: Agent::RdvPolicy).destroy?
       .dropdown-divider
       = rdv_status_delete_dropdown_item(rdv)
+
+- if policy(rdv, policy_class: Agent::RdvPolicy).destroy?
+  = render "admin/rdvs/delete_modal", rdv: rdv

@@ -127,6 +127,7 @@ class Rdv < ApplicationRecord
     end
   }
   scope :visible, -> { joins(:motif).merge(Motif.visible) }
+  scope :individuel, -> { joins(:motif).merge(Motif.individuel) }
   scope :collectif, -> { joins(:motif).merge(Motif.collectif) }
   scope :collectif_and_available_for_reservation, -> { collectif.with_remaining_seats.future.not_revoked }
   scope :bookable_by_everyone, -> { joins(:motif).merge(Motif.bookable_by_everyone) }
