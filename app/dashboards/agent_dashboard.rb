@@ -14,7 +14,6 @@ class AgentDashboard < Administrate::BaseDashboard
     last_name: Field::String,
     organisations: Field::HasMany,
     roles: Field::HasMany,
-    territories: Field::HasMany,
     agent_territorial_access_rights: Field::HasMany,
     services: Field::HasMany,
     agent_services: Field::HasMany,
@@ -73,7 +72,6 @@ class AgentDashboard < Administrate::BaseDashboard
     last_name
     organisations
     services
-    territories
     pro_connect_openid_sub
     pro_connect_idp_id
     deleted_at

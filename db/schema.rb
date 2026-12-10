@@ -1035,8 +1035,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   add_foreign_key "agent_teams", "teams"
   add_foreign_key "agent_territorial_access_rights", "agents"
   add_foreign_key "agent_territorial_access_rights", "territories"
-  add_foreign_key "agent_territorial_roles", "agents"
-  add_foreign_key "agent_territorial_roles", "territories"
   add_foreign_key "agent_trusted_devices", "agents"
   add_foreign_key "agents_rdvs", "agents"
   add_foreign_key "agents_rdvs", "rdvs"

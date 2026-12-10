@@ -72,7 +72,10 @@ class SplitTerritory
           new_access_right.update!(territory_id: @new_territory.id)
         else
           puts "Changement d'espace pour #{agent.email}"
-          agent_territorial_access_right.update!(territory: @new_territory)
+          new_access_right = agent_territorial_access_right.dup
+          new_access_right.territory = @new_territory
+          new_access_right.save!
+          agent_territorial_access_right.destroy!
         end
       end
     end

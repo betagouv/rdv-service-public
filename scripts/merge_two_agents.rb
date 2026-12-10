@@ -66,8 +66,14 @@ Agent.transaction do
   puts "---Merging Sector Attributions---"
   source.sector_attributions.update!(agent_id: dest.id)
 
-  puts "---Merging Territorial Roles---"
-  source.agent_territorial_access_rights.where.not(territory_id: dest.agent_territorial_access_rights.pluck(:territory_id)).update!(agent_id: dest.id)
+  puts "---Merging Territorial Access Rights---"
+  source.agent_territorial_access_rights.find_each do |source_rights|
+    dest_rights = dest.agent_territorial_access_rights.find_or_initialize_by(territory_id: source_rights.territory_id)
+    %i[territory_admin allow_to_manage_teams allow_to_manage_access_rights allow_to_invite_agents].each do |right|
+      dest_rights[right] ||= source_rights[right]
+    end
+    dest_rights.save!
+  end
   source.agent_territorial_access_rights.reload.destroy_all
 
   puts "---Merging Exports---"
