@@ -35,8 +35,6 @@ class Agent::AgentTerritorialAccessRightPolicy
   end
 
   def agent_already_in_territory?
-    territory = @agent_territorial_access_right.territory
-    territory.organisations_agents.include?(@agent_territorial_access_right.agent) ||
-      territory.agent_territorial_access_rights.exists?(agent_id: @agent_territorial_access_right.agent_id)
+    AgentTerritorialAccessRight.exists?(territory_id: @agent_territorial_access_right.territory_id, agent_id: @agent_territorial_access_right.agent_id)
   end
 end
