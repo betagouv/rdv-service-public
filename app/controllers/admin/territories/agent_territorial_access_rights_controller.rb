@@ -11,6 +11,10 @@ class Admin::Territories::AgentTerritorialAccessRightsController < Admin::Territ
     authorize(access_rights, policy_class:)
 
     if access_rights.save
+      # Recalcul immédiat du statut "sensible" pour ne pas attendre le job quotidien
+      # CronJob::RefreshAgentsSensitiveAccountJob si le changement de rôle rend l'agent sensible.
+      AgentSensitiveAccountCalculator.refresh_agent!(agent)
+
       flash[:success] = "Droits d'accès mis à jour"
     else
       flash[:error] = access_rights.errors.full_messages.to_sentence

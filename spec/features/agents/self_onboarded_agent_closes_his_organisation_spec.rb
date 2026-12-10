@@ -8,7 +8,7 @@ RSpec.describe "Un agent qui s'est self-onboardé puis a fermé son organisation
     fill_in "Nom de votre organisation", with: "École Centrale de Lyon"
     click_on "Enregistrer"
     organisation = agent.organisations.last
-    territory = agent.territories.last
+    territory = agent.admin_territories.last
     # L'agent ferme l'organisation tout juste créée
     visit admin_organisation_path(organisation)
     click_on "Fermer #{organisation.name}"

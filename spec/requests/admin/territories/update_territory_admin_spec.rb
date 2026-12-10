@@ -13,7 +13,8 @@ RSpec.describe "Update agent territorial access rights, cases the form doesn't a
     let(:current_agent) { create(:agent) }
 
     before do
-      create(:agent_territorial_access_right, agent: current_agent, territory: territory, allow_to_manage_teams: true)
+      create(:agent_territorial_access_right, agent: current_agent, territory:, allow_to_manage_teams: true)
+      create(:agent_territorial_access_right, agent: target_agent, territory:, allow_to_manage_teams: false)
     end
 
     it "doesn't allow making an agent a territorial admin" do
@@ -24,8 +25,6 @@ RSpec.describe "Update agent territorial access rights, cases the form doesn't a
     end
 
     it "doesn't allow editing another agent's specific rights" do
-      create(:agent_territorial_access_right, agent: target_agent, territory: territory)
-
       patch admin_territory_agent_territorial_access_right_path(territory_id: territory.id, id: target_agent.id),
             params: { agent_territorial_access_right: { allow_to_manage_teams: "1" } }
 
@@ -68,14 +67,14 @@ RSpec.describe "Update agent territorial access rights, cases the form doesn't a
 
   context "quand l'agent est admin de territoire" do
     let(:current_agent) { create(:agent, admin_in_territories: [territory]) }
-    let(:other_agent) { create(:agent, basic_role_in_organisations: [organisation]) }
+    let(:other_agent) { create(:agent, basic_role_in_organisations: [organisation]).tap { _1.agent_territorial_access_rights.create!(territory:, territory_admin: false) } }
 
     before { stub_const("AgentSensitiveAccountCalculator::SENSITIVE_RDV_THRESHOLD", 2) }
 
     it "marque immédiatement l'agent comme sensible, sans attendre le job quotidien" do
       create_list(:rdv, 3, organisation: organisation)
 
-      patch admin_territory_agent_territorial_access_right_path(territory_id: territory.id, agent_id: other_agent.id), params: { territorial_admin: "1" }
+      patch admin_territory_agent_territorial_access_right_path(territory_id: territory.id, id: other_agent.id), params: { agent_territorial_access_right: { territory_admin: "1" } }
 
       expect(other_agent.reload.admin_territories).not_to be_empty
       expect(other_agent.sensitive_account).to be true
