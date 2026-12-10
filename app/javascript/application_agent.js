@@ -51,6 +51,7 @@ import RdvsListUserDetailsToggleController from "./controllers/rdvs_list_user_de
 import LagaufreController from "./controllers/lagaufre"
 import BlogPostsModalController from "./controllers/blog_posts_modal_controller"
 import DropdownButtonController from './controllers/dropdown_button_controller'
+import RemoteSelectController from './controllers/remote_select_controller'
 
 window.Stimulus = Application.start()
 Stimulus.register('checkbox-select-all', CheckboxSelectAll)
@@ -63,9 +64,11 @@ Stimulus.register('rdvs-list-user-details-toggle', RdvsListUserDetailsToggleCont
 Stimulus.register('lagaufre', LagaufreController)
 Stimulus.register('blog-posts-modal', BlogPostsModalController)
 Stimulus.register('dropdown-button', DropdownButtonController)
+Stimulus.register('remote-select', RemoteSelectController)
 
 import './stylesheets/print'
 import './stylesheets/application_agent'
+import 'tom-select/dist/css/tom-select.bootstrap4.css'
 
 $.fn.select2.defaults.set("theme", "bootstrap4")
 $.fn.select2.defaults.set("language", "fr")

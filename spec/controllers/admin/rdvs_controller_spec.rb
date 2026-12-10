@@ -40,12 +40,6 @@ RSpec.describe Admin::RdvsController, type: :controller do
       expect(assigns(:form)).not_to be_nil
     end
 
-    it "assigns motifs" do
-      get(:index, params: { organisation_id: organisation.id })
-
-      expect(assigns(:motifs)).to contain_exactly(motif, motif_from_other_service_with_rdv_binome)
-    end
-
     context "with invalid dates" do
       it "respond success" do
         get(:index, params: { organisation_id: organisation.id, agent_id: agent.id, start: "invalid_date", end: "__/__/____" })

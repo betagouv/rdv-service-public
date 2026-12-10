@@ -102,6 +102,35 @@ RSpec.describe "Agent can list RDVs" do
     end
   end
 
+  describe "filtres lieux et motifs chargés en Ajax", js: true do
+    let!(:motif_a) { create(:motif, name: "Accompagnement RSA", service: current_agent.services.first, organisation:) }
+    let!(:motif_b) { create(:motif, name: "Bilan de santé", service: current_agent.services.first, organisation:) }
+    let!(:lieu) { create(:lieu, name: "Maison des solidarités", organisation:) }
+    let!(:rdv_a) { create(:rdv, organisation:, agents: [current_agent], motif: motif_a, lieu:) }
+    let!(:rdv_b) { create(:rdv, organisation:, agents: [current_agent], motif: motif_b, lieu:) }
+
+    it "n'embarque pas les options dans le HTML, et permet de filtrer sur un motif" do
+      visit admin_organisation_rdvs_path(organisation)
+      expect(page.html).not_to include("Bilan de santé</option>")
+
+      find("#motif_ids-ts-control").click
+      find(".ts-dropdown .option", text: "Bilan de santé").click
+      click_on("Rafraîchir la liste")
+
+      expect(page).to have_css(".ts-control .item", text: "Bilan de santé")
+      expect(page).to have_content(motif_b.name)
+      expect(page).to have_no_content(motif_a.name)
+    end
+
+    it "recherche un lieu en tapant" do
+      visit admin_organisation_rdvs_path(organisation)
+      find("#lieu_ids-ts-control").fill_in(with: "solidarites")
+      find(".ts-dropdown .option", text: "Maison des solidarités").click
+      click_on("Rafraîchir la liste")
+      expect(page).to have_css(".ts-control .item", text: "Maison des solidarités")
+    end
+  end
+
   describe "cohérence du compteur pour les RDV avec plusieurs agents" do
     context "un seul RDV avec deux agents" do
       let!(:current_agent) { create(:agent, admin_role_in_organisations: [organisation]) }

@@ -226,6 +226,16 @@ Rails.application.routes.draw do
           get "search"
         end
       end
+      resources :motifs, only: [] do
+        collection do
+          get "search"
+        end
+      end
+      resources :lieux, only: [] do
+        collection do
+          get "search"
+        end
+      end
 
       resources :territories, only: %i[new create]
       resources :territory_creation_requests, only: %i[new create]

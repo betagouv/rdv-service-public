@@ -1,0 +1,64 @@
+// Adaptation du thème tom-select.bootstrap4 au style des champs du DSFR,
+// pour s'harmoniser avec les autres champs (fr-input, select2) des formulaires.
+$ts-dsfr-border: rgb(58, 58, 58);
+
+.ts-wrapper.form-control,
+.ts-wrapper.form-control.focus {
+  height: auto;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
+.ts-wrapper .ts-control,
+.ts-wrapper.multi .ts-control {
+  min-height: 2.5rem;
+  background-color: $input-bg;
+  border: none;
+  border-bottom: 2px solid $ts-dsfr-border;
+  border-radius: 4px 4px 0 0;
+  box-shadow: none;
+}
+
+.ts-wrapper.focus .ts-control {
+  outline: 2px solid #0a76f6; // focus DSFR
+  outline-offset: 2px;
+}
+
+.ts-wrapper.multi .ts-control > div.item {
+  border-radius: 0;
+  background-color: $tertiary;
+  color: $dark;
+  border: 1px solid $ts-dsfr-border;
+}
+
+.ts-dropdown {
+  border-radius: 0;
+  background-color: $input-bg;
+
+  .optgroup-header {
+    padding-top: 12px;
+    font-weight: 700;
+    color: $dark;
+    background-color: $input-bg;
+  }
+
+  .optgroup .option {
+    padding-left: 24px;
+  }
+
+  .no-results {
+    padding: 8px 12px;
+    color: $dark;
+  }
+
+  .active {
+    background-color: $primary;
+    color: #fff;
+  }
+}
+
+.ts-dropdown .ts-dropdown-content {
+  max-height: 360px;
+}
