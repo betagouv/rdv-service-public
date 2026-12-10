@@ -45,7 +45,7 @@ class Agent::OrganisationPolicy < ApplicationPolicy
   class JoinableScope < Scope
     def resolve
       scope
-        .where(territory_id: current_agent.admin_territories.select(:territory_id), disabled_at: nil)
+        .where(territory_id: current_agent.admin_territories.select(:id), disabled_at: nil)
         .where.not(id: current_agent.organisations.select(:id))
     end
   end
