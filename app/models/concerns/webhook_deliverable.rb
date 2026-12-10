@@ -14,7 +14,12 @@ module WebhookDeliverable
       timestamp: event_occurred_at, # champ déprécié
     }
     blueprint_class = "#{self.class.name}Blueprint".constantize
-    blueprint_class.render(self, root: :data, meta: meta)
+    blueprint_class.render(self, { root: :data, meta: meta }.merge(webhook_blueprint_options))
+  end
+
+  # Peut être surchargée pour passer des options au blueprint, par exemple les associations à inclure
+  def webhook_blueprint_options
+    {}
   end
 
   def enqueue_webhook_job(action)

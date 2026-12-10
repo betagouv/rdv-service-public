@@ -13,9 +13,9 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
                 example: "123AB", required: false
       # Sans getter, rswag lirait la valeur en appelant `include`, qui est déjà le matcher `include` de rspec
       parameter name: :include, in: :query, type: :string, getter: :include_param,
-                description: "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu et inviting_agent. " \
+                description: "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu, inviting_agent et user. " \
                              "Par défaut, aucune association n'est renvoyée.",
-                example: "motif,lieu,inviting_agent", required: false
+                example: "motif,lieu,inviting_agent,user", required: false
 
       tags "RDV Invitation"
       operationId "getRdvInvitations"
@@ -26,7 +26,7 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
         let(:motif) { create(:motif, organisation:) }
         let!(:agent) { create(:agent, basic_role_in_organisations: [organisation]) }
         let!(:organisation) { create(:organisation) }
-        let(:include_param) { "motif,lieu,inviting_agent" }
+        let(:include_param) { "motif,lieu,inviting_agent,user" }
 
         schema({
                  type: "object",

@@ -24,7 +24,7 @@ class WebhookEndpoint < ApplicationRecord
   after_save :warn_admins_if_new_url
 
   ALL_SUBSCRIPTIONS = %w[
-    rdv absence plage_ouverture user user_profile organisation motif lieu agent agent_role referent_assignation
+    rdv absence plage_ouverture user user_profile organisation motif lieu agent agent_role referent_assignation rdv_invitation
   ].freeze
 
   def trigger_for_all_subscribed_resources

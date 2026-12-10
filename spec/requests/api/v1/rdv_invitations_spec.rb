@@ -44,13 +44,14 @@ RSpec.describe "RDV Invitations API" do
         expect(invitation.keys).to contain_exactly("id", "cancelled", "rdv_id", "created_at", "updated_at")
       end
 
-      it "returns the motif, the lieu and the inviting agent when they are requested" do
-        get "/api/v1/rdv_invitations", headers:, params: { include: %w[motif lieu inviting_agent] }
+      it "returns the motif, the lieu, the inviting agent and the user when they are requested" do
+        get "/api/v1/rdv_invitations", headers:, params: { include: %w[motif lieu inviting_agent user] }
 
         expect(parsed_response_body["rdv_invitations"].find { _1["id"] == rdv_invitation.id }).to include(
           "inviting_agent" => include("id" => agent.id, "first_name" => agent.first_name, "last_name" => agent.last_name, "email" => agent.email),
           "motif" => include("id" => motif.id, "name" => motif.name, "location_type" => motif.location_type),
-          "lieu" => include("id" => lieu.id, "name" => lieu.name, "address" => lieu.address)
+          "lieu" => include("id" => lieu.id, "name" => lieu.name, "address" => lieu.address),
+          "user" => include("id" => user.id, "first_name" => user.first_name, "last_name" => user.last_name)
         )
       end
 
@@ -61,6 +62,7 @@ RSpec.describe "RDV Invitations API" do
         expect(invitation["motif"]).to be_present
         expect(invitation).not_to have_key("lieu")
         expect(invitation).not_to have_key("inviting_agent")
+        expect(invitation).not_to have_key("user")
       end
 
       it "supports a comma separated string syntax" do

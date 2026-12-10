@@ -1368,7 +1368,7 @@
                     "required": true,
                     "items": {
                       "type": "string",
-                      "description": "Le type de mises à jours pour lesquelles les notifications seront envoyées. Les valeurs possibles  à envoyer dans le tableau sont [\"rdv\", \"absence\", \"plage_ouverture\", \"user\", \"user_profile\", \"organisation\", \"motif\", \"lieu\", \"agent\", \"agent_role\", \"referent_assignation\"]. Typiquement c'est la valeur rdv qui sera la plus utile."
+                      "description": "Le type de mises à jours pour lesquelles les notifications seront envoyées. Les valeurs possibles  à envoyer dans le tableau sont [\"rdv\", \"absence\", \"plage_ouverture\", \"user\", \"user_profile\", \"organisation\", \"motif\", \"lieu\", \"agent\", \"agent_role\", \"referent_assignation\", \"rdv_invitation\"]. Typiquement c'est la valeur rdv qui sera la plus utile."
                     }
                   }
                 }
@@ -1486,7 +1486,7 @@
                     "required": false,
                     "items": {
                       "type": "string",
-                      "description": "Le type de mises à jours pour lesquelles les notifications seront envoyées. Les valeurs possibles  à envoyer dans le tableau sont [\"rdv\", \"absence\", \"plage_ouverture\", \"user\", \"user_profile\", \"organisation\", \"motif\", \"lieu\", \"agent\", \"agent_role\", \"referent_assignation\"]. Typiquement c'est la valeur rdv qui sera la plus utile."
+                      "description": "Le type de mises à jours pour lesquelles les notifications seront envoyées. Les valeurs possibles  à envoyer dans le tableau sont [\"rdv\", \"absence\", \"plage_ouverture\", \"user\", \"user_profile\", \"organisation\", \"motif\", \"lieu\", \"agent\", \"agent_role\", \"referent_assignation\", \"rdv_invitation\"]. Typiquement c'est la valeur rdv qui sera la plus utile."
                     }
                   }
                 }
