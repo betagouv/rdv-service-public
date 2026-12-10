@@ -6,7 +6,7 @@ class Agent::TerritoryPolicy
   end
 
   def territorial_admin?
-    @current_agent.territorial_roles.exists?(territory_id: @territory.id)
+    @current_agent.territorial_admin_in?(@territory)
   end
 
   alias manage_services? territorial_admin?
@@ -28,15 +28,15 @@ class Agent::TerritoryPolicy
   end
 
   def allow_to_manage_access_rights?
-    @access_rights&.allow_to_manage_access_rights?
+    @access_rights&.allow_to_manage_access_rights? || false
   end
 
   def allow_to_invite_agents?
-    @access_rights&.allow_to_invite_agents?
+    @access_rights&.allow_to_invite_agents? || false
   end
 
   def allow_to_manage_teams?
-    @access_rights&.allow_to_manage_teams?
+    @access_rights&.allow_to_manage_teams? || false
   end
 
   class Scope

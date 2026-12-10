@@ -44,7 +44,7 @@ FactoryBot.define do
     end
 
     transient do
-      role_in_territories { [] }
+      admin_in_territories { [] }
     end
 
     after(:build) do |agent, evaluator|
@@ -57,7 +57,7 @@ FactoryBot.define do
       evaluator.admin_role_in_organisations.each do |organisation|
         agent.roles << build(:agent_role, :admin, agent: agent, organisation: organisation)
       end
-      evaluator.role_in_territories.each do |territory|
+      evaluator.admin_in_territories.each do |territory|
         agent.territorial_roles << build(:agent_territorial_role, agent: agent, territory: territory)
       end
     end
