@@ -1,4 +1,4 @@
-# Ces feature specs sont complétées par des specs sur les permissions dans spec/controllers/admin/territories/agent_territorial_access_rights_controller_spec.rb
+# Ces feature specs sont complétées par des specs sur les permissions dans spec/requests/admin/territories/update_territory_admin_spec.rb
 
 RSpec.describe "territory admin can manage agents", type: :feature do
   let(:territory) { create(:territory) }
