@@ -1,7 +1,7 @@
 RSpec.describe "WebhookEndpoints API" do
   let(:territory) { create(:territory) }
   let(:organisation) { create(:organisation, territory:) }
-  let(:agent) { create(:agent, role_in_territories: [territory], admin_role_in_organisations: [organisation]) }
+  let(:agent) { create(:agent, admin_in_territories: [territory], admin_role_in_organisations: [organisation]) }
   let(:oauth_token) { create(:access_token, resource_owner_id: agent.id, application: create(:oauth_application)) }
 
   describe "#create avec un domaine non autorisé" do

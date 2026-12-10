@@ -77,7 +77,7 @@ class AgentSensitiveAccountCalculator
     end
 
     def territorial_roles_in_territories_forcing_2fa
-      AgentTerritorialRole.where(territory_id: Territory.where(force_2fa_for_agents: true).select(:id))
+      AgentTerritorialAccessRight.where(territory_admin: true).where(territory_id: Territory.where(force_2fa_for_agents: true).select(:id))
     end
   end
 end
