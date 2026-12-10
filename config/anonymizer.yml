@@ -327,6 +327,7 @@ tables:
 
   # Tables sans données personnelles
   - table_name: agent_territorial_roles
+    truncated: true
   - table_name: motif_categories_territories
   - table_name: motifs_plage_ouvertures
   - table_name: user_profiles
