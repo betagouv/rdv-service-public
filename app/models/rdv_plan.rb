@@ -29,6 +29,10 @@ class RdvPlan < ApplicationRecord
     UserProfile.find_or_initialize_by(user_id: user.id, organisation_id: motif.organisation_id).save!
   end
 
+  def preference
+    planning_agent.rdv_plan_preferences.find { _1.oauth_application_id == oauth_application_id }
+  end
+
   def build_base_invitation
     RdvInvitation.new(motif:, lieu:, user:, inviting_agent: planning_agent)
   end

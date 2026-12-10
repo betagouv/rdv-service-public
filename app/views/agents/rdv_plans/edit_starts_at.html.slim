@@ -1,4 +1,4 @@
-/# locals: (event_sources:, agents:)
+/# locals: (event_sources:, agents:, return_path:)
 
 = render "agents/rdv_plans/header", rdv_plan: @rdv_plan, current_step: 2, step_title: "Créneau", next_step_title: "Usager"
 
@@ -24,4 +24,4 @@
               - else
                 option[value="#{agent.id}"] #{agent.full_name_or_email}
       = render "agents/rdv_plans/calendar", event_sources:, rdv_plan: @rdv_plan, single_day: false
-      = link_to "Retour", edit_motif_agents_rdv_plan_path(@rdv_plan), class: "fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-arrow-left-line"
+      = link_to "Retour", return_path, class: "fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-arrow-left-line"
