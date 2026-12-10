@@ -51,7 +51,6 @@ export default class extends Controller {
       closeAfterSelect: !multiple,
       maxOptions: null,
       hidePlaceholder: true, // « Tous » ne s'affiche que quand rien n'est sélectionné
-      loadThrottle: 500,
       refreshThrottle: 50,
       placeholder: this.element.getAttribute("placeholder") || undefined,
       render: {
@@ -73,9 +72,11 @@ export default class extends Controller {
         ? {
             preload: "focus", // chargement à la première ouverture
             shouldLoad: () => !this.loaded, // une seule fois : le filtrage est ensuite local
+            loadThrottle: null, // pas de délai : la liste se charge dès le clic
           }
         : {
             shouldLoad: (term) => term.length > 0,
+            loadThrottle: 500, // évite une requête à chaque frappe
           }),
     }
   }
