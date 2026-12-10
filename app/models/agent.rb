@@ -7,6 +7,11 @@ class Agent < ApplicationRecord
     microsoft_graph_token refresh_microsoft_graph_token outlook_disconnect_in_progress
   ]
 
+  # La colonne uid sera supprimée dans une migration ultérieure.
+  # DeviseTokenAuth a besoin d'un attribut uid, qui a toujours la même valeur que l'email.
+  self.ignored_columns += %w[uid]
+  alias_attribute :uid, :email
+
   include Agent::FeatureFlags
   include Agent::PreloadRoles
 
@@ -205,8 +210,7 @@ class Agent < ApplicationRecord
       assign_attributes(
         deleted_at: Time.zone.now,
         email_original: email,
-        email: deleted_email,
-        uid: deleted_email
+        email: deleted_email
       )
       # On ne veut pas envoyer de notification Devise pour le changement d'adresse email.
       skip_reconfirmation!
