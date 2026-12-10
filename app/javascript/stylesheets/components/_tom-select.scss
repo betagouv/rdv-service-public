@@ -70,6 +70,13 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
 .ts-wrapper.multi .ts-control > div.item {
   background-color: var(--background-default-grey);
   border: 1px solid #d0d0d0;
+
+  // Choix actif (cliqué) : le thème met le texte en blanc, on garde un texte sombre lisible
+  &.active {
+    background-color: var(--background-contrast-grey-hover);
+    border-color: #a0a0a0;
+    color: var(--text-default-grey);
+  }
 }
 
 .ts-wrapper.plugin-clear_button .clear-button {

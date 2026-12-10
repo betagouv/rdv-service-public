@@ -43,6 +43,8 @@ export default class extends Controller {
       allowEmptyOption: true, // permet de choisir l'option vide « Tous »
       closeAfterSelect: !multiple,
       maxOptions: null,
+      loadThrottle: 500,
+      refreshThrottle: 50,
       placeholder: this.element.getAttribute("placeholder") || undefined,
       render: {
         no_results: () => `<div class="no-results">${this.noResultsMessage()}</div>`,
