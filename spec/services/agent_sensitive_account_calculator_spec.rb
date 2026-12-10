@@ -50,7 +50,7 @@ RSpec.describe AgentSensitiveAccountCalculator do
       end
 
       it "est vrai pour un admin de l'espace" do
-        agent = create(:agent, role_in_territories: [territory])
+        agent = create(:agent, admin_in_territories: [territory])
 
         expect(described_class.sensitive?(agent)).to be true
       end

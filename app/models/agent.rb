@@ -111,8 +111,8 @@ class Agent < ApplicationRecord
   has_many :teams, through: :agent_teams
   has_many :lieux, through: :plage_ouvertures
   has_many :rdvs, dependent: :restrict_with_error, through: :agents_rdvs
-  has_many :territories, through: :territorial_roles
-  has_many :organisations_of_territorial_roles, source: :organisations, through: :territories
+  has_many :admin_territories, through: :territorial_roles, source: :territory
+  has_many :organisations_of_admin_territories, source: :organisations, through: :admin_territories
   has_many :users, through: :referent_assignations
   has_many :organisations, through: :roles
   has_many :territories_through_organisations, source: :territory, through: :organisations
