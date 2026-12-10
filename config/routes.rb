@@ -226,16 +226,10 @@ Rails.application.routes.draw do
           get "search"
         end
       end
-      resources :motifs, only: [] do
-        collection do
-          get "search"
-        end
-      end
-      resources :lieux, only: [] do
-        collection do
-          get "search"
-        end
-      end
+      # Listes complètes, chargées à la demande par les filtres de la liste des RDV
+      resources :motifs, only: :index
+      resources :lieux, only: :index
+      resources :organisations, only: :index
 
       resources :territories, only: %i[new create]
       resources :territory_creation_requests, only: %i[new create]

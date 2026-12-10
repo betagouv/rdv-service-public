@@ -2,15 +2,19 @@
   - if current_agent.multiple_organisations_access?
     .row
       .col-md-6
-        = f.input :scoped_organisation_ids, collection: current_agent.organisations.map {[_1.name, _1.id]}.unshift(["Toutes", 0]), \
+        - selected_organisations = current_agent.organisations.where(id: @selected_organisations_ids).map { [_1.name, _1.id] }
+        - selected_organisations.unshift(["Toutes", 0]) if @selected_organisations_ids.include?("0")
+        = f.input :scoped_organisation_ids, collection: selected_organisations, \
                 selected: @selected_organisations_ids, \
                 label: "Organisation", \
                 input_html: { \
-                  class: "select2-input", \
                   multiple: true, \
                   data: { \
+                    controller: "tom-select", \
+                    "tom-select-mode-value": "lazy", \
+                    "tom-select-url-value": agents_organisations_path, \
                     action: "change->form#submit", \
-                  },
+                  }, \
                 }, \
                 wrapper: "horizontal_form"
     hr
@@ -21,15 +25,10 @@
               label_method: :reverse_full_name, \
               prompt: "Tous",
               input_html: { \
-                class: "select2-input", \
                 data: { \
-                  "select2-config": { \
-                    ajax: { \
-                      url: search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id)),
-                      dataType: "json",
-                      delay: 250, \
-                    }, \
-                  }, \
+                  controller: "tom-select", \
+                  "tom-select-mode-value": "search", \
+                  "tom-select-url-value": search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id)), \
                 }, \
               }, \
               wrapper: "horizontal_form"
@@ -38,15 +37,10 @@
               label_method: :reverse_full_name,
               prompt: "Tous",
               input_html: { \
-                class: "select2-input", \
                 data: { \
-                  "select2-config": { \
-                    ajax: { \
-                      url: search_admin_organisation_users_path(@scoped_organisations&.map(&:id)),
-                      dataType: "json",
-                      delay: 250, \
-                    }, \
-                  }, \
+                  controller: "tom-select", \
+                  "tom-select-mode-value": "search", \
+                  "tom-select-url-value": search_admin_organisation_users_path(@scoped_organisations&.map(&:id)), \
                 }, \
               },
               wrapper: "horizontal_form"
@@ -58,8 +52,9 @@
                 multiple: true, \
                 placeholder: "Tous", \
                 data: { \
-                  controller: "remote-select", \
-                  "remote-select-url-value": search_agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id)), \
+                  controller: "tom-select", \
+                  "tom-select-mode-value": "lazy", \
+                  "tom-select-url-value": agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id)), \
                 }, \
               }, \
               wrapper: "horizontal_form"
@@ -72,8 +67,9 @@
               multiple: true, \
               placeholder: "Tous", \
               data: { \
-                controller: "remote-select", \
-                "remote-select-url-value": search_agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id)), \
+                controller: "tom-select", \
+                "tom-select-mode-value": "lazy", \
+                "tom-select-url-value": agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id)), \
               }, \
             }, \
             wrapper: "horizontal_form"
@@ -83,7 +79,7 @@
               prompt: "Tous",
               label: "Statut",
               wrapper: "horizontal_form",
-              input_html: { class: "select2-input" }
+              input_html: { data: { controller: "tom-select" } }
       = date_input(f, :start, label = "Période - Début", wrapper: "horizontal_form")
       = date_input(f, :end, label = "Période - Fin", wrapper: "horizontal_form")
   .fr-btns-group.fr-btns-group--inline.fr-btns-group--right.fr-btns-group--icon-left.fr-mb-n4v
