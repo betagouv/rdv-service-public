@@ -7,8 +7,8 @@ class Users::RdvInvitationSms < ApplicationSms
     super
     @rdv_invitation = rdv_invitation
 
+    @receipt_params[:rdv_invitation] = rdv_invitation
     @receipt_params[:user] = rdv_invitation.user
-    @receipt_params[:organisation] = rdv_invitation.organisation
   end
 
   def new_invitation(rdv_invitation)

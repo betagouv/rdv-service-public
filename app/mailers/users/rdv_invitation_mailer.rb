@@ -11,7 +11,7 @@ class Users::RdvInvitationMailer < ApplicationMailer
 
   def save_receipt(subject)
     Receipt.create!(
-      user: @rdv_invitation.user, organisation: @rdv_invitation.organisation,
+      rdv_invitation: @rdv_invitation, user: @rdv_invitation.user,
       event: action_name, channel: :mail, result: :processed,
       email_address: @rdv_invitation.user.email, content: subject
     )

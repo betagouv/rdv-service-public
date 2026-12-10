@@ -13,6 +13,7 @@ class RdvInvitation < ApplicationRecord
   belongs_to :rdv, optional: true
 
   has_one :rdv_plan, dependent: :destroy
+  has_many :receipts, dependent: :nullify
 
   # Delegates
   delegate :organisation, to: :motif

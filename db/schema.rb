@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -798,9 +798,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.string "sms_phone_number"
     t.string "email_address"
     t.bigint "organisation_id", null: false
+    t.bigint "rdv_invitation_id"
     t.index ["created_at"], name: "index_receipts_on_created_at"
     t.index ["organisation_id"], name: "index_receipts_on_organisation_id"
     t.index ["rdv_id"], name: "index_receipts_on_rdv_id"
+    t.index ["rdv_invitation_id"], name: "index_receipts_on_rdv_invitation_id"
     t.index ["user_id"], name: "index_receipts_on_user_id"
   end
 
@@ -1092,6 +1094,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   add_foreign_key "rdvs", "motifs"
   add_foreign_key "rdvs", "organisations"
   add_foreign_key "receipts", "organisations"
+  add_foreign_key "receipts", "rdv_invitations"
   add_foreign_key "receipts", "rdvs"
   add_foreign_key "receipts", "users"
   add_foreign_key "referent_assignations", "agents"
