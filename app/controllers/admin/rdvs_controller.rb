@@ -25,7 +25,7 @@ class Admin::RdvsController < AgentAuthController
     # parce que ça fait un sort et beaucoup de left outer joins
     @rdvs_in_page = Rdv.where(id: @rdvs.reselect("DISTINCT ON (#{distinct_on}) rdvs.id")).order(order).includes(
       [
-        :agents_rdvs, :organisation, :lieu, :motif,
+        :agents_rdvs, :organisation, :lieu, :motif, :rdv_plan,
         {
           participations: [{ user: :user_profiles }],
           agents: :services,
