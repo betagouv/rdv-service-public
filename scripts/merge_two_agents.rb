@@ -5,7 +5,6 @@
 # agent_roles
 # agent_teams
 # agent_territorial_access_rights
-# agent_territorial_roles
 # agents_rdvs
 # exports
 # instance_exports
@@ -68,8 +67,8 @@ Agent.transaction do
   source.sector_attributions.update!(agent_id: dest.id)
 
   puts "---Merging Territorial Roles---"
-  source.territorial_roles.where.not(territory_id: dest.territorial_roles.pluck(:territory_id)).update!(agent_id: dest.id)
-  source.territorial_roles.reload.destroy_all
+  source.agent_territorial_access_rights.where.not(territory_id: dest.agent_territorial_access_rights.pluck(:territory_id)).update!(agent_id: dest.id)
+  source.agent_territorial_access_rights.reload.destroy_all
 
   puts "---Merging Exports---"
   Export.where(agent_id: source.id).update!(agent_id: dest.id)

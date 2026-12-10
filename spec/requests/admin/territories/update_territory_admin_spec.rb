@@ -77,7 +77,7 @@ RSpec.describe "Update agent territorial access rights, cases the form doesn't a
 
       patch admin_territory_agent_territorial_access_right_path(territory_id: territory.id, agent_id: other_agent.id), params: { territorial_admin: "1" }
 
-      expect(other_agent.reload.territorial_roles).not_to be_empty
+      expect(other_agent.reload.admin_territories).not_to be_empty
       expect(other_agent.sensitive_account).to be true
     end
   end

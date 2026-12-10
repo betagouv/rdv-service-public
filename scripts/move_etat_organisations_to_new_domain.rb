@@ -75,7 +75,7 @@ ETAT_DOMAIN_NAMES = %w[
 ].freeze
 
 Territory.find_each do |territory|
-  admins = Agent.joins(territorial_roles: :territory).where(territorial_roles: { territory_id: territory.id })
+  admins = Agent.joins(:admin_territories).where(agent_territorial_access_rights: { territory_admin: true, territory_id: territory.id })
 
   all_admins_from_etat = admins.all? do |agent|
     france_service_email = VerifiedServicePublicDomainNames.france_service?(agent.email)

@@ -48,7 +48,6 @@ RSpec.describe Agent, type: :model do
       create(:absence, agent:)
       create(:plage_ouverture, agent:)
       agent.services << create(:service)
-      create(:agent_territorial_access_right, agent:)
       create(:agent_territorial_access_right, :territory_admin, agent:, territory:)
       agent.teams << create(:team)
       create(:referent_assignation, agent:)
@@ -73,14 +72,13 @@ RSpec.describe Agent, type: :model do
   describe "#destroy" do
     it "deletes associations as well" do
       territory = create(:territory)
-      create(:agent_territorial_role, territory:, agent: create(:agent)) # le territory doit avoir au moins un admin
+      create(:agent_territorial_access_right, :territory_admin, territory:, agent: create(:agent)) # le territory doit avoir au moins un admin
       agent = create(:agent, basic_role_in_organisations: [])
 
       create(:absence, agent:)
       create(:plage_ouverture, agent:)
       agent.services << create(:service)
-      create(:agent_territorial_access_right, agent:)
-      create(:agent_territorial_role, agent:, territory:)
+      create(:agent_territorial_access_right, :territory_admin, agent:, territory:)
       agent.teams << create(:team)
       create(:referent_assignation, agent:)
       create(:sector_attribution, :level_agent, agent:)
@@ -93,7 +91,7 @@ RSpec.describe Agent, type: :model do
       expect(agent.plage_ouvertures.count).to eq(0)
       expect(agent.services.count).to eq(0)
       expect(agent.agent_territorial_access_rights.count).to eq(0)
-      expect(agent.territorial_roles.count).to eq(0)
+      expect(agent.admin_territories.count).to eq(0)
       expect(agent.teams.count).to eq(0)
       expect(agent.referent_assignations.count).to eq(0)
       expect(agent.sector_attributions.count).to eq(0)
