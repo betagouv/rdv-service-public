@@ -5,6 +5,7 @@ class Receipt < ApplicationRecord
 
   # Relations
   belongs_to :rdv, optional: true # We could reference a Participation directly (aka a “Participation”) but this would not work for responsible users of relatives.
+  belongs_to :rdv_invitation, optional: true
   belongs_to :user # Moreover, if we remove a user for a Rdv (deleting the Participation), we still want to keep the receipt.
   belongs_to :organisation # On veut garder l'orga si le RDV est supprimé, donc on dé-normalise cette donnée depuis le RDV à la création.
 
@@ -14,5 +15,5 @@ class Receipt < ApplicationRecord
   scope :most_recent_first, -> { order(created_at: :desc) }
 
   # Callbacks
-  before_validation { self.organisation = rdv.organisation }
+  before_validation { self.organisation = (rdv || rdv_invitation).organisation }
 end

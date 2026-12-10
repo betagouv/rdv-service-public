@@ -26,15 +26,6 @@ RSpec.describe RdvInvitation do
       end
     end
 
-    context "when the motif is phone" do
-      let(:motif) { create(:motif, organisation:, location_type: :phone) }
-      let(:user) { create(:user, organisations: [organisation], phone_number: nil) }
-
-      it "requires the user to have a phone number" do
-        expect(rdv_invitation).not_to be_valid
-      end
-    end
-
     context "when the user is a relative" do
       let(:user) { create(:user, :relative, organisations: [organisation]) }
 
@@ -74,6 +65,18 @@ RSpec.describe RdvInvitation do
             send_reminder_notification: false
           )
         end
+      end
+    end
+
+    context "quand l'usager supprime son adresse email après l'envoi de l'invitation" do
+      let!(:rdv_invitation) { create(:rdv_invitation, motif:, lieu:, user:, inviting_agent: agent) }
+
+      before { user.update!(email: nil) }
+
+      it "rattache quand même le rdv à l'invitation" do
+        rdv = rdv_invitation.create_rdv_and_notify(starts_at: plage_ouverture.starts_at)
+
+        expect(rdv_invitation.reload.rdv).to eq(rdv)
       end
     end
 

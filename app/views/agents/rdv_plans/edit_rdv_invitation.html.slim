@@ -6,13 +6,13 @@
 
     hr.fr-mt-2w
 
-    - creneaux_search = @rdv_plan.build_invitation.creneaux_search(Time.zone.now)
+    - creneaux_search = @rdv_plan.build_base_invitation.creneaux_search(Time.zone.now)
     - creneaux_count = creneaux_search.creneaux.count
 
     - if creneaux_count > 0
       p
         = icon("fr-icon-mail-send-line", class: "fr-mr-1w")
-        | Nous allons envoyer un email à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau.
+        | Nous allons envoyer une invitation à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau.
 
       p.fr-text-mention--grey.fr-text--sm
         = icon("fr-icon-checkbox-circle-line", class: "fr-mr-1w rdv-color-text-default-success fr-icon--sm")
