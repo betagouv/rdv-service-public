@@ -66,9 +66,9 @@ Stimulus.register('blog-posts-modal', BlogPostsModalController)
 Stimulus.register('dropdown-button', DropdownButtonController)
 Stimulus.register('tom-select', TomSelectController)
 
+import 'tom-select/dist/css/tom-select.bootstrap4.css' // avant application_agent, dont _tom-select.scss surcharge ce thème
 import './stylesheets/print'
 import './stylesheets/application_agent'
-import 'tom-select/dist/css/tom-select.bootstrap4.css'
 
 $.fn.select2.defaults.set("theme", "bootstrap4")
 $.fn.select2.defaults.set("language", "fr")

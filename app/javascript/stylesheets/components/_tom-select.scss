@@ -1,7 +1,11 @@
-// Adaptation du thème tom-select.bootstrap4 au style des champs du DSFR,
-// pour s'harmoniser avec les autres champs (fr-input, select2) des formulaires.
-$ts-dsfr-border: rgb(58, 58, 58);
+// Adaptation du thème tom-select.bootstrap4 au style des listes déroulantes du DSFR (fr-select, fr-tag).
+// On réutilise les variables CSS du DSFR (chargées sur la page) plutôt que des valeurs en dur,
+// pour suivre automatiquement les évolutions du DSFR et son thème clair/sombre.
+// Référence : https://github.com/GouvernementFR/dsfr/tree/main/src/dsfr/component/select
 
+$ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23161616' d='m12 13.1 5-4.9 1.4 1.4-6.4 6.3-6.4-6.4L7 8.1l5 5z'/%3E%3C/svg%3E");
+
+// Le wrapper reprend les classes du <select> d'origine (form-control…) : on neutralise Bootstrap
 .ts-wrapper.form-control,
 .ts-wrapper.form-control.focus {
   height: auto;
@@ -11,54 +15,160 @@ $ts-dsfr-border: rgb(58, 58, 58);
   background: none;
 }
 
+// Champ : équivalent de .fr-select / .fr-input
 .ts-wrapper .ts-control,
-.ts-wrapper.multi .ts-control {
+.ts-wrapper.single.input-active .ts-control,
+.ts-wrapper.single.dropdown-active .ts-control,
+.ts-wrapper.multi.has-items .ts-control {
   min-height: 2.5rem;
-  background-color: $input-bg;
+  padding: 0.5rem 1rem;
+  background-color: var(--background-contrast-grey);
   border: none;
-  border-bottom: 2px solid $ts-dsfr-border;
-  border-radius: 4px 4px 0 0;
-  box-shadow: none;
+  border-radius: 0.25rem 0.25rem 0 0;
+  box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
+  color: var(--text-default-grey);
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 
+.ts-wrapper.multi .ts-control {
+  gap: 0.25rem;
+}
+
+.ts-wrapper .ts-control > input,
+.ts-wrapper .ts-control > input::placeholder {
+  color: var(--text-default-grey);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.ts-wrapper .ts-control > input::placeholder {
+  color: var(--text-mention-grey);
+}
+
+// Chevron du fr-select, à la place de la flèche en CSS du thème bootstrap4
+.ts-wrapper.single .ts-control {
+  padding-right: 2.5rem;
+  background-image: $ts-chevron;
+  background-position: calc(100% - 1rem) 50%;
+  background-repeat: no-repeat;
+  background-size: 1rem 1rem;
+
+  &::after {
+    content: none;
+  }
+}
+
+// Focus : anneau DSFR
 .ts-wrapper.focus .ts-control {
-  outline: 2px solid #0a76f6; // focus DSFR
+  outline: 2px solid #0a76f6;
   outline-offset: 2px;
 }
 
+// Sélections multiples : équivalent de .fr-tag.fr-tag--dismiss
 .ts-wrapper.multi .ts-control > div.item {
-  border-radius: 0;
-  background-color: $tertiary;
-  color: $dark;
-  border: 1px solid $ts-dsfr-border;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  background-color: var(--background-action-high-blue-france);
+  border: none;
+  border-radius: 1rem;
+  color: var(--text-inverted-blue-france);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+
+  &.active {
+    background-color: var(--background-action-high-blue-france-hover);
+    color: var(--text-inverted-blue-france);
+  }
+
+  .remove {
+    margin-left: 0.25rem;
+    padding: 0 0 0 0.25rem;
+    border-left: none;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+
+    &:hover {
+      background: none;
+    }
+  }
 }
 
-.ts-dropdown {
-  border-radius: 0;
-  background-color: $input-bg;
+.ts-wrapper.plugin-clear_button .clear-button {
+  color: var(--text-default-grey);
+}
 
-  .optgroup-header {
-    padding-top: 12px;
-    font-weight: 700;
-    color: $dark;
-    background-color: $input-bg;
+// Menu déroulant
+.ts-dropdown {
+  margin-top: 0;
+  background-color: var(--background-default-grey);
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 18, 0.16);
+  color: var(--text-default-grey);
+  font-size: 1rem;
+  line-height: 1.5rem;
+
+  .ts-dropdown-content {
+    max-height: 360px;
+  }
+
+  .option,
+  .no-results {
+    padding: 0.5rem 1rem;
   }
 
   .optgroup .option {
-    padding-left: 24px;
+    padding-left: 1.5rem;
+  }
+
+  .optgroup-header {
+    padding: 0.75rem 1rem 0.25rem;
+    background-color: transparent;
+    color: var(--text-mention-grey);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .option.active,
+  .option:hover {
+    background-color: var(--background-default-grey-hover);
+    color: var(--text-default-grey);
+  }
+
+  .option.selected {
+    background-color: var(--background-open-blue-france);
+    color: var(--text-active-blue-france);
+  }
+
+  .option mark,
+  .highlight {
+    background-color: transparent;
+    font-weight: 700;
   }
 
   .no-results {
-    padding: 8px 12px;
-    color: $dark;
+    color: var(--text-mention-grey);
   }
 
-  .active {
-    background-color: $primary;
-    color: #fff;
+  // Champ de recherche intégré au menu (plugin dropdown_input) : équivalent de .fr-input
+  .dropdown-input-wrap {
+    padding: 0.5rem 1rem;
   }
-}
 
-.ts-dropdown .ts-dropdown-content {
-  max-height: 360px;
+  .dropdown-input {
+    padding: 0.5rem 1rem;
+    background-color: var(--background-contrast-grey);
+    border: none;
+    border-radius: 0.25rem 0.25rem 0 0;
+    box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
+    color: var(--text-default-grey);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
 }
