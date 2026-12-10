@@ -26,7 +26,8 @@
       p.fr-text-mention--grey.fr-text--sm.fr-mt-2w.fr-mb-4w Une fois vos plages d'ouverture créées, actualisez cette page.
 
     p.fr-text-mention--grey.fr-text--sm
-      | Si vous préférez, vous pouvez aussi #{link_to("choisir un horaire directement", edit_starts_at_agents_rdv_plan_path(@rdv_plan))}.
+      | Si vous préférez, vous pouvez choisir un horaire maintenant.
+      = link_to "Choisir un horaire", destroy_rdv_preference_agents_rdv_plan_path(@rdv_plan, by_invitation: false), method: :delete, class: "fr-btn fr-btn--tertiary fr-btn--sm fr-ml-1w"
 
     .fr-col-12.fr-mt-2w.d-flex.rdv-justify-content-space-between
       = link_to "Retour", return_path, class: "fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-arrow-left-line"

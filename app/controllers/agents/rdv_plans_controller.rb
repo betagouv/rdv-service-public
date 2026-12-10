@@ -62,9 +62,18 @@ class Agents::RdvPlansController < AgentAuthController
     end
   end
 
+  def destroy_rdv_preference
+    by_invitation = params.require(:by_invitation) == "true"
+
+    @rdv_plan.preference&.destroy!
+
+    redirect_to creneau_step_path(by_invitation:)
+  end
+
   def edit_starts_at
     @rdv_plan.starts_at = nil
     @rdv_plan.rdv_agent ||= @rdv_plan.planning_agent
+    @motif_has_plage_ouvertures = @rdv_plan.motif.plage_ouvertures.not_expired.any?
 
     other_agents = policy_scope(Agent, policy_scope_class: Agent::AgentPolicy::Scope)
       .active.merge(@rdv_plan.organisation.agents).ordered_by_last_name.where.not(id: current_agent.id)

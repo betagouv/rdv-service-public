@@ -193,6 +193,7 @@ Rails.application.routes.draw do
 
           get :edit_rdv_preference
           patch :update_rdv_preference
+          delete :destroy_rdv_preference
 
           get :edit_starts_at
           patch :update_starts_at

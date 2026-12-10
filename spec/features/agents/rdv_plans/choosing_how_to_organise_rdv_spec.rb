@@ -56,11 +56,32 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
   context "avec une préférence pour les invitations" do
     before { create(:rdv_plan_preference, agent:, oauth_application:, by_invitation: true) }
 
-    it "passe directement à l'invitation" do
+    it "passe directement à l'invitation, et efface la préférence si l'agent choisit un horaire" do
       visit agents_rdv_plan_path(rdv_plan)
       click_on motif.name
 
       expect(page).to have_content("Nous allons envoyer une invitation")
+
+      click_on "Choisir un horaire"
+
+      expect(page).to have_content("cliquez dessus dans l'agenda de l'agent de votre choix")
+      expect(RdvPlanPreference.count).to eq(0)
+    end
+  end
+
+  context "avec une préférence pour l'agenda" do
+    before { create(:rdv_plan_preference, agent:, oauth_application:, by_invitation: false) }
+
+    it "passe directement à l'agenda, et efface la préférence si l'agent envoie une invitation" do
+      visit agents_rdv_plan_path(rdv_plan)
+      click_on motif.name
+
+      expect(page).to have_content("Si vous préférez, vous pouvez aussi inviter #{user.full_name} à choisir un créneau parmi les disponibilités pour ce motif.")
+
+      click_on "Envoyer une invitation"
+
+      expect(page).to have_content("Nous allons envoyer une invitation")
+      expect(RdvPlanPreference.count).to eq(0)
     end
   end
 
@@ -83,7 +104,11 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
       click_on motif.name
 
       expect(page).to have_field("Déclarer des disponibilités puis inviter #{user.full_name} à choisir un créneau")
-      expect(page).to have_field("Choisir un horaire maintenant")
+
+      choose "Choisir un horaire maintenant"
+      click_on "Continuer"
+
+      expect(page).to have_content("Si vous préférez, vous pouvez aussi déclarer des disponibilités puis inviter #{user.full_name} à choisir un créneau.")
     end
   end
 
@@ -99,6 +124,7 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
 
       expect(page).to have_content("cliquez dessus dans l'agenda de l'agent de votre choix")
       expect(page).to have_no_content("Si vous préférez")
+      expect(page).to have_no_link("Envoyer une invitation")
     end
   end
 end
