@@ -98,6 +98,8 @@ class Agents::RdvPlansController < AgentAuthController
   end
 
   def edit_rdv_invitation
+    @next_available_date = @rdv_plan.invitation_next_available_date
+
     render locals: { return_path: return_path_from_creneau_step }
   end
 

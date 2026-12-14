@@ -37,6 +37,10 @@ class RdvPlan < ApplicationRecord
     RdvInvitation.new(motif:, lieu:, user:, inviting_agent: planning_agent)
   end
 
+  def invitation_next_available_date
+    build_base_invitation.next_available_date
+  end
+
   def build_invitation(attributes, pro_connect_access_token:)
     build_base_invitation.tap do |rdv_invitation|
       rdv_invitation.assign_attributes(attributes)

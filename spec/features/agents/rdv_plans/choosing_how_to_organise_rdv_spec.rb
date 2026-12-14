@@ -85,6 +85,23 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
     end
   end
 
+  context "quand les plages d'ouverture commencent dans deux semaines" do
+    let!(:plage_ouverture) { create(:plage_ouverture, :weekdays, agent:, motifs: [motif], first_day: Date.new(2026, 12, 24)) }
+
+    before do
+      travel_to(Time.zone.local(2026, 12, 10, 14, 0))
+      create(:rdv_plan_preference, agent:, oauth_application:, by_invitation: true)
+    end
+
+    it "indique que l'usager pourra choisir un créneau à partir de cette date" do
+      visit agents_rdv_plan_path(rdv_plan)
+      click_on motif.name
+
+      expect(page).to have_content("Il y a des créneaux à partir du jeudi 24 décembre pour ce motif.")
+      expect(page).to have_button("Continuer")
+    end
+  end
+
   context "avec une préférence enregistrée pour une autre application" do
     before { create(:rdv_plan_preference, agent:, oauth_application: create(:oauth_application), by_invitation: true) }
 

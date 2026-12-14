@@ -8,21 +8,18 @@
 
     hr.fr-mt-2w
 
-    - creneaux_search = @rdv_plan.build_base_invitation.creneaux_search(Time.zone.now)
-    - creneaux_count = creneaux_search.creneaux.count
-
-    - if creneaux_count > 0
+    - if @next_available_date
       p
         = icon("fr-icon-mail-send-line", class: "fr-mr-1w")
         | Nous allons envoyer une invitation à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau.
 
       p.fr-text-mention--grey.fr-text--sm
         = icon("fr-icon-checkbox-circle-line", class: "fr-mr-1w rdv-color-text-default-success fr-icon--sm")
-        | Il y a #{creneaux_count} créneaux disponibles pour ce motif.
+        | Il y a des créneaux à partir du #{human_date_format(@next_available_date)} pour ce motif.
 
     - else
       p Il n'y a pas de créneau disponible pour ce motif.
-      = link_to "Ajouter des plages d'ouverture", admin_organisation_planning_plage_ouvertures_path(@rdv_plan.organisation, { agent_id: current_agent.id }), class: "fr-btn fr-btn--secondary fr-mb-3w"
+      = link_to "Ajouter des plages d'ouverture", admin_organisation_planning_plage_ouvertures_path(@rdv_plan.organisation, { agent_id: current_agent.id }), class: "fr-btn fr-mb-3w"
 
     p.fr-text-mention--grey.fr-text--sm
       | Si vous préférez, vous pouvez choisir un horaire maintenant.
@@ -30,6 +27,6 @@
 
     .fr-col-12.fr-mt-2w.d-flex.rdv-justify-content-space-between
       = link_to "Retour", return_path, class: "fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-arrow-left-line"
-      - if creneaux_count > 0
+      - if @next_available_date
         = form_for @rdv_plan, url: update_rdv_invitation_agents_rdv_plan_path(@rdv_plan), builder: Dsfr::FormBuilder do |f|
           = f.submit "Continuer", class: "fr-btn"
