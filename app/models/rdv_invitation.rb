@@ -31,7 +31,7 @@ class RdvInvitation < ApplicationRecord
   scope :pending, -> { where(rdv_id: nil, cancelled: false) }
 
   def webhook_blueprint_options
-    { "include" => %w[motif lieu inviting_agent user] }
+    { "include" => %w[inviting_agent] }
   end
 
   def creneaux_search(starts_at)

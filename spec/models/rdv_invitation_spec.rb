@@ -123,7 +123,7 @@ RSpec.describe RdvInvitation do
         "motif" => include("id" => motif.id),
         "lieu" => include("id" => lieu.id),
         "inviting_agent" => include("id" => agent.id),
-        "user" => include("id" => user.id)
+        "user" => { "id" => user.id }
       )
     end
   end
