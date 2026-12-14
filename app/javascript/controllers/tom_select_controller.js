@@ -17,6 +17,13 @@ import TomSelect from "tom-select"
 // (plugin checkbox_options), utile pour les listes à sélection multiple.
 // Le bouton d'effacement (plugin clear_button) est présent sur tous les selects.
 //
+// Un select peut dépendre d'un autre (ex. les motifs dépendent des organisations sélectionnées) :
+//   data-tom-select-depends-on-value="#scoped_organisation_ids"  sélecteur CSS du select dont on lit la valeur
+//   data-tom-select-depends-on-param-value="organisation_id"     nom du paramètre envoyé à l'endpoint (en tableau)
+//   data-tom-select-depends-on-default-value="12"                valeur envoyée si le select est absent ou vide
+// Les valeurs sont lues à chaque requête. Quand le select dont on dépend change, la liste d'un select "lazy"
+// est invalidée et sera rechargée à sa prochaine ouverture. Les valeurs déjà sélectionnées sont conservées.
+//
 // Les modes "lazy" et "search" nécessitent data-tom-select-url-value, un endpoint JSON répondant
 // { results: [{ id, text, group? }, ...] } (et acceptant un paramètre `term` en mode "search").
 //
@@ -27,16 +34,44 @@ export default class extends Controller {
     url: String,
     mode: { type: String, default: "local" },
     checkboxes: Boolean,
+    dependsOn: String,
+    dependsOnParam: { type: String, default: "organisation_id" },
+    dependsOnDefault: String,
   }
 
   connect() {
     this.loaded = false
     this.resultIds = new Set() // mode "search" : ids renvoyés par la dernière recherche
     this.tomSelect = new TomSelect(this.element, this.config())
+
+    this.onDependencyChange = () => this.reset()
+    this.dependency?.addEventListener("change", this.onDependencyChange)
   }
 
   disconnect() {
+    this.dependency?.removeEventListener("change", this.onDependencyChange)
     this.tomSelect?.destroy()
+  }
+
+  get dependency() {
+    return this.hasDependsOnValue ? document.querySelector(this.dependsOnValue) : null
+  }
+
+  // Valeurs du select dont on dépend, ou valeur par défaut s'il est absent ou vide
+  get dependencyValues() {
+    const values = Array.from(this.dependency?.selectedOptions || [])
+      .map((option) => option.value)
+      .filter((value) => value !== "")
+    if (values.length === 0 && this.hasDependsOnDefaultValue) return [this.dependsOnDefaultValue]
+    return values
+  }
+
+  // Invalide la liste chargée : elle sera rechargée à la prochaine ouverture
+  reset() {
+    if (this.modeValue !== "lazy") return // en mode "search", chaque saisie refait une requête
+    this.loaded = false
+    this.tomSelect.clearOptions() // conserve les options sélectionnées
+    this.tomSelect.wrapper.classList.remove("preloaded") // permet à `preload: "focus"` de se redéclencher
   }
 
   config() {
@@ -97,6 +132,7 @@ export default class extends Controller {
     try {
       const url = new URL(this.urlValue, window.location.origin)
       if (this.modeValue === "search") url.searchParams.set("term", term)
+      this.dependencyValues.forEach((value) => url.searchParams.append(`${this.dependsOnParamValue}[]`, value))
       const response = await fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
 

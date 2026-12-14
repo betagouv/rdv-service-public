@@ -36,7 +36,7 @@ class Admin::UsersController < AgentAuthController
   end
 
   def search
-    users = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: params[:exclude_ids]).limit(20)
+    users = users_search_scope.where.not(id: params[:exclude_ids]).limit(20)
     @users = search_params[:term].present? ? users.search_by_text(search_params[:term]) : users.none
     skip_authorization
   end
@@ -163,6 +163,17 @@ class Admin::UsersController < AgentAuthController
   end
 
   private
+
+  # Sans `scoped_organisation_ids`, on cherche dans l'organisation du chemin (comportement historique).
+  # Avec, on cherche dans chacune de ces organisations (restreintes à celles de l'agent), "0" signifiant toutes.
+  def users_search_scope
+    ids = Array(params[:scoped_organisation_ids]).compact_blank.map(&:to_s)
+    return policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope) if ids.empty?
+
+    organisations = Agent::OrganisationPolicy::Scope.apply(current_agent, Organisation)
+    organisations = organisations.where(id: ids) unless ids.include?("0")
+    organisations.map { |organisation| Agent::UserPolicy::Scope.new(AgentOrganisationContext.new(current_agent, organisation), User).resolve }.reduce(:or) || User.none
+  end
 
   def modal_return_location
     params[:return_location].presence || request.referer
