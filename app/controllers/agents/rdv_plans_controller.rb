@@ -5,7 +5,7 @@ class Agents::RdvPlansController < AgentAuthController
 
   def show
     if current_agent.organisations.any?
-      redirect_to edit_motif_agents_rdv_plan_path(@rdv_plan)
+      redirect_to @rdv_plan.motif ? next_step_after_motif_path : edit_motif_agents_rdv_plan_path(@rdv_plan)
     else
       redirect_to authenticated_agent_root_path
     end

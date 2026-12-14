@@ -22,8 +22,7 @@
 
     - else
       p Il n'y a pas de créneau disponible pour ce motif.
-      = link_to "Ajouter des plages d'ouverture", admin_organisation_planning_plage_ouvertures_path(@rdv_plan.organisation, { agent_id: current_agent.id }), class: "fr-btn fr-btn--secondary", target: "_blank", title: "Ajouter des plages d'ouverture - nouvelle fenêtre"
-      p.fr-text-mention--grey.fr-text--sm.fr-mt-2w.fr-mb-4w Une fois vos plages d'ouverture créées, actualisez cette page.
+      = link_to "Ajouter des plages d'ouverture", admin_organisation_planning_plage_ouvertures_path(@rdv_plan.organisation, { agent_id: current_agent.id }), class: "fr-btn fr-btn--secondary fr-mb-3w"
 
     p.fr-text-mention--grey.fr-text--sm
       | Si vous préférez, vous pouvez choisir un horaire maintenant.

@@ -110,6 +110,21 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
 
       expect(page).to have_content("Si vous préférez, vous pouvez aussi déclarer des disponibilités puis inviter #{user.full_name} à choisir un créneau.")
     end
+
+    it "revient à l'invitation depuis le bandeau une fois les plages d'ouverture ajoutées" do
+      create(:rdv_plan_preference, agent:, oauth_application:, by_invitation: true)
+
+      visit agents_rdv_plan_path(rdv_plan)
+      click_on motif.name
+
+      expect(page).to have_content("Il n'y a pas de créneau disponible pour ce motif.")
+
+      click_on "Ajouter des plages d'ouverture"
+      create(:plage_ouverture, :weekdays, agent:, motifs: [motif], first_day: 2.weeks.ago)
+      click_on "Retourner à la préparation de ce rendez-vous"
+
+      expect(page).to have_content("Nous allons envoyer une invitation")
+    end
   end
 
   context "sans la fonctionnalité d'invitation" do
