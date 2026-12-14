@@ -50,6 +50,28 @@ RSpec.describe TextSearch, type: :concern do
       expect(described_class.search_by_text("+596 696")).to eq([martine])
     end
 
+    it "finds a user by a phone number entered and searched with dots" do
+      user = create(:user, phone_number: "06.34.34.34.34")
+      expect(described_class.search_by_text("06.34.34.34.34")).to eq([user])
+    end
+
+    it "keeps the scope when searching by a dotted phone prefix" do
+      user = create(:user, phone_number: "0699123456")
+      excluded = create(:user, phone_number: "0699123456")
+      users = described_class.where.not(id: excluded.id)
+
+      expect(users.search_by_text("06.99")).to eq([user])
+      expect(users.search_by_text("+33.6.99")).to eq([user])
+    end
+
+    it "does not interpret stray dots as phone separators" do
+      create(:user, phone_number: "0699123456")
+      expect(described_class.search_by_text("0..")).to be_empty
+      expect(described_class.search_by_text("06..99")).to be_empty
+      expect(described_class.search_by_text("06.")).to be_empty
+      expect(described_class.search_by_text("06.99\n12")).to be_empty
+    end
+
     it "returns users that match with a phone number ending in 9" do
       user = create(:user, phone_number: "0658837569")
       expect(described_class.search_by_text("0658837569")).to eq([user])

@@ -57,11 +57,14 @@ module TextSearch
     def looks_like_phone_number?(string)
       return false unless string.starts_with?("+") || string.starts_with?("0")
 
-      /^(\+\d{2})?[\d ]{3,20}$/.match?(string)
+      # The anchors below match individual lines. A dot must separate digits in a single-line number.
+      return false if string.include?(".") && string.include?("\n")
+
+      /^(\+\d{2})?(?:[\d ]|(?<=\d)\.(?=\d)){3,20}$/.match?(string)
     end
 
     def search_by_phone_number(search_query)
-      international_number = search_query.sub(/^0/, "+33").gsub(/\s/, "")
+      international_number = search_query.sub(/^0/, "+33").gsub(/[\s.]/, "")
       where_column_starts_with("phone_number_formatted", international_number)
     end
 
