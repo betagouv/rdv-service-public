@@ -22,9 +22,7 @@ RSpec.describe FaradaySentryBreadcrumbsMiddleware do
     expect(request_breadcrumb.data[:url].to_s).to eq("https://example.com/posts")
 
     expect(response_breadcrumb.message).to eq("HTTP response")
-    expect(response_breadcrumb.data[:status]).to eq(201)
-    expect(response_breadcrumb.data[:headers]).to eq({ "content-type" => "application/json" })
-    expect(response_breadcrumb.data[:body]).to eq('{"status": "ok"}')
+    expect(response_breadcrumb.data).to eq(status: 201)
   end
 
   context "when used after the :raise_error middleware" do
@@ -62,24 +60,6 @@ RSpec.describe FaradaySentryBreadcrumbsMiddleware do
       _request_breadcrumb, timeout_breadcrumb = sentry_events.last.breadcrumbs.compact
 
       expect(timeout_breadcrumb.data).to eq(exception_message: "execution expired")
-    end
-  end
-
-  describe "scrub_response_body option" do
-    it "scrubs the response body when set to true" do
-      stub_request(:post, "https://example.com/posts")
-        .to_return(status: 200, body: '{"access_token": "secret"}')
-
-      connection = Faraday.new("https://example.com") do |builder|
-        builder.use :sentry_breadcrumbs, scrub_response_body: true
-      end
-
-      connection.post("/posts")
-      Sentry.capture_message("woops")
-
-      _request_breadcrumb, response_breadcrumb = sentry_events.last.breadcrumbs.compact
-
-      expect(response_breadcrumb.data[:body]).to eq("[SCRUBBED]")
     end
   end
 end

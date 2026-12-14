@@ -1,16 +1,6 @@
 DEFAULT_TYPHOEUS_TIMEOUT = 15
 module Typhoeus
   class Errors::TimeoutError < Errors::TyphoeusError; end
-
-  class Request
-    # Liste de symboles indiquant ce qu'il faut masquer dans les breadcrumbs Sentry :
-    # - :response_body : le corps de la réponse
-    attr_accessor :scrub_from_sentry_breadcrumbs
-
-    def scrub_from_sentry_breadcrumbs?(key)
-      scrub_from_sentry_breadcrumbs&.include?(key) || false
-    end
-  end
 end
 
 #
@@ -43,12 +33,11 @@ Typhoeus.before do |request|
 end
 
 Typhoeus.on_complete do |response|
+  # Comme pour la requête, ni les headers ni le corps.
   crumb = Sentry::Breadcrumb.new(
     message: "HTTP response",
     data: {
       code: response.code,
-      headers: response.headers.to_h,
-      body: response.request&.scrub_from_sentry_breadcrumbs?(:response_body) ? "*** scrubbed ***" : response.body,
       return_code: response.return_code,
     }
   )

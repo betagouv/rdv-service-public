@@ -26,10 +26,9 @@ RSpec.describe Caldav::BaseJob do
       expect(request_breadcrumb.data).to eq(method: :propfind, url: cal_url)
 
       response_breadcrumb = sentry_events.last.breadcrumbs.compact[1]
+      expect(response_breadcrumb.data.keys).to contain_exactly(:status_code, :duration_ms)
       expect(response_breadcrumb.data[:status_code]).to eq(500)
-      expect(response_breadcrumb.data[:body]).to eq("ceci est mon corps")
       expect(response_breadcrumb.data[:duration_ms]).to be_between(0, 100)
-      expect(response_breadcrumb.data[:headers]["Set-Cookie"]).to eq("[FILTERED]")
     end
 
     it "utilise un fingerprint différent pour chaque statut HTTP de réponse d'erreur" do

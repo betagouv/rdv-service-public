@@ -45,7 +45,7 @@ module Menshen
         f.options.timeout = 5
         f.options.open_timeout = 2
         # Le header Authorization contient le client secret, et la réponse le jeton Menshen
-        f.use :sentry_breadcrumbs, scrub_response_body: true
+        f.use :sentry_breadcrumbs
       end
     end
   end

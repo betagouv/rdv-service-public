@@ -23,13 +23,12 @@ RSpec.describe FranceConnectV2OpenIdClient::Callback do
     expect(callback.fetch_user_info_from_code!("code")).to be_present
 
     base_url = "https://fcp-low.sbx.dev-franceconnect.fr/api/v2"
-    scrubbed = "*** scrubbed ***"
     expect(breadcrumbs).to match(
       [
         ["HTTP request", { method: :post, url: "#{base_url}/token" }],
-        ["HTTP response", include(code: 200, body: scrubbed)],
+        ["HTTP response", { code: 200, return_code: nil }],
         ["HTTP request", { method: :get, url: "#{base_url}/userinfo?schema=openid" }],
-        ["HTTP response", include(code: 200, body: scrubbed)],
+        ["HTTP response", { code: 200, return_code: nil }],
       ]
     )
 

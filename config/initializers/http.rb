@@ -20,17 +20,13 @@ class HttpGemSentryFeature < HTTP::Feature
     @end_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     duration_ms = ((@end_time - @start_time) * 1000).round
 
-    headers = response.headers.to_h
-    headers["Set-Cookie"] = "[FILTERED]" if headers["Set-Cookie"]
-
+    # Comme pour la requête, ni les headers ni le corps.
     response_breadcrumb = {
       type: "http",
       category: "Réponse HTTP (http.rb)",
       data: {
         status_code: response.status,
         duration_ms:,
-        headers:,
-        body: response.body.to_s,
       },
     }
     Sentry.add_breadcrumb(Sentry::Breadcrumb.new(**response_breadcrumb))

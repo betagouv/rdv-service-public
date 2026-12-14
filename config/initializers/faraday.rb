@@ -25,12 +25,11 @@ class FaradaySentryBreadcrumbsMiddleware < Faraday::Middleware
   end
 
   def add_response_breadcrumb(response_env)
+    # Comme pour la requête, ni les headers ni le corps.
     breadcrumb = {
       message: "HTTP response",
       data: {
         status: response_env.status,
-        headers: response_env.response_headers,
-        body: options[:scrub_response_body] ? "[SCRUBBED]" : response_env.response_body,
       },
     }
     Sentry.add_breadcrumb(Sentry::Breadcrumb.new(**breadcrumb))
