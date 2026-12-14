@@ -155,26 +155,6 @@ RSpec.describe "Agent can list RDVs" do
       let!(:autre_orga) { create(:organisation, name: "Autre orga") }
       let!(:current_agent) { create(:agent, basic_role_in_organisations: [organisation, autre_orga], service: create(:service)) }
 
-      it "restreint les motifs aux organisations sélectionnées, sans recharger la page" do
-        create(:motif, name: "Motif orga courante", organisation:, service: current_agent.services.first)
-        create(:motif, name: "Motif autre orga", organisation: autre_orga, service: current_agent.services.first)
-        visit admin_organisation_rdvs_path(organisation)
-
-        find("#motif_ids-ts-control").click
-        expect(page).to have_css(".ts-dropdown .option", text: "Motif orga courante")
-        expect(page).to have_no_css(".ts-dropdown .option", text: "Motif autre orga")
-        find("h1", text: "Liste des RDV").click # ferme le menu
-
-        # on ajoute l'autre organisation : pas de rechargement de la page, mais la liste des motifs est invalidée
-        page.driver.with_playwright_page { |pw| pw.click("#scoped_organisation_ids + .ts-wrapper .ts-control", position: { x: 300, y: 10 }) }
-        find(".ts-dropdown .option", text: "Autre orga").click
-        find("h1", text: "Liste des RDV").click
-
-        find("#motif_ids-ts-control").click
-        expect(page).to have_css(".ts-dropdown .option", text: "Motif autre orga")
-        expect(page).to have_css(".ts-dropdown .option", text: "Motif orga courante")
-      end
-
       it "charge les organisations à l'ouverture" do
         visit admin_organisation_rdvs_path(organisation)
         expect(page.html).not_to include("Autre orga</option>")

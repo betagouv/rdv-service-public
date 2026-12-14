@@ -13,6 +13,7 @@
                     controller: "tom-select", \
                     "tom-select-mode-value": "lazy", \
                     "tom-select-url-value": agents_organisations_path, \
+                    action: "change->form#submit", \
                   }, \
                 }, \
                 wrapper: "horizontal_form"
@@ -27,9 +28,7 @@
                 data: { \
                   controller: "tom-select", \
                   "tom-select-mode-value": "search", \
-                  "tom-select-url-value": search_agents_agents_path, \
-                  "tom-select-depends-on-value": "#scoped_organisation_ids", \
-                  "tom-select-depends-on-default-value": current_organisation.id, \
+                  "tom-select-url-value": search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id)), \
                 }, \
               }, \
               wrapper: "horizontal_form"
@@ -41,10 +40,7 @@
                 data: { \
                   controller: "tom-select", \
                   "tom-select-mode-value": "search", \
-                  "tom-select-url-value": search_admin_organisation_users_path(current_organisation), \
-                  "tom-select-depends-on-value": "#scoped_organisation_ids", \
-                  "tom-select-depends-on-default-value": current_organisation.id, \
-                  "tom-select-depends-on-param-value": "scoped_organisation_ids", \
+                  "tom-select-url-value": search_admin_organisation_users_path(@scoped_organisations&.map(&:id)), \
                 }, \
               },
               wrapper: "horizontal_form"
@@ -59,9 +55,7 @@
                   controller: "tom-select", \
                   "tom-select-mode-value": "lazy", \
                   "tom-select-checkboxes-value": true, \
-                  "tom-select-url-value": agents_lieux_path, \
-                  "tom-select-depends-on-value": "#scoped_organisation_ids", \
-                  "tom-select-depends-on-default-value": current_organisation.id, \
+                  "tom-select-url-value": agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id)), \
                 }, \
               }, \
               wrapper: "horizontal_form"
@@ -77,9 +71,7 @@
                 controller: "tom-select", \
                 "tom-select-mode-value": "lazy", \
                 "tom-select-checkboxes-value": true, \
-                "tom-select-url-value": agents_motifs_path, \
-                "tom-select-depends-on-value": "#scoped_organisation_ids", \
-                "tom-select-depends-on-default-value": current_organisation.id, \
+                "tom-select-url-value": agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id)), \
               }, \
             }, \
             wrapper: "horizontal_form"
