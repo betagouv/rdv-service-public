@@ -1,7 +1,8 @@
 class Rdv < ApplicationRecord
   # Mixins
   has_paper_trail(
-    only: %w[user_ids agent_ids status starts_at ends_at lieu_id context participations],
+    only: %w[user_ids agent_ids status starts_at ends_at lieu_id participations],
+    skip: [:context], # skip nécessaire pour la colonne object qui ne respecte pas only
     meta: { virtual_attributes: :virtual_attributes_for_paper_trail }
   )
 
