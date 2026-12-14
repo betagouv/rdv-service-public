@@ -30,6 +30,8 @@ main.container
               .form-group.mt-3
                 = f.label :context, Rdv.human_attribute_name(:context)
                 = f.text_area :context,  rows: 4, class: "form-control", value: @rdv_wizard.context
+                p.fr-text-mention--grey.font-14.mb-0
+                  = rdv_context_auto_deletion_notice(territory: current_territory)
 
             .form-group
               .float-right

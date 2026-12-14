@@ -51,6 +51,12 @@ RSpec.describe "Step 2 of the rdv wizard" do
     expect(page).to have_content("Aucun résultat")
   end
 
+  it "affiche le délai de suppression automatique dans le champ contexte" do
+    login_as(agent, scope: :agent)
+    visit new_admin_organisation_rdv_wizard_step_path(params)
+    expect(page).to have_content("sera supprimé automatiquement 3 mois après le RDV")
+  end
+
   context "motif d’une autre orga" do
     let(:motif) { create(:motif, name: "Rencontre au sommet", organisation: create(:organisation)) }
 

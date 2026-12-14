@@ -39,12 +39,16 @@
 
 - if current_organisation.territory.enable_context_field
   = icon("fr-icon-message-2-line", class: "rdv-color-active-blue fr-mr-1w")
-  - if rdv.context.blank?
+  - if rdv.context_deleted_at
+    | Le contexte de ce RDV a été supprimé automatiquement le #{l(rdv.context_deleted_at.to_date, format: :long)}
+  - elsif rdv.context.blank?
     i= t(".empty_context")
   - else
     | Contexte&nbsp;:
     br
     .fr-ml-4w.fr-pl-1w.fr-text-mention--grey.border-left= simple_format(rdv.context, {}, wrapper_tag: :span)
+    p.fr-ml-4w.fr-mt-1w.fr-text-mention--grey.font-14.mb-0
+      = rdv_context_auto_deletion_notice(territory: rdv.territory)
 
 - if rdv.public_office? && rdv.overlapping_plages_ouvertures?
   div.my-3
