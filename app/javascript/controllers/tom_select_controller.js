@@ -48,12 +48,13 @@ export default class extends Controller {
     if (!multiple && this.modeValue !== "local") plugins.push("dropdown_input")
     const config = {
       plugins,
-      allowEmptyOption: true, // permet de choisir l'option vide « Tous »
+      // L'option vide (ex. « Tous ») n'est pas un choix : Tom Select l'utilise comme placeholder
+      // et le bouton d'effacement permet de revenir à « aucune valeur ».
+      allowEmptyOption: false,
       closeAfterSelect: !multiple,
       maxOptions: null,
       hidePlaceholder: true, // « Tous » ne s'affiche que quand rien n'est sélectionné
       refreshThrottle: 50,
-      placeholder: this.element.getAttribute("placeholder") || undefined,
       render: {
         no_results: () => `<div class="no-results">${this.noResultsMessage()}</div>`,
         loading: () => '<div class="spinner-border spinner-border-sm m-2" role="status"><span class="sr-only">Chargement…</span></div>',
