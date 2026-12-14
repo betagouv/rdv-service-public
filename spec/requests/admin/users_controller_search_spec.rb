@@ -12,10 +12,12 @@ RSpec.describe Admin::UsersController, "#search" do
   end
 
   it "indique l'ID en suffixe du libellé quand l'usager est trouvé par son ID" do
-    get search_admin_organisation_users_path(organisation, term: marie.id.to_s), as: :json
+    # la recherche par ID exige au moins 3 chiffres (cf. TextSearch.looks_like_an_id?) : on fixe l'ID
+    jean = create(:user, id: 123_456, first_name: "Jean", last_name: "Martin", organisations: [organisation])
+    get search_admin_organisation_users_path(organisation, term: "123456"), as: :json
     result = parsed_response_body[:results].sole
-    expect(result["id"]).to eq(marie.id)
-    expect(result["text"]).to end_with("(ID=#{marie.id})")
+    expect(result["id"]).to eq(jean.id)
+    expect(result["text"]).to end_with("(ID=123456)")
   end
 
   context "avec plusieurs organisations (scoped_organisation_ids)" do

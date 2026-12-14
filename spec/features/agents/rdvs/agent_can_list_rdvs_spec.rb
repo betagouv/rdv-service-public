@@ -99,11 +99,14 @@ RSpec.describe "Agent can list RDVs" do
     end
 
     it "allows searching by user ID, which is not part of the option label", js: true do
+      # la recherche par ID exige au moins 3 chiffres (cf. TextSearch.looks_like_an_id?) : on fixe l'ID
+      create(:user, id: 123_456, last_name: "Martin", organisations: [organisation])
       visit admin_organisation_rdvs_path(organisation)
 
       find("#user_id + .ts-wrapper").click
-      find(".ts-dropdown input.dropdown-input").fill_in(with: user.id.to_s)
-      expect(page).to have_css(".ts-dropdown .option", text: user.last_name)
+      find(".ts-dropdown input.dropdown-input").fill_in(with: "123456")
+      expect(page).to have_css(".ts-dropdown .option", text: "MARTIN")
+      expect(page).to have_css(".ts-dropdown .option", text: "(ID=123456)")
     end
   end
 
