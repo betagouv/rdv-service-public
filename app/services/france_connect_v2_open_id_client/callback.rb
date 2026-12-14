@@ -55,11 +55,16 @@ module FranceConnectV2OpenIdClient
         redirect_uri: pro_connect_callback_url,
       }
 
-      response = Typhoeus.post(
-        URI("#{ENV['FRANCECONNECT_V2_BASE_URL']}/token"),
+      # Le corps de la requête contient le client_secret, et celui de la réponse les tokens de l'usager :
+      # on ne veut pas les retrouver dans les breadcrumbs Sentry.
+      request = Typhoeus::Request.new(
+        URI("#{ENV['FRANCECONNECT_V2_BASE_URL']}/token").to_s,
+        method: :post,
         body: data,
         headers: { "Content-Type" => "application/x-www-form-urlencoded" }
       )
+      request.scrub_from_sentry_breadcrumbs = %i[body response_body]
+      response = request.run
 
       handle_response_error(response)
 
@@ -84,7 +89,9 @@ module FranceConnectV2OpenIdClient
       uri = URI("#{ENV['FRANCECONNECT_V2_BASE_URL']}/userinfo")
       uri.query = URI.encode_www_form({ schema: "openid" })
 
-      response = Typhoeus.get(uri, headers: { "Authorization" => "Bearer #{token}" })
+      request = Typhoeus::Request.new(uri.to_s, method: :get, headers: { "Authorization" => "Bearer #{token}" })
+      request.scrub_from_sentry_breadcrumbs = %i[authorization response_body]
+      response = request.run
 
       handle_response_error(response)
 
