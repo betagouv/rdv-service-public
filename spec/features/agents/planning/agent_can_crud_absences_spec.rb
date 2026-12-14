@@ -142,7 +142,7 @@ RSpec.describe "Agent can CRUD absences" do
     it "correctly disables the right field when editing the recurrence type", js: true do
       visit edit_admin_organisation_planning_absence_path(organisation.id, absence.id)
       find("label", text: "Ponctuelle").click
-      fill_in "absence[end_day]", with: Time.zone.today + 2
+      fill_in "absence[end_day]", with: (Time.zone.today + 2).strftime("%m/%d/%Y")
 
       click_on "Enregistrer"
 

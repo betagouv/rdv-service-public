@@ -61,11 +61,11 @@ RSpec.describe "Nouveau planning / planning multi-agents", js: true do
                              wait_for: "Revenir à mon agenda")
 
     click_on "Plages d'ouverture"
-    expect(page).to have_content(["Justine ADMIN", "1 plage d'ouverture", "Loïc BASIQUE", "1 plage d'ouverture"].join("\n"))
+    expect(page).to have_content(/Justine ADMIN\s+1 plage d'ouverture\s+Loïc BASIQUE\s+1 plage d'ouverture/)
     doc.add_screenshot(page, text: "La section des plages d'ouvertures liste tous les agents sélectionnés.")
 
     click_on "Indisponibilités"
-    expect(page).to have_content(["Justine ADMIN", "1 indisponibilité", "Loïc BASIQUE", "1 indisponibilité"].join("\n"))
+    expect(page).to have_content(/Justine ADMIN\s+1 indisponibilité\s+Loïc BASIQUE\s+1 indisponibilité/)
     doc.add_screenshot(page, text: "La section des indisponibilités liste tous les agents sélectionnés.")
   end
 end
