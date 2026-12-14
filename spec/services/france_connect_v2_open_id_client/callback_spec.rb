@@ -26,9 +26,9 @@ RSpec.describe FranceConnectV2OpenIdClient::Callback do
     scrubbed = "*** scrubbed ***"
     expect(breadcrumbs).to match(
       [
-        ["HTTP request", include(url: "#{base_url}/token", body: scrubbed)],
+        ["HTTP request", { method: :post, url: "#{base_url}/token" }],
         ["HTTP response", include(code: 200, body: scrubbed)],
-        ["HTTP request", include(url: "#{base_url}/userinfo?schema=openid", headers: include("Authorization" => scrubbed))],
+        ["HTTP request", { method: :get, url: "#{base_url}/userinfo?schema=openid" }],
         ["HTTP response", include(code: 200, body: scrubbed)],
       ]
     )

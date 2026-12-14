@@ -4,9 +4,7 @@ module Typhoeus
 
   class Request
     # Liste de symboles indiquant ce qu'il faut masquer dans les breadcrumbs Sentry :
-    # - :body : le corps de la requête
     # - :response_body : le corps de la réponse
-    # - :authorization : le header Authorization de la requête
     attr_accessor :scrub_from_sentry_breadcrumbs
 
     def scrub_from_sentry_breadcrumbs?(key)
@@ -36,20 +34,11 @@ Typhoeus.before do |request|
 end
 
 Typhoeus.before do |request|
+  # On n'inclut volontairement ni les headers ni le corps, qui peuvent contenir des données sensibles.
   data = {
     method: request.options[:method],
     url: request.url,
-    headers: request.options[:headers],
   }
-  if request.scrub_from_sentry_breadcrumbs?(:authorization) && data[:headers]
-    data[:headers] = data[:headers].to_h { |k, v| [k, k.to_s.casecmp?("Authorization") ? "*** scrubbed ***" : v] }
-  end
-  data[:body] =
-    if request.scrub_from_sentry_breadcrumbs?(:body)
-      "*** scrubbed ***"
-    else
-      request.encoded_body.to_s # TODO: filtrer toutes les variables d'env ici ?
-    end
   Sentry.add_breadcrumb Sentry::Breadcrumb.new(message: "HTTP request", data:)
 end
 

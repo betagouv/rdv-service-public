@@ -40,7 +40,6 @@ class WebhookJob < ApplicationJob
       body: payload,
       timeout: TIMEOUT
     )
-    request.scrub_from_sentry_breadcrumbs = [:body]
 
     request.on_failure do |response|
       # On raise une erreur pour déclencher un retry, mais on ne l'enverra pas à Sentry

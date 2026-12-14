@@ -34,7 +34,7 @@ RSpec.describe RdvServicePublicApiClient do
       end.to raise_error(RdvServicePublicApiClient::RequestError) do |e|
         Sentry.capture_exception(e)
         request_breadcrumb, response_breadcrumb = sentry_events.last.breadcrumbs.compact
-        expect(request_breadcrumb.data[:body]).to eq({ lieu_external_ids: "asdf" }.to_json)
+        expect(request_breadcrumb.data.keys).to contain_exactly(:method, :url)
         expect(response_breadcrumb.data[:body]).to eq({ error_message: ["Aucun lieu trouvé pour le lieu_external_id 123456"] }.to_json)
       end
     end
