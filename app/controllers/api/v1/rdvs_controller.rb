@@ -13,6 +13,10 @@ class Api::V1::RdvsController < Api::V1::AgentAuthBaseController
     elsif params[:include].is_a?(Array)
       rdvs.includes!(:organisation) # Nous avons besoin de l’organisation pour renvoyer les RDV sur le bon fuseau horaire
 
+      # collectif et visio_url dépendent du motif. Le charger avant les participations, sans sa catégorie.
+      # La forme avec un hash évite que le joins(:motif) de la policy force toutes les associations en jointure.
+      rdvs.includes!(motif: []) unless "motif".in?(params[:include])
+
       rdvs.includes!(:lieu) if "lieu".in?(params[:include])
 
       rdvs.includes!(:agents) if "agents".in?(params[:include])
