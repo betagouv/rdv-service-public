@@ -34,12 +34,11 @@ RSpec.describe ProConnectOpenIdClient::Callback do
     )
 
     # Filet de sécurité : rien de sensible ailleurs (URL, autres headers, etc.)
-    [
-      "un faux secret de test",
-      "un+faux+secret+de+test",
-      "fake proconnect access token",
-      "fake proconnect id token",
-      "fake_userinfo_encoded_response_body",
-    ].each { |sensitive_value| expect(breadcrumbs.to_s).not_to include(sensitive_value) }
+    breadcrumbs = breadcrumbs.to_s
+    expect(breadcrumbs).not_to include("un faux secret de test")
+    expect(breadcrumbs).not_to include("un+faux+secret+de+test")
+    expect(breadcrumbs).not_to include("fake proconnect access token")
+    expect(breadcrumbs).not_to include("fake proconnect id token")
+    expect(breadcrumbs).not_to include("fake_userinfo_encoded_response_body")
   end
 end

@@ -34,11 +34,10 @@ RSpec.describe FranceConnectV2OpenIdClient::Callback do
     )
 
     # Filet de sécurité : rien de sensible ailleurs (URL, autres headers, etc.)
-    %w[
-      fake_france_connect_v2_client_secret
-      fake_france_connect_v2_access_token
-      fake_france_connect_v2_id_token
-      fake_userinfo_encoded_response_body
-    ].each { |sensitive_value| expect(breadcrumbs.to_s).not_to include(sensitive_value) }
+    breadcrumbs = breadcrumbs.to_s
+    expect(breadcrumbs).not_to include("fake_france_connect_v2_client_secret")
+    expect(breadcrumbs).not_to include("fake_france_connect_v2_access_token")
+    expect(breadcrumbs).not_to include("fake_france_connect_v2_id_token")
+    expect(breadcrumbs).not_to include("fake_userinfo_encoded_response_body")
   end
 end
