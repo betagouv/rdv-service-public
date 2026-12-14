@@ -17,4 +17,28 @@ RSpec.describe Admin::UsersController, "#search" do
     expect(result["id"]).to eq(marie.id)
     expect(result["text"]).to end_with("(ID=#{marie.id})")
   end
+
+  context "avec plusieurs organisations (scoped_organisation_ids)" do
+    let!(:autre_orga) { create(:organisation, territory: organisation.territory) }
+    let!(:current_agent) { create(:agent, basic_role_in_organisations: [organisation, autre_orga]) }
+    let!(:paul) { create(:user, first_name: "Paul", last_name: "Denis", organisations: [autre_orga]) }
+    let!(:hors_perimetre) { create(:user, first_name: "Jeanne", last_name: "Denis", organisations: [create(:organisation, territory: organisation.territory)]) }
+
+    def result_ids(**params)
+      get search_admin_organisation_users_path(organisation, term: "denis", **params), as: :json
+      parsed_response_body[:results].pluck("id")
+    end
+
+    it "ne cherche que dans l'organisation du chemin sans paramètre" do
+      expect(result_ids).to contain_exactly(marie.id)
+    end
+
+    it "cherche dans les organisations demandées" do
+      expect(result_ids(scoped_organisation_ids: [organisation.id, autre_orga.id])).to contain_exactly(marie.id, paul.id)
+    end
+
+    it "traite 0 comme « toutes mes organisations », sans jamais sortir de leur périmètre" do
+      expect(result_ids(scoped_organisation_ids: [0])).to contain_exactly(marie.id, paul.id)
+    end
+  end
 end
