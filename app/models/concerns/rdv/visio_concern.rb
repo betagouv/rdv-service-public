@@ -6,6 +6,7 @@ module Rdv::VisioConcern
     webconf.numerique.gouv.fr
     visio.numerique.gouv.fr
     visio-sandbox.beta.numerique.gouv.fr
+    visio-agents.education.fr
     teams.live.com
     meet.google.com
     zoom.us
