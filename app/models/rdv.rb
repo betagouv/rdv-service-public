@@ -431,6 +431,7 @@ class Rdv < ApplicationRecord
           :created_by_id
         )
       end,
+      context_updated: saved_change_to_context?,
     }
   end
 

@@ -818,13 +818,21 @@ RSpec.describe Rdv, type: :model do
     end
   end
 
-  specify "les versions papertrail ne stockent pas le contexte" do
+  specify "les versions papertrail ne stockent pas la valeur du contexte mais tracent qu'il a été modifié" do
     rdv = create(:rdv, context: "contexte sensible initial")
     rdv.update!(context: "contexte sensible modifié")
     expect(rdv.versions.count).to eq 2
-    expect(rdv.versions[0].object_changes || {}).not_to have_key("context")
-    expect(rdv.versions[0].object.to_s).not_to include("contexte sensible")
-    expect(rdv.versions[1].object_changes || {}).not_to have_key("context")
-    expect(rdv.versions[1].object.to_s).not_to include("contexte sensible")
+
+    create_version, update_version = rdv.versions.order(:id)
+    [create_version, update_version].each do |version|
+      expect(version.object_changes || {}).not_to have_key("context")
+      expect(version.object.to_s).not_to include("contexte sensible")
+    end
+
+    expect(create_version.virtual_attributes["context_updated"]).to be true
+    expect(update_version.virtual_attributes["context_updated"]).to be true
+
+    rdv.update!(status: "seen")
+    expect(rdv.versions.last.virtual_attributes["context_updated"]).to be false
   end
 end
