@@ -1,10 +1,6 @@
 DEFAULT_TYPHOEUS_TIMEOUT = 15
 module Typhoeus
   class Errors::TimeoutError < Errors::TyphoeusError; end
-
-  class Request
-    attr_accessor :scrub_from_sentry_breadcrumbs
-  end
 end
 
 #
@@ -28,27 +24,20 @@ Typhoeus.before do |request|
 end
 
 Typhoeus.before do |request|
+  # On n'inclut volontairement ni les headers ni le corps, qui peuvent contenir des données sensibles.
   data = {
     method: request.options[:method],
     url: request.url,
-    headers: request.options[:headers],
   }
-  data[:body] =
-    if request.scrub_from_sentry_breadcrumbs&.include?(:body)
-      "*** scrubbed ***"
-    else
-      request.encoded_body.to_s # TODO: filtrer toutes les variables d'env ici ?
-    end
   Sentry.add_breadcrumb Sentry::Breadcrumb.new(message: "HTTP request", data:)
 end
 
 Typhoeus.on_complete do |response|
+  # Comme pour la requête, ni les headers ni le corps.
   crumb = Sentry::Breadcrumb.new(
     message: "HTTP response",
     data: {
       code: response.code,
-      headers: response.headers.to_h,
-      body: response.body,
       return_code: response.return_code,
     }
   )

@@ -40,11 +40,11 @@ RSpec.describe "Agent can CRUD plage d'ouverture" do
 
       # Navigate back and forth between the list and the detail
       click_link "Créer une plage d'ouverture", match: :first
-      expect(page).to have_content("Nouvelle plage d'ouverture")
+      expect(page).to have_content("Nouvelle plage d’ouverture")
       click_link("Annuler")
       expect(page).to have_content("Planning de\n#{agent.reverse_full_name}") # vue liste
       click_link "Créer une plage d'ouverture", match: :first
-      expect(page).to have_content("Nouvelle plage d'ouverture")
+      expect(page).to have_content("Nouvelle plage d’ouverture")
 
       fill_in "Libellé (facultatif)", with: "Accueil"
       check "Suivi bonjour"
@@ -74,7 +74,7 @@ RSpec.describe "Agent can CRUD plage d'ouverture" do
           playwright_page.mouse.up
         end
 
-        expect(page).to have_content("Nouvelle plage d'ouverture")
+        expect(page).to have_content("Nouvelle plage d’ouverture")
         check motif.name
         fill_in "Libellé", with: "Ma petite plage de 8h30 à 12h"
         expect { click_on "Créer la plage d'ouverture" }.to change(PlageOuverture, :count).by(1)
@@ -167,7 +167,7 @@ RSpec.describe "Agent can CRUD plage d'ouverture" do
 
       click_link "Renseigner les disponibilités de Jane FAROU", match: :first
 
-      expect(page).to have_content("Nouvelle plage d'ouverture")
+      expect(page).to have_content("Nouvelle plage d’ouverture")
       fill_in "Libellé (facultatif)", with: "Accueil"
       check "Suivi bonjour"
       expect(page).to have_select("plage_ouverture_lieu_id", selected: lieu.full_name)
@@ -204,7 +204,7 @@ RSpec.describe "Agent can CRUD plage d'ouverture" do
 
         click_link "Renseigner les disponibilités de Jane FAROU", match: :first
 
-        expect(page).to have_content("Nouvelle plage d'ouverture")
+        expect(page).to have_content("Nouvelle plage d’ouverture")
         fill_in "Libellé (facultatif)", with: "Accueil"
         check "Suivi bonjour"
         click_button "Créer la plage d'ouverture"

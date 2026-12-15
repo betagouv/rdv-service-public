@@ -1,6 +1,11 @@
 class WebhookEndpoint < ApplicationRecord
   # Mixins
   has_paper_trail
+  # support_unencrypted_data est temporaire, le temps que les secrets déjà en base soient chiffrés :
+  # - pendant le déploiement, l'ancienne version de l'app peut encore enregistrer des secrets en clair,
+  #   et on doit pouvoir lire et modifier ces webhooks ensuite ;
+  # - `encrypt`, appelé dans la migration EncryptWebhookEndpointsSecret, relit le secret en clair avant de le chiffrer.
+  encrypts :secret, support_unencrypted_data: true
   belongs_to :organisation
   has_one :territory, through: :organisation
 

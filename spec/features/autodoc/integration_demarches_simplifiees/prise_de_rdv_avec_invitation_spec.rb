@@ -64,8 +64,15 @@ RSpec.describe "Prise de rendez-vous par un instructeur", js: true do
     click_on "Suivi de dossier en présentiel"
 
     doc.add_screenshot(page,
+                       text: "Je choisis d'inviter Camille DUPONT à choisir un créneau",
+                       wait_for: "Comment souhaitez-vous organiser le rendez-vous ?")
+
+    choose "Par invitation", allow_label_click: true
+    click_on "Continuer"
+
+    doc.add_screenshot(page,
                        text: "On m'indique qu'une invitation va être envoyée",
-                       wait_for: "Nous allons envoyer un email à Camille DUPONT pour lui permettre de choisir un créneau.")
+                       wait_for: "Nous allons envoyer une invitation à Camille DUPONT pour lui permettre de choisir un créneau.")
 
     click_on "Continuer"
 

@@ -511,6 +511,11 @@ tables:
       - updated_at
       - location_type
       - by_invitation
+  - table_name: rdv_plan_preferences
+    non_anonymized_column_names:
+      - by_invitation
+      - created_at
+      - updated_at
   - table_name: external_references
     anonymized_column_names:
       - external_url
@@ -583,6 +588,7 @@ tables:
       - created_at
       - updated_at
       - cancelled
+      - sent_via
   - table_name: user_ami_profiles
     anonymized_column_names:
       - fc_hash

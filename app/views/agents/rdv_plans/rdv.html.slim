@@ -12,7 +12,7 @@
           .fr-mt-2w
             span.fr-icon-user-line.fr-mr-1w[aria-hidden="true"]
             |> Agent :
-            = @rdv_plan.rdv_agent.full_name
+            = @rdv.agents.map(&:full_name).to_sentence
 
           .fr-mt-2w
             span.fr-icon-calendar-fill.fr-mr-1w[aria-hidden="true"]

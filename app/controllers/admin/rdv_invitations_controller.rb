@@ -52,13 +52,12 @@ class Admin::RdvInvitationsController < AgentAuthController
     @rdv_invitation = RdvInvitation.new({ inviting_agent: current_agent }.merge(rdv_invitation_params))
     authorize(@rdv_invitation, policy_class: Agent::RdvInvitationPolicy)
 
-    if @rdv_invitation.save
-      Users::RdvInvitationMailer.with(rdv_invitation: @rdv_invitation).new_invitation.deliver_later
-
+    create_and_send_rdv_invitation = CreateAndSendRdvInvitation.new(@rdv_invitation)
+    if create_and_send_rdv_invitation.call
       flash[:success] = "Invitation envoyée"
       redirect_to show_confirmation_admin_organisation_rdv_invitation_path(current_organisation, @rdv_invitation)
     else
-      flash.now[:error] = @rdv_invitation.errors.full_messages.join(" ")
+      flash.now[:error] = create_and_send_rdv_invitation.errors.full_messages.join(" ")
       render :new
     end
   end

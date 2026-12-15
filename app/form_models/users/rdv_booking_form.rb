@@ -12,6 +12,7 @@ class Users::RdvBookingForm
   validate :validate_selected_users_count
   validate :validate_phone_number_present_for_motif_by_phone
   validate :validate_address_present_for_motif_at_home
+  validate :validate_user_is_not_taking_too_many_creneaux
 
   def initialize(user:, rdv_builder:, domain:, user_attributes: {}, selected_users: ["current_user"])
     @user = user
@@ -113,6 +114,17 @@ class Users::RdvBookingForm
 
   def validate_address_present_for_motif_at_home
     errors.add(:address, :missing_for_home_motif) if show_address_field? && address_required? && user.address.blank?
+  end
+
+  def validate_user_is_not_taking_too_many_creneaux
+    count = @user.rdvs.individuel.future.not_cancelled.where(organisation_id: @rdv.organisation_id).count
+
+    if count >= 8 # C'est le nombre qui semble le plus raisonnable après avoir regardé les données de production.
+      errors.add(:base, <<~ERROR_MESSAGE)
+        Vous avez déjà #{count} rendez-vous à venir avec cette organisation.
+        Pour ne pas monopoliser trop de créneaux, vous ne pouvez pas prendre de nouveau rendez-vous pour le moment.
+      ERROR_MESSAGE
+    end
   end
 
   def create_individual_rdv

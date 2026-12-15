@@ -258,4 +258,20 @@ RSpec.describe WebhookEndpoint, type: :model do
       end
     end
   end
+
+  describe "chiffrement du secret" do
+    it "enregistre le secret chiffré" do
+      webhook_endpoint = create(:webhook_endpoint, secret: "mon_secret").reload
+
+      expect(webhook_endpoint.encrypted_attribute?(:secret)).to be(true)
+      expect(webhook_endpoint.secret).to eq("mon_secret")
+    end
+
+    it "lit un secret enregistré en clair" do
+      webhook_endpoint = ActiveRecord::Encryption.without_encryption { create(:webhook_endpoint, secret: "secret_en_clair") }.reload
+
+      expect(webhook_endpoint.encrypted_attribute?(:secret)).to be(false)
+      expect(webhook_endpoint.secret).to eq("secret_en_clair")
+    end
+  end
 end

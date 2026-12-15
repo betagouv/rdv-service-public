@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   create_enum "export_type", ["rdv_export", "participations_export"]
   create_enum "lieu_availability", ["enabled", "disabled", "single_use"]
   create_enum "location_type", ["public_office", "home", "phone", "visio"]
+  create_enum "rdv_invitation_sent_via", ["email", "sms"]
   create_enum "rdv_status", ["unknown", "seen", "excused", "revoked", "noshow"]
   create_enum "receipts_channel", ["sms", "mail", "webhook"]
   create_enum "receipts_result", ["processed", "sent", "delivered", "failure"]
@@ -713,12 +714,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
     t.datetime "updated_at", null: false
     t.boolean "cancelled", default: false, null: false
     t.string "visio_url_custom"
+    t.enum "sent_via", default: "email", null: false, enum_type: "rdv_invitation_sent_via"
     t.index ["inviting_agent_id"], name: "index_rdv_invitations_on_inviting_agent_id"
     t.index ["lieu_id"], name: "index_rdv_invitations_on_lieu_id"
     t.index ["motif_id"], name: "index_rdv_invitations_on_motif_id"
     t.index ["rdv_id"], name: "index_rdv_invitations_on_rdv_id"
     t.index ["token"], name: "index_rdv_invitations_on_token", unique: true
     t.index ["user_id"], name: "index_rdv_invitations_on_user_id"
+  end
+
+  create_table "rdv_plan_preferences", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.bigint "oauth_application_id"
+    t.boolean "by_invitation", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id", "oauth_application_id"], name: "idx_on_agent_id_oauth_application_id_de6a0f72e5", unique: true
+    t.index ["oauth_application_id"], name: "index_rdv_plan_preferences_on_oauth_application_id"
   end
 
   create_table "rdv_plans", force: :cascade do |t|
@@ -796,9 +808,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
     t.string "sms_phone_number"
     t.string "email_address"
     t.bigint "organisation_id", null: false
+    t.bigint "rdv_invitation_id"
     t.index ["created_at"], name: "index_receipts_on_created_at"
     t.index ["organisation_id"], name: "index_receipts_on_organisation_id"
     t.index ["rdv_id"], name: "index_receipts_on_rdv_id"
+    t.index ["rdv_invitation_id"], name: "index_receipts_on_rdv_invitation_id"
     t.index ["user_id"], name: "index_receipts_on_user_id"
   end
 
@@ -1078,6 +1092,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   add_foreign_key "rdv_invitations", "motifs"
   add_foreign_key "rdv_invitations", "rdvs"
   add_foreign_key "rdv_invitations", "users"
+  add_foreign_key "rdv_plan_preferences", "agents"
+  add_foreign_key "rdv_plan_preferences", "oauth_applications"
   add_foreign_key "rdv_plans", "agents", column: "planning_agent_id"
   add_foreign_key "rdv_plans", "agents", column: "rdv_agent_id"
   add_foreign_key "rdv_plans", "lieux"
@@ -1090,6 +1106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   add_foreign_key "rdvs", "motifs"
   add_foreign_key "rdvs", "organisations"
   add_foreign_key "receipts", "organisations"
+  add_foreign_key "receipts", "rdv_invitations"
   add_foreign_key "receipts", "rdvs"
   add_foreign_key "receipts", "users"
   add_foreign_key "referent_assignations", "agents"

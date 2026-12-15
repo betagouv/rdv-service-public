@@ -8,6 +8,8 @@ class Admin::RdvsController < AgentAuthController
 
   PERMITTED_PER_PAGE = [10, 25, 50].freeze
 
+  helper_method :show_details?
+
   def index
     set_scoped_organisations
     @breadcrumb_page = params[:breadcrumb_page]
@@ -23,7 +25,7 @@ class Admin::RdvsController < AgentAuthController
     # parce que ça fait un sort et beaucoup de left outer joins
     @rdvs_in_page = Rdv.where(id: @rdvs.reselect("DISTINCT ON (#{distinct_on}) rdvs.id")).order(order).includes(
       [
-        :agents_rdvs, :organisation, :lieu, :motif,
+        :agents_rdvs, :organisation, :lieu, :motif, :rdv_plan,
         {
           participations: [{ user: :user_profiles }],
           agents: :services,
@@ -210,6 +212,10 @@ class Admin::RdvsController < AgentAuthController
     end
 
     allowed_params
+  end
+
+  def show_details?
+    params[:show_details] == "true"
   end
 
   def parsed_params

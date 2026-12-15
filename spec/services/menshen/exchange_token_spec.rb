@@ -52,9 +52,8 @@ RSpec.describe Menshen::ExchangeToken do
       Sentry.capture_message("woops")
 
       request_breadcrumb, response_breadcrumb = sentry_events.last.breadcrumbs.compact
-      expect(request_breadcrumb.data[:headers]["Authorization"]).to eq("[SCRUBBED]")
-      expect(request_breadcrumb.data[:body]).to eq("[SCRUBBED]")
-      expect(response_breadcrumb.data[:body]).to eq("[SCRUBBED]")
+      expect(request_breadcrumb.data.keys).to contain_exactly(:method, :url)
+      expect(response_breadcrumb.data.keys).to contain_exactly(:status)
     end
 
     context "quand Menshen retourne une erreur 4xx" do
