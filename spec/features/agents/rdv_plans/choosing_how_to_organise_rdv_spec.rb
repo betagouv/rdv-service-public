@@ -19,7 +19,7 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
 
       expect(page).to have_content("Comment souhaitez-vous organiser le rendez-vous ?")
 
-      choose "Inviter #{user.full_name} à choisir un créneau parmi les disponibilités pour ce motif"
+      choose "Par invitation"
       click_on "Continuer"
 
       expect(page).to have_content("Nous allons envoyer une invitation")
@@ -34,8 +34,8 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
       visit agents_rdv_plan_path(rdv_plan)
       click_on motif.name
 
-      choose "Choisir un horaire maintenant"
-      check "Enregistrer ma préférence pour la prochaine prise de rendez-vous"
+      choose "En choisissant un créneau maintenant"
+      check "Enregistrer ce choix"
       click_on "Continuer"
 
       expect(page).to have_content("cliquez dessus dans l'agenda de l'agent de votre choix")
@@ -120,9 +120,9 @@ RSpec.describe "Un agent choisit comment organiser le rendez-vous" do
       visit agents_rdv_plan_path(rdv_plan)
       click_on motif.name
 
-      expect(page).to have_field("Déclarer des disponibilités puis inviter #{user.full_name} à choisir un créneau")
+      expect(page).to have_field("Vous allez indiquer vos disponibilités, puis nous enverrons une notification")
 
-      choose "Choisir un horaire maintenant"
+      choose "En choisissant un créneau"
       click_on "Continuer"
 
       expect(page).to have_content("Si vous préférez, vous pouvez aussi déclarer des disponibilités puis inviter #{user.full_name} à choisir un créneau.")
