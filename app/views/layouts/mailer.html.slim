@@ -1,32 +1,55 @@
+/ En-tête et pied de page inspirés du template de mail DSFR : https://github.com/GouvernementFR/dsfr-mail
+/ On utilise des tableaux et des styles inline pour la compatibilité avec les clients mail (notamment Outlook).
+- font_family = "Marianne, Arial, Helvetica, sans-serif"
+- table_attributes = { width: "100%", cellspacing: "0", cellpadding: "0", border: "0", role: "presentation" }
 doctype html
 html
   head
     meta content="text/html; charset=utf-8" http-equiv="Content-Type"
+    meta name="viewport" content="width=device-width, initial-scale=1.0"
     = stylesheet_link_tag "mail", media: "all"
   body
     = render "layouts/rdv_solidarites_instance_name"
-    table.body-wrap
-      tr.d-block align="center"
-        td.logo.d-block
-          = link_to root_url do
-            / using <img width=...> attribute because Outlook sometimes ignores the CSS
-            = image_tag domain.public_logo_path, style: "width: 200px; margin: auto;", width: "200", alt: ""
-        td.container
-          .content
-            table.main width="100%"
-              tr
-                td.content-wrap
-                  table width="100%"
-                    tbody
-                      = render "mailers/demo_content_explanation"
-                      = yield
-            .footer
-              table width="100%"
-                tr
-                  td.aligncenter.content-block
-                    = link_to mentions_legales_url do
-                      span> Mentions Légales
-                  - if @display_link_to_agent_preferences
-                    = "Vous pouvez changer la fréquence de ces mails depuis "
-                    = link_to agents_preferences_url do
-                      span> vos préférences
+    table.body-wrap *table_attributes bgcolor="#ffffff"
+      tr
+        td align="center"
+          table.mail-container width="600" cellspacing="0" cellpadding="0" border="0" role="presentation" align="center" style="width: 100%; max-width: 600px;"
+            / En-tête : bloc Marque « République française » + logo du service
+            tr
+              td.mail-header style="border: 1px solid #e5e5e5; border-bottom: none; padding: 12px 52px 20px;"
+                table *table_attributes
+                  tr
+                    td.mail-header__marianne width="76" valign="middle" style="width: 76px; padding: 12px 0;"
+                      = image_tag "/republique_francaise_logo.png", alt: "République française", width: "76", style: "display: block; width: 76px; height: auto; border: 0;"
+                    td.mail-header__logo valign="middle" style="padding: 12px 0 12px 24px;"
+                      = link_to root_url do
+                        / using <img width=...> attribute because Outlook sometimes ignores the CSS
+                        = image_tag domain.public_logo_path, alt: domain.name, width: "150", style: "display: block; width: 150px; height: auto; border: 0;"
+            / Contenu
+            tr
+              td.mail-content style="border-left: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5; padding: 0 52px 20px;"
+                table *table_attributes
+                  tbody
+                    = render "mailers/demo_content_explanation"
+                    = yield
+            / Pied de page
+            tr
+              td.mail-footer style="border: 1px solid #e5e5e5; border-top: none; padding: 0 52px 20px;"
+                table *table_attributes
+                  tr
+                    td.mail-footer__text style="padding: 20px 0; font-size: 14px; line-height: 24px; color: #6b6b6b; font-family: #{font_family};"
+                      = "#{domain.name} est un service porté par la Direction Interministérielle du Numérique (DINUM) et l’Agence Nationale de la Cohésion des Territoires (ANCT)."
+                      br
+                      = link_to "Mentions légales", mentions_legales_url, style: "color: #6b6b6b; text-decoration: underline;"
+                      - if @display_link_to_agent_preferences
+                        br
+                        = "Vous pouvez changer la fréquence de ces mails depuis "
+                        = link_to "vos préférences", agents_preferences_url, style: "color: #6b6b6b; text-decoration: underline;"
+                  tr
+                    td style="border-top: 1px solid #e5e5e5; padding-top: 12px;"
+                      table *table_attributes
+                        tr
+                          td width="76" valign="middle" style="width: 76px; padding: 12px 0;"
+                            = image_tag "/republique_francaise_logo.png", alt: "République française", width: "76", style: "display: block; width: 76px; height: auto; border: 0;"
+                          td valign="middle" style="padding: 12px 0 12px 24px;"
+                            = image_tag domain.public_logo_path, alt: domain.name, width: "120", style: "display: block; width: 120px; height: auto; border: 0;"
