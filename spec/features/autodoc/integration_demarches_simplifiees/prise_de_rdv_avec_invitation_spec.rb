@@ -67,7 +67,7 @@ RSpec.describe "Prise de rendez-vous par un instructeur", js: true do
                        text: "Je choisis d'inviter Camille DUPONT à choisir un créneau",
                        wait_for: "Comment souhaitez-vous organiser le rendez-vous ?")
 
-    choose "Inviter Camille DUPONT à choisir un créneau parmi les disponibilités pour ce motif", allow_label_click: true
+    choose "Par invitation", allow_label_click: true
     click_on "Continuer"
 
     doc.add_screenshot(page,
