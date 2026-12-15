@@ -68,7 +68,7 @@ class Autodoc
       filename = "scenario_#{@index}_section_#{@sections.count}_step_#{@current_section.steps.count}.png"
       `mkdir -p tmp/capybara/autodoc`
 
-      path = Rails.root.join("tmp/capybara/autodoc/#{filename}")
+      path = Rails.root.join("tmp/capybara/autodoc/#{filename}").to_s
 
       if page_or_email.is_a?(Capybara::Node::Email)
         Capybara.current_session.driver.visit "file://#{page_or_email.save_page}"
