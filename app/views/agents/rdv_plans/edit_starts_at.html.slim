@@ -15,7 +15,7 @@
           | Si vous préférez, vous pouvez aussi inviter #{@rdv_plan.user.full_name} à choisir un créneau parmi les disponibilités pour ce motif.
         - else
           | Si vous préférez, vous pouvez aussi déclarer des disponibilités puis inviter #{@rdv_plan.user.full_name} à choisir un créneau.
-        = link_to "Envoyer une invitation", destroy_rdv_preference_agents_rdv_plan_path(@rdv_plan, by_invitation: true), method: :delete, class: "fr-btn fr-btn--tertiary fr-btn--sm fr-ml-1w"
+        = link_to "Envoyer une invitation", destroy_preference_agents_rdv_plan_path(@rdv_plan, by_invitation: true), method: :delete, class: "fr-btn fr-btn--tertiary fr-btn--sm fr-ml-1w"
 
     .fr-mt-6w
       h2.fr-h4.d-flex.rdv-align-items-baseline

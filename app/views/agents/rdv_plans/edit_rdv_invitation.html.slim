@@ -23,7 +23,7 @@
 
     p.fr-text-mention--grey.fr-text--sm
       | Si vous préférez, vous pouvez choisir un horaire maintenant.
-      = link_to "Choisir un horaire", destroy_rdv_preference_agents_rdv_plan_path(@rdv_plan, by_invitation: false), method: :delete, class: "fr-btn fr-btn--tertiary fr-btn--sm fr-ml-1w"
+      = link_to "Choisir un horaire", destroy_preference_agents_rdv_plan_path(@rdv_plan, by_invitation: false), method: :delete, class: "fr-btn fr-btn--tertiary fr-btn--sm fr-ml-1w"
 
     .fr-col-12.fr-mt-2w.d-flex.rdv-justify-content-space-between
       = link_to "Retour", return_path, class: "fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-arrow-left-line"

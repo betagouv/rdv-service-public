@@ -8,7 +8,7 @@
 
     - invitation_label = @motif_has_plage_ouvertures ? "Inviter #{@rdv_plan.user.full_name} à choisir un créneau parmi les disponibilités pour ce motif" : "Déclarer des disponibilités puis inviter #{@rdv_plan.user.full_name} à choisir un créneau"
 
-    = form_with url: update_rdv_preference_agents_rdv_plan_path(@rdv_plan), method: :patch, builder: Dsfr::FormBuilder do |f|
+    = form_with url: update_preference_agents_rdv_plan_path(@rdv_plan), method: :patch, builder: Dsfr::FormBuilder do |f|
       = f.dsfr_radio_buttons :by_invitation,
         [{ value: true, label: invitation_label },
          { value: false, label: "Choisir un horaire maintenant" },

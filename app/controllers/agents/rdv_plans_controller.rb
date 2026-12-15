@@ -41,11 +41,11 @@ class Agents::RdvPlansController < AgentAuthController
     render json: { event_sources: }
   end
 
-  def edit_rdv_preference
+  def edit_preference
     @motif_has_plage_ouvertures = @rdv_plan.motif.plage_ouvertures.not_expired.any?
   end
 
-  def update_rdv_preference
+  def update_preference
     by_invitation = params.require(:by_invitation) == "true"
 
     if params[:save_preference] == "1"
@@ -55,14 +55,14 @@ class Agents::RdvPlansController < AgentAuthController
         redirect_to creneau_step_path(by_invitation:)
       else
         flash[:error] = preference.errors.full_messages.to_sentence
-        redirect_to edit_rdv_preference_agents_rdv_plan_path(@rdv_plan)
+        redirect_to edit_preference_agents_rdv_plan_path(@rdv_plan)
       end
     else
       redirect_to creneau_step_path(by_invitation:)
     end
   end
 
-  def destroy_rdv_preference
+  def destroy_preference
     by_invitation = params.require(:by_invitation) == "true"
 
     @rdv_plan.preference&.destroy!
@@ -219,7 +219,7 @@ class Agents::RdvPlansController < AgentAuthController
     return edit_starts_at_agents_rdv_plan_path(@rdv_plan) unless current_agent.feature_enabled?("rdv_invitations")
 
     preference = @rdv_plan.preference
-    preference ? creneau_step_path(by_invitation: preference.by_invitation) : edit_rdv_preference_agents_rdv_plan_path(@rdv_plan)
+    preference ? creneau_step_path(by_invitation: preference.by_invitation) : edit_preference_agents_rdv_plan_path(@rdv_plan)
   end
 
   def creneau_step_path(by_invitation:)
@@ -228,7 +228,7 @@ class Agents::RdvPlansController < AgentAuthController
 
   def return_path_from_creneau_step
     if current_agent.feature_enabled?("rdv_invitations") && @rdv_plan.preference.nil?
-      edit_rdv_preference_agents_rdv_plan_path(@rdv_plan)
+      edit_preference_agents_rdv_plan_path(@rdv_plan)
     else
       edit_motif_agents_rdv_plan_path(@rdv_plan)
     end
