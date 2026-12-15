@@ -13,9 +13,10 @@
         = icon("fr-icon-mail-send-line", class: "fr-mr-1w")
         | Nous allons envoyer une invitation à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau.
 
-      p.fr-text-mention--grey.fr-text--sm
-        = icon("fr-icon-checkbox-circle-line", class: "fr-mr-1w rdv-color-text-default-success fr-icon--sm")
-        | Il y a des créneaux à partir du #{human_date_format(@next_available_date)} pour ce motif.
+    - if @next_available_date
+      .fr-grid-row.fr-ml-3v.fr-mb-4w
+        .fr-col-12
+          = render "admin/rdv_invitations/creneaux_preview", next_available_date: @next_available_date, rdv_invitation: @rdv_plan.build_base_invitation, current_organisation: @rdv_plan.motif.organisation
 
     - else
       p Il n'y a pas de créneau disponible pour ce motif.
