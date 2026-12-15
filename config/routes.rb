@@ -191,6 +191,10 @@ Rails.application.routes.draw do
 
           patch :update_agent
 
+          get :edit_preference
+          patch :update_preference
+          delete :destroy_preference
+
           get :edit_starts_at
           patch :update_starts_at
 
