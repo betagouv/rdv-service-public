@@ -7,11 +7,6 @@ class Agent < ApplicationRecord
     microsoft_graph_token refresh_microsoft_graph_token outlook_disconnect_in_progress
   ]
 
-  # La colonne uid sera supprimée dans une migration ultérieure.
-  # DeviseTokenAuth a besoin d'un attribut uid, qui a toujours la même valeur que l'email.
-  self.ignored_columns += %w[uid]
-  alias_attribute :uid, :email
-
   include Agent::FeatureFlags
   include Agent::PreloadRoles
 
