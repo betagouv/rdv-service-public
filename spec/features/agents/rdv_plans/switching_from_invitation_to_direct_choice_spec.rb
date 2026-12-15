@@ -20,7 +20,7 @@ RSpec.describe "Un agent peut choisir le mode de préparation du rdv" do
     visit agents_rdv_plan_path(rdv_plan.id)
     click_on motif.name
 
-    expect(page).to have_content("Nous allons envoyer un email")
+    expect(page).to have_content("Nous allons envoyer une invitation")
 
     click_on "choisir un horaire directement"
 
@@ -28,11 +28,11 @@ RSpec.describe "Un agent peut choisir le mode de préparation du rdv" do
 
     click_on "inviter #{user.full_name} à choisir un créneau"
 
-    expect(page).to have_content("Nous allons envoyer un email")
+    expect(page).to have_content("Nous allons envoyer une invitation")
 
     click_on "Continuer"
 
-    expect(page).to have_content("Un email va être envoyé")
+    expect(page).to have_content("Une invitation va être envoyée")
     expect(rdv_plan.reload).to be_by_invitation
   end
 end

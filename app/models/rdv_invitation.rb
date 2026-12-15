@@ -3,6 +3,8 @@ class RdvInvitation < ApplicationRecord
 
   encrypts :token, deterministic: true
 
+  enum :sent_via, { email: "email", sms: "sms" }, prefix: true
+
   # Relations
   belongs_to :inviting_agent, class_name: "Agent"
   belongs_to :user
@@ -11,16 +13,13 @@ class RdvInvitation < ApplicationRecord
   belongs_to :rdv, optional: true
 
   has_one :rdv_plan, dependent: :destroy
+  has_many :receipts, dependent: :nullify
 
   # Delegates
   delegate :organisation, to: :motif
 
   # Hooks
   before_create :set_token
-
-  # Validation
-  validate :user_can_be_notified
-  validate :validate_phone_number_present_for_motif_by_phone
 
   # Not yet supported
   validate :user_cannot_be_relative
@@ -83,18 +82,6 @@ class RdvInvitation < ApplicationRecord
   end
 
   private
-
-  def user_can_be_notified
-    return if user.email.present?
-
-    errors.add(:base, "#{user.full_name} n'a pas d'adresse email, et ne peut donc pas recevoir d'invitation.")
-  end
-
-  def validate_phone_number_present_for_motif_by_phone
-    if motif.phone? && user.phone_number.blank?
-      errors.add(:base, "Le motif est par téléphone mais  le numéro de #{user.full_name} n'est pas renseigné.")
-    end
-  end
 
   def user_cannot_be_relative
     if user.relative?

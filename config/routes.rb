@@ -205,6 +205,7 @@ Rails.application.routes.draw do
 
           get :edit_user
           post :create_rdv
+          post :create_and_send_rdv_invitation
 
           get :rdv
           get :rdv_invitation
