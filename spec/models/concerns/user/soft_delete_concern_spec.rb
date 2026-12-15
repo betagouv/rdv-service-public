@@ -29,7 +29,7 @@ RSpec.describe User::SoftDeleteConcern do
       user.soft_delete!
 
       expect(receipt.reload.sms_phone_number).to match %([valeur unique anonymisée \\d+])
-      expect(rdv.reload.context).to match %([valeur unique anonymisée \\d+])
+      expect(rdv.reload.context).to eq("[valeur anonymisée]")
       expect(user.versions.count).to eq 1
 
       expect(user.versions.last.object_changes.keys).to eq ["deleted_at"]
@@ -47,7 +47,7 @@ RSpec.describe User::SoftDeleteConcern do
       orga1, orga2 = create_list(:organisation, 2)
       rdv = create(:rdv, organisation: orga1, starts_at: 3.days.from_now, users: [user])
       expect { user.soft_delete!(orga2) }.not_to raise_error
-      expect(rdv.reload.context).to be_nil
+      expect(rdv.reload.context).to be_nil # le contexte était déjà null
     end
 
     it "n’anonymise pas les RDV collectifs avec d’autres participants" do
@@ -57,7 +57,7 @@ RSpec.describe User::SoftDeleteConcern do
       user1.soft_delete!
       expect(rdv.reload.context).to eq("des détails sur le RDV")
       user2.soft_delete!
-      expect(rdv.reload.context).to match %([valeur unique anonymisée \\d+])
+      expect(rdv.reload.context).to eq("[valeur anonymisée]")
     end
 
     specify "le default scope de User n’inclut pas les User soft deleted" do

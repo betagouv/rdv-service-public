@@ -20,7 +20,8 @@ class RdvDashboard < Administrate::BaseDashboard
     status: Field::String,
     cancelled_at: Field::DateTime,
     name: Field::String,
-    context: Field::String,
+    # searchable: false car la colonne est chiffrée : une recherche LIKE dessus est impossible
+    context: Field::String.with_options(searchable: false),
     max_participants_count: Field::Number,
   }.freeze
 
