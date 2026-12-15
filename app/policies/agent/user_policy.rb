@@ -18,6 +18,10 @@ class Agent::UserPolicy < DefaultAgentPolicy
     same_org? && not_deleted?
   end
 
+  alias change_responsible? update?
+  alias responsible_candidates? update?
+  alias detach_from_responsible? update?
+
   def destroy?
     same_org? && not_deleted?
   end

@@ -1,0 +1,12 @@
+= turbo_frame_tag "responsible-candidates" do
+  - if @candidates.empty?
+    p.fr-mt-2w.fr-text-mention--grey = @term.present? ? "Aucun usager trouvé" : "Saisissez une recherche"
+  - else
+    fieldset.fr-fieldset.fr-mt-2w
+      legend.fr-fieldset__legend Nouveau responsable
+      - @candidates.each do |candidate|
+        .fr-fieldset__element
+          .fr-radio-group
+            = radio_button_tag :responsible_id, candidate.id, false, required: true, id: "responsible_id_#{candidate.id}"
+            label.fr-label for="responsible_id_#{candidate.id}"
+              = reverse_full_name_and_birthdate(candidate)
