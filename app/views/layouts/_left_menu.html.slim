@@ -4,7 +4,7 @@ aside.left-side-menu-wrapper
     .left-side-menu__brand-wrapper.d-none.d-md-flex
       = link_to root_path, class: "left-side-menu__brand" do
         = image_tag current_domain.dark_logo_path, alt: current_domain.name, class: "logo-dsfr logo-dsfr--compactable"
-    .fr-p-2w.d-flex.justify-content-center
+    .left-side-menu__search.fr-p-2w.d-flex.justify-content-center
       = link_to "Trouver un RDV", search_rdv_slot_url_with(@user), class: "fr-btn"
     .current-organisation
       .fr-pt-2w.fr-pr-2w.fr-pb-2w.fr-pl-2w.d-flex.align-items-center

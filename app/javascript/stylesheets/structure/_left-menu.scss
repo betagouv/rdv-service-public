@@ -234,6 +234,10 @@ $agent-navbar-height: calc(40px + 0.8rem);
     border-right: none;
   }
 
+  .left-side-menu__search {
+    margin-bottom: -1px;
+  }
+
   .left-side-menu {
     width: $leftbar-width;
     bottom: 0;
