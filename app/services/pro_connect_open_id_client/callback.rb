@@ -85,16 +85,11 @@ module ProConnectOpenIdClient
         redirect_uri: pro_connect_callback_url,
       }
 
-      # Le corps de la requête contient le client_secret, et celui de la réponse les tokens de l'agent :
-      # on ne veut pas les retrouver dans les breadcrumbs Sentry.
-      request = Typhoeus::Request.new(
-        URI("#{ENV['PRO_CONNECT_BASE_URL']}/token").to_s,
-        method: :post,
+      response = Typhoeus.post(
+        URI("#{ENV['PRO_CONNECT_BASE_URL']}/token"),
         body: data,
         headers: { "Content-Type" => "application/x-www-form-urlencoded" }
       )
-      request.scrub_from_sentry_breadcrumbs = %i[body response_body]
-      response = request.run
 
       handle_response_error(response)
 
@@ -122,9 +117,7 @@ module ProConnectOpenIdClient
       uri = URI("#{ENV['PRO_CONNECT_BASE_URL']}/userinfo")
       uri.query = URI.encode_www_form({ schema: "openid" })
 
-      request = Typhoeus::Request.new(uri.to_s, method: :get, headers: { "Authorization" => "Bearer #{token}" })
-      request.scrub_from_sentry_breadcrumbs = %i[authorization response_body]
-      response = request.run
+      response = Typhoeus.get(uri, headers: { "Authorization" => "Bearer #{token}" })
 
       handle_response_error(response)
 

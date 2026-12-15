@@ -2,16 +2,13 @@ class HttpGemSentryFeature < HTTP::Feature
   def wrap_request(request)
     @start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-    headers = request.headers.to_h
-    headers["Authorization"] = "[FILTERED]" if headers["Authorization"]
-
+    # On n'inclut volontairement ni les headers ni le corps, qui peuvent contenir des données sensibles.
     request_breadcrumb = {
       type: "http",
       category: "Requête HTTP (http.rb)",
       data: {
         method: request.verb,
         url: request.uri.to_s,
-        headers:,
       },
     }
     Sentry.add_breadcrumb(Sentry::Breadcrumb.new(**request_breadcrumb))
@@ -23,17 +20,13 @@ class HttpGemSentryFeature < HTTP::Feature
     @end_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     duration_ms = ((@end_time - @start_time) * 1000).round
 
-    headers = response.headers.to_h
-    headers["Set-Cookie"] = "[FILTERED]" if headers["Set-Cookie"]
-
+    # Comme pour la requête, ni les headers ni le corps.
     response_breadcrumb = {
       type: "http",
       category: "Réponse HTTP (http.rb)",
       data: {
         status_code: response.status,
         duration_ms:,
-        headers:,
-        body: response.body.to_s,
       },
     }
     Sentry.add_breadcrumb(Sentry::Breadcrumb.new(**response_breadcrumb))

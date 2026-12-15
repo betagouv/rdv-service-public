@@ -13,31 +13,23 @@ class FaradaySentryBreadcrumbsMiddleware < Faraday::Middleware
   private
 
   def add_request_breadcrumb(request_env)
+    # On n'inclut volontairement ni les headers ni le corps, qui peuvent contenir des données sensibles.
     breadcrumb = {
       message: "HTTP request",
       data: {
         method: request_env.method,
         url: request_env.url,
-        headers: request_headers(request_env),
-        body: options[:scrub_request_body] ? "[SCRUBBED]" : request_env.body,
       },
     }
     Sentry.add_breadcrumb(Sentry::Breadcrumb.new(**breadcrumb))
   end
 
-  def request_headers(request_env)
-    return request_env.request_headers unless options[:scrub_authorization_header] && request_env.request_headers.key?("Authorization")
-
-    request_env.request_headers.merge("Authorization" => "[SCRUBBED]")
-  end
-
   def add_response_breadcrumb(response_env)
+    # Comme pour la requête, ni les headers ni le corps.
     breadcrumb = {
       message: "HTTP response",
       data: {
         status: response_env.status,
-        headers: response_env.response_headers,
-        body: options[:scrub_response_body] ? "[SCRUBBED]" : response_env.response_body,
       },
     }
     Sentry.add_breadcrumb(Sentry::Breadcrumb.new(**breadcrumb))

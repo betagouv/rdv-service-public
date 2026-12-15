@@ -23,15 +23,12 @@ RSpec.describe Caldav::BaseJob do
       expect(sentry_events.last.exception.values.last.value).to eq("500 Internal Server Error (Calendav::RequestError)")
 
       request_breadcrumb = sentry_events.last.breadcrumbs.compact[0]
-      expect(request_breadcrumb.data[:method]).to eq(:propfind)
-      expect(request_breadcrumb.data[:url]).to eq(cal_url)
-      expect(request_breadcrumb.data[:headers]["Authorization"]).to eq("[FILTERED]")
+      expect(request_breadcrumb.data).to eq(method: :propfind, url: cal_url)
 
       response_breadcrumb = sentry_events.last.breadcrumbs.compact[1]
+      expect(response_breadcrumb.data.keys).to contain_exactly(:status_code, :duration_ms)
       expect(response_breadcrumb.data[:status_code]).to eq(500)
-      expect(response_breadcrumb.data[:body]).to eq("ceci est mon corps")
       expect(response_breadcrumb.data[:duration_ms]).to be_between(0, 100)
-      expect(response_breadcrumb.data[:headers]["Set-Cookie"]).to eq("[FILTERED]")
     end
 
     it "utilise un fingerprint différent pour chaque statut HTTP de réponse d'erreur" do
