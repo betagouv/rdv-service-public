@@ -1,0 +1,8 @@
+/# locals: (src:, dark_src:, alt:, width:)
+/ Logo en version claire, et version sombre affichée uniquement par les clients mail en mode sombre (cf. styles du layout mailer).
+/ On utilise l'attribut width en plus du CSS car Outlook ignore parfois le CSS.
+= image_tag src, alt: alt, width: width, class: "mail-logo--light", style: "display: block; width: #{width}px; height: auto; border: 0;"
+/ La version sombre est masquée pour Outlook (Windows) qui ne gère ni le mode sombre ni le display: none
+== "<!--[if !mso]><!-->"
+= image_tag dark_src, alt: alt, width: width, class: "mail-logo--dark", style: "display: none; width: #{width}px; height: auto; max-height: 0; overflow: hidden; border: 0;"
+== "<!--<![endif]-->"
