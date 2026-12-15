@@ -248,8 +248,7 @@ $agent-navbar-height: calc(40px + 0.8rem);
     height: 100vh;
     display: flex;
     flex-direction: column;
-    box-shadow: 1px 0 6px 0 rgba(0, 0, 18, 0.16);
-    z-index: 1;
+    border-right: 1px solid $card-border-color;
 
     > * {
       flex-shrink: 0;
