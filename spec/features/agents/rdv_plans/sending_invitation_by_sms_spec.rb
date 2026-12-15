@@ -14,7 +14,7 @@ RSpec.describe "Un agent peut envoyer l'invitation à prendre rendez-vous par SM
   it "envoie un SMS et l'indique sur la page de l'invitation" do
     visit agents_rdv_plan_path(rdv_plan.id)
     click_on motif.name
-    choose "Inviter #{user.full_name} à choisir un créneau parmi les disponibilités pour ce motif"
+    choose "Par invitation"
     click_on "Continuer"
     click_on "Continuer"
 
@@ -33,7 +33,7 @@ RSpec.describe "Un agent peut envoyer l'invitation à prendre rendez-vous par SM
 
     visit agents_rdv_plan_path(rdv_plan.id)
     click_on motif.name
-    choose "Inviter #{user.full_name} à choisir un créneau parmi les disponibilités pour ce motif"
+    choose "Par invitation"
     click_on "Continuer"
     click_on "Continuer"
 
