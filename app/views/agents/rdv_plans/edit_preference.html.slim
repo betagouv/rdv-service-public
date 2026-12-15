@@ -8,9 +8,10 @@
 
     = form_with url: update_preference_agents_rdv_plan_path(@rdv_plan), method: :patch, builder: Dsfr::FormBuilder do |f|
       - invitation_label = @motif_has_plage_ouvertures ? "Nous enverrons une notification à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau parmi les disponibilités pour ce motif." : "Vous allez indiquer vos disponibilités, puis nous enverrons une notification à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau"
+      - # rubocop:disable-next Style/StringConcatenation
       = f.dsfr_radio_buttons :by_invitation,
         [{ value: true, label: content_tag(:span, icon("fr-icon-mail-send-line", class: "fr-mr-1v") + "Par invitation"), hint: invitation_label },
-         { value: false, label: content_tag(:span, icon("fr-icon-calendar-event-line", class: "fr-mr-1v") + "En choisissant un créneau maintenant"), hint: "S'il s'agit d'une convocation pour laquelle #{@rdv_plan.user.full_name} n'a pas le choix du créneau ou si vous vous êtes déjà entendu sur un créneau." },
+         { value: false, label: content_tag(:span, icon("fr-icon-calendar0-event-line", class: "fr-mr-1v") + "En choisissant un créneau maintenant"), hint: "S'il s'agit d'une convocation pour laquelle #{@rdv_plan.user.full_name} n'a pas le choix du créneau ou si vous vous êtes déjà entendu sur un créneau." },
         ],
         legend: "Comment souhaitez-vous organiser le rendez-vous ?",
         required: true,
