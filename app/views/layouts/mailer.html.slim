@@ -1,13 +1,37 @@
 / En-tête et pied de page inspirés du template de mail DSFR : https://github.com/GouvernementFR/dsfr-mail
 / On utilise des tableaux et des styles inline pour la compatibilité avec les clients mail (notamment Outlook).
-- font_family = "Marianne, Arial, Helvetica, sans-serif"
-- table_attributes = { width: "100%", cellspacing: "0", cellpadding: "0", border: "0", role: "presentation" }
+ruby:
+  font_family = "Marianne, Arial, Helvetica, sans-serif"
+  table_attributes = { width: "100%", cellspacing: "0", cellpadding: "0", border: "0", role: "presentation" }
+  marianne = { src: "/republique_francaise_logo.png", dark_src: "/republique_francaise_logo_dark.png", alt: "République française" }
+  domain_logo = { src: domain.public_logo_path, dark_src: domain.public_dark_logo_path, alt: domain.name }
 doctype html
 html
   head
     meta content="text/html; charset=utf-8" http-equiv="Content-Type"
     meta name="viewport" content="width=device-width, initial-scale=1.0"
+    / Indique aux clients mail que le mail gère le mode sombre : ils n'inversent alors plus eux-mêmes les couleurs (ni les logos)
+    meta name="color-scheme" content="light dark"
+    meta name="supported-color-schemes" content="light dark"
     = stylesheet_link_tag "mail", media: "all"
+    / data-premailer="ignore" : ces styles ne sont pas inlinés par premailer, ils ne s'appliquent qu'en mode sombre
+    style data-premailer="ignore"
+      | :root { color-scheme: light dark; supported-color-schemes: light dark; }
+        @media (prefers-color-scheme: dark) {
+          html, body, .body-wrap, .mail-container, .mail-container td { background-color: #161616 !important; color: #cecece !important; }
+          h1, h2, h3, h4, .title { color: #ffffff !important; }
+          p, span, li, div, b, strong { color: inherit !important; }
+          a { color: #8585f6 !important; }
+          .mail-header, .mail-content, .mail-footer, .mail-footer__separator, .overview, .row-result { border-color: #353535 !important; }
+          .mail-container td.mail-footer__text, .mail-footer__text a { color: #929292 !important; }
+          .btn-primary { background-color: #8585f6 !important; border-color: #8585f6 !important; color: #000091 !important; }
+          .btn-secondary { background-color: transparent !important; border-color: #8585f6 !important; color: #8585f6 !important; }
+          blockquote, .wrapper.secondary { background-color: #242424 !important; }
+          .mail-logo--light { display: none !important; }
+          .mail-logo--dark { display: block !important; max-height: none !important; overflow: visible !important; }
+        }
+        [data-ogsc] .mail-logo--light { display: none !important; }
+        [data-ogsc] .mail-logo--dark { display: block !important; max-height: none !important; overflow: visible !important; }
   body
     = render "layouts/rdv_solidarites_instance_name"
     table.body-wrap *table_attributes bgcolor="#ffffff"
@@ -19,12 +43,11 @@ html
               td.mail-header style="border: 1px solid #e5e5e5; border-bottom: none; padding: 12px 52px 20px;"
                 table *table_attributes
                   tr
-                    td.mail-header__marianne width="76" valign="middle" style="width: 76px; padding: 12px 0;"
-                      = image_tag "/republique_francaise_logo.png", alt: "République française", width: "76", style: "display: block; width: 76px; height: auto; border: 0;"
-                    td.mail-header__logo valign="middle" style="padding: 12px 0 12px 24px;"
+                    td width="76" valign="middle" style="width: 76px; padding: 12px 0;"
+                      = render "layouts/mailer_logo", **marianne, width: 76
+                    td valign="middle" style="padding: 12px 0 12px 24px;"
                       = link_to root_url do
-                        / using <img width=...> attribute because Outlook sometimes ignores the CSS
-                        = image_tag domain.public_logo_path, alt: domain.name, width: "150", style: "display: block; width: 150px; height: auto; border: 0;"
+                        = render "layouts/mailer_logo", **domain_logo, width: 150
             / Contenu
             tr
               td.mail-content style="border-left: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5; padding: 0 52px 20px;"
@@ -46,10 +69,10 @@ html
                         = "Vous pouvez changer la fréquence de ces mails depuis "
                         = link_to "vos préférences", agents_preferences_url, style: "color: #6b6b6b; text-decoration: underline;"
                   tr
-                    td style="border-top: 1px solid #e5e5e5; padding-top: 12px;"
+                    td.mail-footer__separator style="border-top: 1px solid #e5e5e5; padding-top: 12px;"
                       table *table_attributes
                         tr
                           td width="76" valign="middle" style="width: 76px; padding: 12px 0;"
-                            = image_tag "/republique_francaise_logo.png", alt: "République française", width: "76", style: "display: block; width: 76px; height: auto; border: 0;"
+                            = render "layouts/mailer_logo", **marianne, width: 76
                           td valign="middle" style="padding: 12px 0 12px 24px;"
-                            = image_tag domain.public_logo_path, alt: domain.name, width: "120", style: "display: block; width: 120px; height: auto; border: 0;"
+                            = render "layouts/mailer_logo", **domain_logo, width: 120
