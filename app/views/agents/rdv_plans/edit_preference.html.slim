@@ -6,18 +6,17 @@
 
     hr.fr-mt-2w
 
-
     = form_with url: update_preference_agents_rdv_plan_path(@rdv_plan), method: :patch, builder: Dsfr::FormBuilder do |f|
       - invitation_label = @motif_has_plage_ouvertures ? "Nous enverrons une notification à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau parmi les disponibilités pour ce motif." : "Vous allez indiquer vos disponibilités, puis nous enverrons une notification à #{@rdv_plan.user.full_name} pour lui permettre de choisir un créneau"
       = f.dsfr_radio_buttons :by_invitation,
-        [{ value: true, label: "Par invitation", hint: invitation_label },
-          { value: false, label: "En choisissant un créneau maintenant", hint: "S'il s'agit d'une convocation pour laquelle #{@rdv_plan.user.full_name} n'a pas le choix du créneau ou si vous vous êtes déjà entendu sur un créneau." },
+        [{ value: true, label: content_tag(:span, icon("fr-icon-mail-send-line", class: "fr-mr-1v") + "Par invitation"), hint: invitation_label },
+         { value: false, label: content_tag(:span, icon("fr-icon-calendar-event-line", class: "fr-mr-1v") + "En choisissant un créneau maintenant"), hint: "S'il s'agit d'une convocation pour laquelle #{@rdv_plan.user.full_name} n'a pas le choix du créneau ou si vous vous êtes déjà entendu sur un créneau." },
         ],
         legend: "Comment souhaitez-vous organiser le rendez-vous ?",
         required: true,
         rich: true
       .fr-fieldset
-        = f.dsfr_check_box :save_preference, label: "Enregistrer ce choix pour la prochaine fois.", class: "fr-checkbox-group--sm"
+        = f.dsfr_check_box :save_preference, label: "Enregistrer ce choix pour la prochaine fois.", class: "fr-checkbox-group--sm fr-text-mention--grey"
 
       .fr-col-12.fr-mt-2w.d-flex.rdv-justify-content-space-between
         = link_to "Retour", edit_motif_agents_rdv_plan_path(@rdv_plan), class: "fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-arrow-left-line"
