@@ -70,7 +70,6 @@ ruby:
             = link_to "Voir", admin_organisation_user_path(current_organisation, @user.responsible), class: "fr-btn fr-btn--secondary fr-icon-eye-line fr-btn--icon-left"
             - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
               button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="change-responsible-modal" Changer le responsable
-              button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Dissocier du responsable
 
       - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
         - change_form = capture do
@@ -85,19 +84,6 @@ ruby:
             = turbo_frame_tag "responsible-candidates"
             = f.submit "Changer le responsable", class: "fr-btn fr-mt-2w"
         = render "common/modal", id: "change-responsible-modal", title: "Changer le responsable", body: change_form, cancel_message: "Annuler", confirm_message: nil, confirm_path: nil
-
-        - detach_form = capture do
-          = form_with url: detach_from_responsible_admin_organisation_user_path(current_organisation, @user), method: :patch do |f|
-            - if @user.email.blank? && @user.phone_number.blank?
-              p Ce proche n'a actuellement aucun moyen de contact. Veuillez saisir au moins l'un des champs ci-dessous.
-              = f.label :email, "Adresse e-mail", class: "fr-label"
-              = f.email_field :email, class: "fr-input"
-              = f.label :phone_number, "Numéro de téléphone", class: "fr-label fr-mt-1w"
-              = f.telephone_field :phone_number, class: "fr-input"
-            - else
-              p Ce proche ne sera plus rattaché à son responsable actuel.
-            = f.submit "Dissocier du responsable", class: "fr-btn fr-mt-2w"
-        = render "common/modal", id: "detach-responsible-modal", title: "Dissocier du responsable", body: detach_form, cancel_message: "Annuler", confirm_message: nil, confirm_path: nil
 
       .card
         .card-header Agents référents du responsable

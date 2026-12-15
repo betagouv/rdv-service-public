@@ -49,45 +49,4 @@ RSpec.describe "Agent can update a relative" do
       expect(relative.reload.responsible).to eq(new_responsible)
     end
   end
-
-  describe "dissocier du responsable" do
-    before { visit admin_organisation_user_path(organisation, relative) }
-
-    context "quand le proche n’a aucun moyen de contact" do
-      before { relative.update!(email: nil, phone_number: nil) }
-
-      it "demande un e-mail ou un téléphone" do
-        visit admin_organisation_user_path(organisation, relative)
-        within("#detach-responsible-modal") do
-          expect(page).to have_content("Ce proche n'a actuellement aucun moyen de contact")
-          click_button "Dissocier du responsable"
-        end
-        expect(page).to have_content("Veuillez saisir une adresse e-mail ou un numéro de téléphone.")
-        expect(relative.reload.responsible).to eq(user)
-
-        within("#detach-responsible-modal") do
-          fill_in "Adresse e-mail", with: "mimi@example.com"
-          click_button "Dissocier du responsable"
-        end
-        expect(page).to have_content("Mimi LEGENDE n’est plus rattaché à Fiona LEGENDE")
-        expect(relative.reload.responsible).to be_nil
-        expect(relative.email).to eq("mimi@example.com")
-      end
-    end
-
-    context "quand le proche a déjà un moyen de contact" do
-      before { relative.update!(email: "mimi@example.com") }
-
-      it "ne demande pas de coordonnées" do
-        visit admin_organisation_user_path(organisation, relative)
-        within("#detach-responsible-modal") do
-          expect(page).to have_no_field("Adresse e-mail")
-          click_button "Dissocier du responsable"
-        end
-        expect(page).to have_content("n’est plus rattaché à Fiona LEGENDE")
-        expect(relative.reload.responsible).to be_nil
-        expect(relative.email).to eq("mimi@example.com")
-      end
-    end
-  end
 end

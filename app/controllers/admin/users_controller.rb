@@ -112,21 +112,6 @@ class Admin::UsersController < AgentAuthController
     redirect_to admin_organisation_user_path(current_organisation, @user)
   end
 
-  def detach_from_responsible
-    former_responsible = @user.responsible
-    # On ne demande des coordonnées que si le proche n’a aucun moyen de contact
-    contact_params = @user.email.blank? && @user.phone_number.blank? ? params.permit(:email, :phone_number) : {}
-
-    if @user.email.blank? && @user.phone_number.blank? && contact_params.values.all?(&:blank?)
-      flash[:error] = "Veuillez saisir une adresse e-mail ou un numéro de téléphone."
-    elsif @user.update(contact_params.to_h.merge(responsible: nil))
-      flash[:success] = "#{@user.full_name} n’est plus rattaché à #{former_responsible.full_name}."
-    else
-      flash[:error] = @user.errors.full_messages.to_sentence
-    end
-    redirect_to admin_organisation_user_path(current_organisation, @user)
-  end
-
   def destroy
     if @user.can_be_soft_deleted_from_organisation?(current_organisation)
       @user.soft_delete!(current_organisation)
