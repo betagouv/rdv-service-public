@@ -8,9 +8,7 @@ class WebhookEndpoint < ApplicationRecord
   encrypts :secret, support_unencrypted_data: true
   belongs_to :organisation
   has_one :territory, through: :organisation
-
-  # L'application OAuth qui crée le webhook_endpoint par API (pas enregistrée en base)
-  attr_accessor :oauth_application
+  belongs_to :oauth_application, optional: true
 
   # Validations
   validates :target_url, presence: true, uniqueness: { scope: :organisation_id }
