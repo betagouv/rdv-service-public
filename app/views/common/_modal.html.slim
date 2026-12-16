@@ -1,4 +1,4 @@
-/# locals: (id:, title:, body:, cancel_message:, confirm_message:, confirm_path:, confirm_form_id: nil)
+/# locals: (id:, title:, body:, cancel_message: nil, confirm_message: nil, confirm_path: nil, footer: true)
 
 dialog.fr-modal id=id role="dialog" aria-labelledby="#{id}-title" data-fr-concealing-backdrop="true"
   .fr-container.fr-container--fluid.fr-container-md
@@ -12,13 +12,10 @@ dialog.fr-modal id=id role="dialog" aria-labelledby="#{id}-title" data-fr-concea
               = title
             p
               = body || yield
-          .fr-modal__footer
-            .fr-btns-group.fr-btns-group--right.fr-btns-group--inline-reverse.fr-btns-group--inline-lg
-              - if confirm_path.present?
-                = link_to(confirm_message || "Accepter", confirm_path, class: "fr-btn fr-btn--icon-left")
-              - if confirm_form_id.present?
-                / confirm_form_id : id d'un formulaire du body, que ce bouton soumet
-                button.fr-btn type="submit" form=confirm_form_id
-                  = confirm_message || "Accepter"
-              button.fr-btn.fr-btn--icon-left.fr-btn--secondary data-dismiss="modal" type="button" aria-controls=id
-                = cancel_message || "Annuler"
+          - if footer
+            .fr-modal__footer
+              .fr-btns-group.fr-btns-group--right.fr-btns-group--inline-reverse.fr-btns-group--inline-lg
+                - if confirm_path.present?
+                  = link_to(confirm_message || "Accepter", confirm_path, class: "fr-btn fr-btn--icon-left")
+                button.fr-btn.fr-btn--icon-left.fr-btn--secondary data-dismiss="modal" type="button" aria-controls=id
+                  = cancel_message || "Annuler"

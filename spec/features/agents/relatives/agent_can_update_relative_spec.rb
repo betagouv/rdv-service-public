@@ -37,9 +37,11 @@ RSpec.describe "Agent can update a relative" do
     it "permet de choisir un autre usager de l’organisation comme responsable" do
       click_button "Changer le responsable"
       within("#change-responsible-modal") do
+        expect(page).to have_no_button("Changer le responsable")
         fill_in "Rechercher un usager par nom, e-mail ou téléphone", with: "nouvelle"
         click_button "Rechercher"
         expect(page).to have_content("NOUVELLE Nadia")
+        expect(page).to have_button("Changer le responsable")
         expect(page).to have_no_content("Nadine")
         choose "NOUVELLE Nadia", allow_label_click: true
         click_button "Changer le responsable"
