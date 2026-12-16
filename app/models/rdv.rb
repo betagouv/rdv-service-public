@@ -6,6 +6,10 @@ class Rdv < ApplicationRecord
   )
 
   include WebhookDeliverable
+  include PaperTrailMaskable
+
+  paper_trail_mask :context
+
   include Rdv::AddressConcern
   include Rdv::AuthoredConcern
   include Rdv::VisioConcern
