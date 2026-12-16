@@ -31,7 +31,9 @@ class AdminCreatesAgent
       end
 
       if @agent.valid? && @organisations.any?
-        AgentTerritorialAccessRight.find_or_create_by!(agent: @agent, territory: @organisations.first.territory)
+        @organisations.map(&:territory).uniq.each do |territory|
+          AgentTerritorialAccessRight.find_or_create_by!(agent: @agent, territory: territory)
+        end
       end
     end
 

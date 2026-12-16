@@ -92,6 +92,26 @@ class Admin::UsersController < AgentAuthController
     end
   end
 
+  def responsible_candidates
+    term = params[:term].to_s.strip
+    @candidates = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: @user.id)
+    @candidates = term.present? ? @candidates.search_by_text(term).limit(5) : User.none
+    @term = term
+  end
+
+  def change_responsible
+    new_responsible = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: @user.id).find_by(id: params[:responsible_id])
+
+    if new_responsible.nil?
+      flash[:error] = "Vous n'avez pas accès à cet usager."
+    elsif @user.update(responsible: new_responsible)
+      flash[:success] = "Le responsable de #{@user.full_name} est maintenant #{new_responsible.full_name}."
+    else
+      flash[:error] = @user.errors.full_messages.to_sentence
+    end
+    redirect_to admin_organisation_user_path(current_organisation, @user)
+  end
+
   def destroy
     if @user.can_be_soft_deleted_from_organisation?(current_organisation)
       @user.soft_delete!(current_organisation)

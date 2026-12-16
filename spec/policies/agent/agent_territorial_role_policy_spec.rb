@@ -4,7 +4,7 @@ RSpec.describe Agent::AgentTerritorialRolePolicy do
 
     context "current_agent is territorial admin and target agent has a basic role in the same territory" do
       let(:territory) { create(:territory) }
-      let(:current_agent) { create(:agent, role_in_territories: [territory]) }
+      let(:current_agent) { create(:agent, admin_in_territories: [territory]) }
       let(:organisation) { create(:organisation, territory:) }
       let(:other_agent) { create(:agent, basic_role_in_organisations: [organisation]) }
       let(:agent_territorial_role) { build(:agent_territorial_role, agent: other_agent, territory:) }
@@ -24,7 +24,7 @@ RSpec.describe Agent::AgentTerritorialRolePolicy do
 
     context "current_agent is territorial admin and target agent has a basic role in another territory" do
       let(:territory) { create(:territory) }
-      let(:current_agent) { create(:agent, role_in_territories: [territory]) }
+      let(:current_agent) { create(:agent, admin_in_territories: [territory]) }
       let(:other_territory) { create(:territory) }
       let(:organisation) { create(:organisation, territory: other_territory) }
       let(:other_agent) { create(:agent, basic_role_in_organisations: [organisation]) }

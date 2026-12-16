@@ -1,14 +1,39 @@
+// Hauteur de la barre du header avec le logo : padding haut de .navbar-dsfr (0.2rem) + hauteur du logo
+$agent-navbar-height: calc(0.2rem + #{$logo-dsfr-max-height});
+
 .content-and-left-menu-wrapper {
   display: flex;
   flex-direction: column;
 
   @include media-breakpoint-up(md) {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: $leftbar-width minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    position: relative;
+
+    > .header {
+      grid-column: 2;
+      grid-row: 1;
+
+      .navbar-dsfr {
+        min-height: $agent-navbar-height;
+      }
+    }
+
+    > .left-side-menu-wrapper {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    > .content-page {
+      grid-column: 2;
+      grid-row: 2;
+    }
   }
 }
 
 .content-page {
-  overflow: hidden;
+  overflow-x: clip;
   min-height: calc(
     100vh - 73px
   ); // 73px correspond à la taille du header, arrondie au supérieur
@@ -100,6 +125,29 @@
     }
   }
 
+  .left-side-menu__brand-wrapper {
+    align-items: center;
+    height: calc(#{$agent-navbar-height} + 1px);
+    padding-top: 0.2rem;
+    border-bottom: 1px solid $card-border-color;
+  }
+
+  .left-side-menu__brand {
+    margin-left: 1.5rem;
+    background-image: none;
+
+    &:hover {
+      background-color: rgb(246, 246, 246);
+    }
+  }
+
+  .left-side-menu__bottom {
+    position: relative;
+    margin-top: auto;
+    border-top: 1px solid $card-border-color;
+    padding: 0.5rem 0;
+  }
+
   .current-organisation {
     background-color: lighten($bg-leftbar, 10%);
     font-size: 1.25rem;
@@ -182,6 +230,14 @@
     width: 100%;
   }
 
+  .left-side-menu-wrapper {
+    border-right: none;
+  }
+
+  .left-side-menu__search {
+    margin-bottom: -1px;
+  }
+
   .left-side-menu {
     width: $leftbar-width;
     bottom: 0;
@@ -190,6 +246,17 @@
     max-height: 100vh; // pour permettre de scroller dans le menu
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  .left-side-menu-wrapper > .left-side-menu {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid $card-border-color;
+
+    > * {
+      flex-shrink: 0;
+    }
   }
 }
 
