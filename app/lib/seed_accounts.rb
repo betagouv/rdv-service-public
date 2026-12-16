@@ -21,11 +21,7 @@ class SeedAccounts
   end
 
   def self.yaml_config
-    if Rails.env.development?
-      # Pas de mémoïsation en dev : on veut voir les changements du YAML sans redémarrer le serveur
-      YAML.load_file(PATH, symbolize_names: true)
-    else
-      @yaml_config ||= YAML.load_file(PATH, symbolize_names: true)
-    end
+    # Pas de mémoïsation pour que les changements soient instantanés en dev, pas d'impact significatif
+    YAML.load_file(PATH, symbolize_names: true)
   end
 end
