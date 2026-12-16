@@ -25,6 +25,23 @@ RSpec.describe AdminCreatesAgent do
     end
   end
 
+  context "when adding an agent to organisations in several territories" do
+    it "crée un droit d'accès territorial par territoire d'organisation" do
+      organisation1 = create(:organisation)
+      organisation2 = create(:organisation)
+      admin = create(:agent, admin_role_in_organisations: [organisation1])
+
+      agent = described_class.new(
+        agent_params: { email: "nouvel-agent@example.com" },
+        current_agent: admin,
+        organisations: [organisation1, organisation2],
+        access_level: :basic
+      ).call
+
+      expect(agent.agent_territorial_access_rights.map(&:territory)).to contain_exactly(organisation1.territory, organisation2.territory)
+    end
+  end
+
   context "lors de l'invitation d'un nouvel agent en tant qu'admin d'une organisation avec beaucoup de RDVs" do
     before { stub_const("AgentSensitiveAccountCalculator::SENSITIVE_RDV_THRESHOLD", 2) }
 
