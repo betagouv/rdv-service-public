@@ -36,7 +36,7 @@ RSpec.describe "Réservation en ligne pour un motif en particulier" do
 
     expect(page).to have_content "Instructions à accepter avant la prise de rendez-vous\nNon renseigné"
     expect(page).to have_content "Instructions à afficher après la prise de rendez-vous\nNon renseigné"
-    expect(page).to have_content "Message d’avertissement en cas d’annulation\nNon renseigné"
+    expect(page).to have_content(/Message d’avertissement en cas d’annulation.*\nNon renseigné/)
 
     visit edit_instructions_admin_organisation_online_booking_motif_path(organisation, motif)
     fill_in :motif_restriction_for_rdv, with: "Rendez-vous réservé aux usagers élibibles"
