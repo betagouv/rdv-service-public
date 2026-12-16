@@ -41,7 +41,7 @@ RSpec.describe Agents::PagesController, type: :controller do
       context "mais que l’agent est déjà admin territorial d’un espace" do
         # ce cas peut arriver si un agent self-onboardé supprime l'orga qu'il vient de créer
         let(:territory) { create(:territory) }
-        let(:agent) { create(:agent, role_in_territories: [territory]) }
+        let(:agent) { create(:agent, admin_in_territories: [territory]) }
 
         it "redirige vers la liste des organisations de cet espace" do
           get :home
