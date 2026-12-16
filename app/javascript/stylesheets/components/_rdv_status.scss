@@ -17,6 +17,22 @@ a.rdv-status {
   vertical-align: middle;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
+}
+
+.rdv-status-dropdown-menu {
+  width: 30rem;
+  max-width: calc(100vw - 2rem);
+
+  .dropdown-item:hover,
+  .dropdown-item:focus {
+    background-color: var(--background-overlap-grey-hover);
+  }
+
+  .dropdown-item:active {
+    color: var(--text-default-grey);
+    background-color: var(--background-overlap-grey-active);
+  }
 }
 
 $status_colors: (
