@@ -118,8 +118,9 @@ RSpec.describe RdvInvitation do
   describe "#generate_webhook_payload" do
     it "renvoie le motif, le lieu, l'agent qui invite et l'usager" do
       rdv_invitation.save!
+      webhook_endpoint = create(:webhook_endpoint, :bypassing_host_validation, organisation:)
 
-      payload = JSON.parse(rdv_invitation.generate_webhook_payload(:created, event_occurred_at: Time.zone.now))
+      payload = JSON.parse(rdv_invitation.generate_webhook_payload(:created, event_occurred_at: Time.zone.now, webhook_endpoint:))
 
       expect(payload["data"]).to include(
         "id" => rdv_invitation.id,

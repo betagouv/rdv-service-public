@@ -39,7 +39,11 @@ class WebhookEndpoint < ApplicationRecord
   end
 
   def trigger_for(record)
-    WebhookJob.set(queue: :latency_whenever).perform_later(record.generate_webhook_payload(:created, event_occurred_at: Time.zone.now), id)
+    WebhookJob.set(queue: :latency_whenever).perform_later(record.generate_webhook_payload(:created, event_occurred_at: Time.zone.now, webhook_endpoint: self), id)
+  end
+
+  def blueprint_options
+    { include_all_associations: true, oauth_application_id: }
   end
 
   def partially_hidden_secret
