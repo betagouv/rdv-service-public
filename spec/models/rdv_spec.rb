@@ -818,21 +818,30 @@ RSpec.describe Rdv, type: :model do
     end
   end
 
-  specify "les versions papertrail ne stockent pas la valeur du contexte mais tracent qu'il a été modifié" do
+  specify "les versions papertrail tracent le contexte modifié sans stocker sa valeur" do
     rdv = create(:rdv, context: "contexte sensible initial")
-    rdv.update!(context: "contexte sensible modifié")
-    expect(rdv.versions.count).to eq 2
+    create_version = rdv.versions.where(event: "create").first
+    expect(create_version.object_changes["context"]).to eq([nil, "[masqué]"])
 
-    create_version, update_version = rdv.versions.order(:id)
+    # modifier uniquement le contexte crée bien une version
+    expect { rdv.update!(context: "contexte sensible modifié") }
+      .to change { rdv.versions.count }.by(1)
+    update_version = rdv.versions.order(:id).last
+    expect(update_version.object_changes["context"]).to eq(%w[[masqué] [masqué]])
+
+    # vider le contexte laisse la valeur vide telle quelle, comme par défaut
+    rdv.update!(context: nil)
+    expect(rdv.versions.order(:id).last.object_changes["context"]).to eq(["[masqué]", nil])
+
     [create_version, update_version].each do |version|
-      expect(version.object_changes || {}).not_to have_key("context")
+      expect(version.object_changes.to_s).not_to include("contexte sensible")
       expect(version.object.to_s).not_to include("contexte sensible")
+      expect(version.virtual_attributes).not_to have_key("context_updated")
     end
+    expect(update_version.object["context"]).to eq("[masqué]")
 
-    expect(create_version.virtual_attributes["context_updated"]).to be true
-    expect(update_version.virtual_attributes["context_updated"]).to be true
-
+    # un changement qui ne touche pas le contexte n'a pas de clé context dans object_changes
     rdv.update!(status: "seen")
-    expect(rdv.versions.last.virtual_attributes["context_updated"]).to be false
+    expect(rdv.versions.order(:id).last.object_changes).not_to have_key("context")
   end
 end
