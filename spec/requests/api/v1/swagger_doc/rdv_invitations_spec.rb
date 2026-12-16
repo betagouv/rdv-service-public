@@ -22,11 +22,14 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
       description "Renvoie toutes les invitations à prendre rendez-vous accessibles à l'agent·e authentifié·e, de manière paginée"
 
       response 200, "Renvoie des invitations" do
-        let!(:rdv_invitation) { create(:rdv_invitation, motif:, lieu: create(:lieu, organisation:), inviting_agent: agent) }
+        let!(:rdv_invitation) { create(:rdv_invitation, motif:, lieu: create(:lieu, organisation:), inviting_agent: agent, user:) }
+        let(:user) { create(:user) }
         let(:motif) { create(:motif, organisation:) }
         let!(:agent) { create(:agent, basic_role_in_organisations: [organisation]) }
         let!(:organisation) { create(:organisation) }
         let(:include_param) { "inviting_agent" }
+
+        before { create(:external_reference, item: user, oauth_application: oauth_token.application, external_id: "123AB") }
 
         schema({
                  type: "object",

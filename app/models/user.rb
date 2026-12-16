@@ -163,6 +163,12 @@ class User < ApplicationRecord
     rdv.participations.to_a.find { |participation| participation.user_id.in?(self_and_relatives_and_responsible.map(&:id)) }
   end
 
+  def external_id_for(oauth_application_id)
+    return if oauth_application_id.nil?
+
+    external_references.find { _1.oauth_application_id == oauth_application_id }&.external_id
+  end
+
   def upcoming_rdvs_for_self_or_relatives
     Rdv.not_cancelled.future.joins(:users).where(users: self_and_relatives)
   end

@@ -116,9 +116,17 @@ RSpec.describe RdvInvitation do
   end
 
   describe "#generate_webhook_payload" do
-    it "renvoie le motif, le lieu, l'agent qui invite et l'usager" do
+    let(:oauth_application) { create(:oauth_application) }
+    let(:other_oauth_application) { create(:oauth_application) }
+
+    before do
       rdv_invitation.save!
-      webhook_endpoint = create(:webhook_endpoint, :bypassing_host_validation, organisation:)
+      create(:external_reference, item: user, oauth_application:, external_id: "EMPLOIS-1")
+      create(:external_reference, item: user, oauth_application: other_oauth_application, external_id: "AUTRE-1")
+    end
+
+    it "renvoie le motif, le lieu, l'agent qui invite et l'usager avec sa référence externe pour l'application de l'endpoint" do
+      webhook_endpoint = create(:webhook_endpoint, :bypassing_host_validation, organisation:, oauth_application:)
 
       payload = JSON.parse(rdv_invitation.generate_webhook_payload(:created, event_occurred_at: Time.zone.now, webhook_endpoint:))
 
@@ -127,8 +135,16 @@ RSpec.describe RdvInvitation do
         "motif" => include("id" => motif.id),
         "lieu" => include("id" => lieu.id),
         "inviting_agent" => include("id" => agent.id),
-        "user" => { "id" => user.id }
+        "user" => { "id" => user.id, "external_id" => "EMPLOIS-1" }
       )
+    end
+
+    it "ne renvoie pas de référence externe à un endpoint sans application" do
+      webhook_endpoint = create(:webhook_endpoint, :bypassing_host_validation, organisation:)
+
+      payload = JSON.parse(rdv_invitation.generate_webhook_payload(:created, event_occurred_at: Time.zone.now, webhook_endpoint:))
+
+      expect(payload["data"]["user"]).to eq("id" => user.id, "external_id" => nil)
     end
   end
 end

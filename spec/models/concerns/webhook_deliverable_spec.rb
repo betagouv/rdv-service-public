@@ -137,6 +137,43 @@ RSpec.describe WebhookDeliverable, type: :concern do
         end.not_to have_enqueued_job(WebhookJob).with(json_payload_with_meta("model", "User"), webhook_endpoint.id)
       end
     end
+
+    context "when two webhook endpoints belong to two OAuth applications" do
+      let(:oauth_application) { create(:oauth_application) }
+      let(:other_oauth_application) { create(:oauth_application) }
+      let!(:webhook_endpoint_of_oauth_application) do
+        create(:webhook_endpoint, :bypassing_host_validation, organisation:, oauth_application:, subscriptions: %w[rdv_invitation],
+                                                              target_url: "https://emplois.example.com/webhooks")
+      end
+      let!(:webhook_endpoint_of_other_oauth_application) do
+        create(:webhook_endpoint, :bypassing_host_validation, organisation:, oauth_application: other_oauth_application, subscriptions: %w[rdv_invitation],
+                                                              target_url: "https://autre.example.com/webhooks")
+      end
+      let!(:rdv_invitation) { create(:rdv_invitation, motif: create(:motif, organisation:), user:) }
+
+      before do
+        create(:external_reference, item: user, oauth_application:, external_id: "EMPLOIS-1")
+        create(:external_reference, item: user, oauth_application: other_oauth_application, external_id: "AUTRE-1")
+      end
+
+      it "sends each endpoint the user's external id for its own application on deletion" do
+        user_sent_to_oauth_application = nil
+        stub_request(:post, "https://emplois.example.com/webhooks").to_return do |request|
+          user_sent_to_oauth_application = JSON.parse(request.body)["data"]["user"]
+          { status: 200 }
+        end
+        user_sent_to_other_oauth_application = nil
+        stub_request(:post, "https://autre.example.com/webhooks").to_return do |request|
+          user_sent_to_other_oauth_application = JSON.parse(request.body)["data"]["user"]
+          { status: 200 }
+        end
+
+        perform_enqueued_jobs(only: WebhookJob) { rdv_invitation.reload.destroy }
+
+        expect(user_sent_to_oauth_application).to eq("id" => user.id, "external_id" => "EMPLOIS-1")
+        expect(user_sent_to_other_oauth_application).to eq("id" => user.id, "external_id" => "AUTRE-1")
+      end
+    end
   end
 
   it "envoie event_occurred_at à l'heure de la modification et payload_computed_at à l'heure d'exécution du job" do
