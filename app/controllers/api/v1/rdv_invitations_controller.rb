@@ -1,6 +1,4 @@
 class Api::V1::RdvInvitationsController < Api::V1::AgentAuthBaseController
-  before_action :normalize_include_param, only: %i[index]
-
   def index
     rdv_invitations = policy_scope(RdvInvitation, policy_scope_class: Agent::RdvInvitationPolicy::Scope)
       .includes(:inviting_agent, :lieu, motif: :motif_category, user: :external_references)
