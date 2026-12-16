@@ -413,6 +413,8 @@ Rails.application.routes.draw do
       resources :users do
         member do
           get :link_to_organisation
+          get :responsible_candidates
+          patch :change_responsible
         end
         collection do
           get :search
