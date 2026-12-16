@@ -36,10 +36,12 @@ RSpec.describe "Réservation en ligne pour un motif en particulier" do
 
     expect(page).to have_content "Instructions à accepter avant la prise de rendez-vous\nNon renseigné"
     expect(page).to have_content "Instructions à afficher après la prise de rendez-vous\nNon renseigné"
+    expect(page).to have_content "Message d’avertissement en cas d’annulation\nNon renseigné"
 
     visit edit_instructions_admin_organisation_online_booking_motif_path(organisation, motif)
     fill_in :motif_restriction_for_rdv, with: "Rendez-vous réservé aux usagers élibibles"
     fill_in :motif_instruction_for_rdv, with: "Pensez à prendre un justificatif de domicile"
+    fill_in :motif_custom_cancel_warning_message, with: "L’annulation peut entraîner la suspension de vos droits"
 
     click_on "Enregistrer"
     expect(page).to have_content("Les consignes pour les usagers ont été mises à jour.")
@@ -47,6 +49,8 @@ RSpec.describe "Réservation en ligne pour un motif en particulier" do
     expect(page).to have_content "Rendez-vous réservé aux usagers élibibles"
 
     expect(page).to have_content "Pensez à prendre un justificatif de domicile"
+
+    expect(page).to have_content "L’annulation peut entraîner la suspension de vos droits"
   end
 
   context "quand il n'y a pas de disponibilités" do

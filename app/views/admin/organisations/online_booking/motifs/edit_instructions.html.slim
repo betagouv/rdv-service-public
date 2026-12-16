@@ -12,7 +12,7 @@
         = form_for @motif, url: update_instructions_admin_organisation_online_booking_motif_path(current_organisation, @motif), builder: Dsfr::FormBuilder do |f|
           = render "model_errors", model: @motif, f: f
 
-          span.fr-hint-text Vous pouvez paramétrer des messages par défaut, qui s’afficheront avant la prise de rendez-vous et/ou après la confirmation du rendez-vous
+          span.fr-hint-text Vous pouvez paramétrer des messages par défaut, qui s’afficheront avant la prise de rendez-vous, après la confirmation du rendez-vous, et/ou en cas d’annulation du rendez-vous
 
           .fr-fieldset__element.fr-mt-2w.fr-px-0
             = f.dsfr_text_area :restriction_for_rdv,
@@ -26,6 +26,12 @@
                     placeholder: "Laissez vide si vous ne souhaitez pas donner d’instruction.",
                     rows: 5,
                     hint: link_to("Voir un exemple", image_path("motif_form/instruction_for_rdv.png"), target: "_blank")
+          .fr-fieldset__element.fr-mt-4w.fr-px-0
+            = f.dsfr_text_area :custom_cancel_warning_message,
+                    label: sanitize("Message d’avertissement <strong>en cas d’annulation</strong>"),
+                    placeholder: "Laissez vide si vous ne souhaitez pas afficher de message d’avertissement.",
+                    rows: 5,
+                    hint: link_to("Voir un exemple", image_path("motif_form/custom_cancel_warning_message.png"), target: "_blank")
 
           .d-flex.rdv-justify-content-space-between
             = link_to("Annuler", admin_organisation_online_booking_motif_path(current_organisation, @motif), class: "fr-btn fr-btn--tertiary-no-outline")
