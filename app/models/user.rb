@@ -164,9 +164,7 @@ class User < ApplicationRecord
   end
 
   def external_id_for(oauth_application_id)
-    return if oauth_application_id.nil?
-
-    external_references.find { _1.oauth_application_id == oauth_application_id }&.external_id
+    external_references.find_by(oauth_application_id:)&.external_id
   end
 
   def upcoming_rdvs_for_self_or_relatives
