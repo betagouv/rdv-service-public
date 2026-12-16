@@ -137,5 +137,9 @@ Rails.application.configure do
       cron: "every day at 04:20 Europe/Paris",
       class: "CronJob::DestroyExpiredAgentTrustedDevicesJob",
     },
+    delete_expired_rdv_contexts: {
+      cron: "every day at 04:40 Europe/Paris",
+      class: "CronJob::DeleteExpiredRdvContexts",
+    },
   }
 end

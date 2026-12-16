@@ -156,6 +156,7 @@ tables:
       - users_count
       - status
       - minutes_after_rdv
+      - context_deleted_at
 
   - table_name: receipts
     anonymized_column_names:
@@ -324,6 +325,7 @@ tables:
       - operator_id
       - public_stats
       - siret
+      - context_deletion_delay_in_months
 
   # Tables sans données personnelles
   - table_name: agent_territorial_roles

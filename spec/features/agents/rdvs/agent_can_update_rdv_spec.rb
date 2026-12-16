@@ -220,6 +220,11 @@ RSpec.describe "Agent can update a RDV", js: true do
         expect(page).to have_content("Le rendez-vous a été modifié.")
         expect(rdv.reload.context).to eq("Besoin d'aide pour la déclaration d'impôts")
       end
+
+      it "affiche le délai de suppression automatique dans le formulaire" do
+        visit edit_admin_organisation_rdv_path(organisation, rdv)
+        expect(page).to have_content("sera supprimé automatiquement 3 mois après le RDV")
+      end
     end
 
     context "l’option de contexte n’est pas activée" do

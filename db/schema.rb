@@ -779,6 +779,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
     t.string "created_by_type", null: false
     t.string "visio_url_custom"
     t.integer "minutes_after_rdv", default: 0, null: false
+    t.datetime "context_deleted_at", comment: "Date à laquelle le champ contexte a été supprimé automatiquement"
     t.index "tsrange(starts_at, ends_at, '[)'::text)", name: "index_rdvs_on_tsrange_starts_at_ends_at", using: :gist
     t.index ["created_by_type", "created_by_id"], name: "index_rdvs_on_created_by_type_and_created_by_id"
     t.index ["ends_at"], name: "index_rdvs_on_ends_at"
@@ -894,7 +895,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
     t.boolean "enable_logement_field", default: false
     t.boolean "enable_case_number", default: false
     t.boolean "enable_address_details", default: false
-    t.boolean "enable_context_field", default: false
+    t.boolean "enable_context_field", default: true
     t.boolean "enable_waiting_room_mail_field", default: false
     t.boolean "enable_waiting_room_color_field", default: false
     t.boolean "visible_users_throughout_the_territory", default: false
@@ -906,6 +907,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
     t.boolean "public_stats", default: true, null: false
     t.string "siret"
     t.boolean "force_2fa_for_agents", default: false, null: false, comment: "Impose la double authentification à la connexion pour tous les agents de l'espace (cf. AgentSensitiveAccountCalculator)"
+    t.integer "context_deletion_delay_in_months", default: 3, null: false, comment: "Délai en mois après le début du RDV avant suppression automatique du contexte"
     t.index ["departement_number"], name: "index_territories_on_departement_number", where: "((departement_number)::text <> ''::text)"
     t.index ["operator_id"], name: "index_territories_on_operator_id"
   end

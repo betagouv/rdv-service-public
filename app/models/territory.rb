@@ -10,6 +10,17 @@ class Territory < ApplicationRecord
   ].freeze
   CN_DEPARTEMENT_NUMBER = "CN".freeze
 
+  # Délais de suppression automatique du contexte proposés dans la configuration de l'espace (en mois), avec leur libellé
+  RDV_CONTEXT_DELETION_DELAY_LABELS = {
+    0 => "immédiatement après le RDV",
+    1 => "1 mois après le RDV",
+    2 => "2 mois après le RDV",
+    3 => "3 mois après le RDV",
+    6 => "6 mois après le RDV",
+    12 => "1 an après le RDV",
+    24 => "2 ans après le RDV",
+  }.freeze
+
   # Attributes
   auto_strip_attributes :name
 
@@ -48,6 +59,7 @@ class Territory < ApplicationRecord
   # Validations
   validates :departement_number, length: { maximum: 3 }, if: -> { departement_number.present? }
   validates :siret, format: { with: /\A\d{14}\z/, message: "doit contenir exactement 14 chiffres" }, allow_blank: true
+  validates :context_deletion_delay_in_months, inclusion: { in: RDV_CONTEXT_DELETION_DELAY_LABELS.keys }
 
   validate do
     if name_changed? && name_was.in?(SPECIAL_NAMES)

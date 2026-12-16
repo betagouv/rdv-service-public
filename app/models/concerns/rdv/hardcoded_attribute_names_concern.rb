@@ -24,6 +24,7 @@ module Rdv::HardcodedAttributeNamesConcern
     created_by_type
     visio_url_custom
     minutes_after_rdv
+    context_deleted_at
   ].freeze
 
   class_methods do

@@ -204,4 +204,22 @@ RSpec.describe "Agent can see RDV details correctly" do
       end
     end
   end
+
+  specify "affiche le contexte et son délai de suppression automatique" do
+    user = create(:user, organisations: [organisation])
+    motif = create(:motif, name: "Renseignements", organisation:)
+    rdv = create(:rdv, agents: [agent], users: [user], motif:, organisation:, starts_at:, context: "Petites infos perso")
+
+    visit admin_organisation_rdv_path(organisation, rdv)
+    expect(page).to have_content("Petites infos perso")
+    expect(page).to have_content("Ce contexte sera supprimé automatiquement 3 mois après le RDV")
+  end
+
+  specify "affiche la date de suppression quand le contexte a déjà été supprimé automatiquement" do
+    user = create(:user, organisations: [organisation])
+    motif = create(:motif, name: "Renseignements", organisation:)
+    rdv = create(:rdv, agents: [agent], users: [user], motif:, organisation:, starts_at:, context_deleted_at: Time.zone.local(2022, 4, 5))
+    visit admin_organisation_rdv_path(organisation, rdv)
+    expect(page).to have_content("Le contexte de ce RDV a été supprimé automatiquement le 5 avril 2022")
+  end
 end

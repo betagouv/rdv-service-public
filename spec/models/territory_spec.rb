@@ -3,6 +3,18 @@ RSpec.describe Territory, type: :model do
     expect(build(:territory)).to be_valid
   end
 
+  describe "champ contexte" do
+    it "a un délai de suppression du contexte de 3 mois par défaut" do
+      expect(create(:territory).context_deletion_delay_in_months).to eq(3)
+    end
+
+    it "n'accepte comme délai qu'une valeur de la liste proposée" do
+      expect(build(:territory, context_deletion_delay_in_months: 5)).to be_invalid
+      expect(build(:territory, context_deletion_delay_in_months: 100)).to be_invalid
+      expect(build(:territory, context_deletion_delay_in_months: 24)).to be_valid
+    end
+  end
+
   describe "recalcul des comptes sensibles" do
     let(:territory) { create(:territory) }
 
