@@ -137,5 +137,9 @@ Rails.application.configure do
       cron: "every day at 04:20 Europe/Paris",
       class: "CronJob::DestroyExpiredAgentTrustedDevicesJob",
     },
+    sanity_check_agent_territorial_access_rights: {
+      cron: "every day at 06:15 Europe/Paris",
+      class: "CronJob::SanityCheckAgentTerritorialAccessRightsJob",
+    },
   }
 end
