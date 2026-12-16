@@ -80,10 +80,9 @@ ruby:
                 = f.search_field :term, class: "fr-input", autocomplete: "off"
               .fr-col-auto
                 = f.submit "Rechercher", class: "fr-btn fr-btn--secondary"
-          = form_with url: change_responsible_admin_organisation_user_path(current_organisation, @user), method: :patch do |f|
+          = form_with url: change_responsible_admin_organisation_user_path(current_organisation, @user), method: :patch, id: "change-responsible-form" do |f|
             = turbo_frame_tag "responsible-candidates"
-            = f.submit "Changer le responsable", class: "fr-btn fr-mt-2w"
-        = render "common/modal", id: "change-responsible-modal", title: "Changer le responsable", body: change_form, cancel_message: "Annuler", confirm_message: nil, confirm_path: nil
+        = render "common/modal", id: "change-responsible-modal", title: "Changer le responsable", body: change_form, cancel_message: "Annuler", confirm_message: "Changer le responsable", confirm_path: nil, confirm_form_id: "change-responsible-form"
 
       .card
         .card-header Agents référents du responsable
