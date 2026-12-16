@@ -34,6 +34,8 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: ENV["HOST"].sub(%r{^https?://}, "") }
   config.action_mailer.perform_deliveries = true
   config.action_mailer.raise_delivery_errors = true
+  # Possibilité d’utiliser un outil tel que : https://github.com/axllent/mailpit
+  # ou tout autre serveur SMTP. À défaut, les emails sont envoyés à Letter Opener
   if ENV["DEVELOPMENT_SMTP_HOST"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.smtp_settings = {
