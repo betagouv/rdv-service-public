@@ -435,6 +435,10 @@ $bg-leftbar: white;
 // Leftbar width
 $leftbar-width: 250px;
 
+// Logo du header agent : les SVG des logos font 40px de haut, plus le padding
+$logo-dsfr-padding: 0.3rem;
+$logo-dsfr-max-height: calc(40px + 2 * #{$logo-dsfr-padding});
+
 //Menu item colors (Default-dark)
 $menu-item: #161616;
 $menu-item-hover: lighten($menu-item, 5%);

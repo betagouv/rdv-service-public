@@ -1,5 +1,5 @@
-// Hauteur de la barre du header avec le logo : padding (0.2rem) + logo (40px) + padding du logo (2 × 0.3rem)
-$agent-navbar-height: calc(40px + 0.8rem);
+// Hauteur de la barre du header avec le logo : padding haut de .navbar-dsfr (0.2rem) + hauteur du logo
+$agent-navbar-height: calc(0.2rem + #{$logo-dsfr-max-height});
 
 .content-and-left-menu-wrapper {
   display: flex;
