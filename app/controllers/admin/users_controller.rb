@@ -103,7 +103,7 @@ class Admin::UsersController < AgentAuthController
     new_responsible = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: @user.id).find_by(id: params[:responsible_id])
 
     if new_responsible.nil?
-      flash[:error] = "Vous n'avez pas accès à ce usager."
+      flash[:error] = "Vous n'avez pas accès à cet usager."
     elsif @user.update(responsible: new_responsible)
       flash[:success] = "Le responsable de #{@user.full_name} est maintenant #{new_responsible.full_name}."
     else
