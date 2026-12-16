@@ -20,7 +20,12 @@ class WebhookJob < ApplicationJob
   def perform(*args, **kwargs)
     if kwargs[:record]
       webhook_endpoint = WebhookEndpoint.find(kwargs[:webhook_endpoint_id])
-      payload = kwargs[:record].generate_webhook_payload(kwargs[:action], event_occurred_at: kwargs[:event_occurred_at], webhook_endpoint:)
+
+      payload = kwargs[:record].generate_webhook_payload(
+        kwargs[:action],
+        event_occurred_at: kwargs[:event_occurred_at],
+        webhook_endpoint:
+      )
     else
       payload, webhook_endpoint_id = args
       webhook_endpoint = WebhookEndpoint.find(webhook_endpoint_id)

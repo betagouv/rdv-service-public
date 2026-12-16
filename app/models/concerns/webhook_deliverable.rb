@@ -14,7 +14,7 @@ module WebhookDeliverable
       timestamp: event_occurred_at, # champ déprécié
     }
     blueprint_class = "#{self.class.name}Blueprint".constantize
-    blueprint_class.render(self, root: :data, meta:, **webhook_endpoint.blueprint_options)
+    blueprint_class.render(self, root: :data, meta:, oauth_application_id: webhook_endpoint.oauth_application_id)
   end
 
   def enqueue_webhook_job(action)
