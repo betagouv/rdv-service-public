@@ -1,11 +1,13 @@
 class RdvInvitationBlueprint < Blueprinter::Base
-  include ConditionalAssociations
-
   identifier :id
 
   fields :cancelled, :rdv_id, :created_at, :updated_at
 
-  conditional_association(:motif, MotifBlueprint, included_by_default: false)
-  conditional_association(:lieu, LieuBlueprint, included_by_default: false)
-  conditional_association(:inviting_agent, AgentBlueprint, included_by_default: false)
+  association :motif, blueprint: MotifBlueprint
+  association :lieu, blueprint: LieuBlueprint
+  association :inviting_agent, blueprint: AgentBlueprint
+
+  field :user do |rdv_invitation, options|
+    { id: rdv_invitation.user_id, external_id: rdv_invitation.user.external_id_for(options[:oauth_application_id]) }
+  end
 end
