@@ -1032,6 +1032,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
     t.json "virtual_attributes"
     t.jsonb "object"
     t.jsonb "object_changes"
+    t.index ["item_type", "id"], name: "index_versions_on_item_type_and_id_where_destroy", where: "((event)::text = 'destroy'::text)"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
