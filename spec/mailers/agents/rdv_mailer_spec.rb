@@ -105,21 +105,47 @@ RSpec.describe Agents::RdvMailer, type: :mailer do
     end
   end
 
-  describe "#participation_cancelled" do
+  describe "notifications de participation à un RDV collectif" do
     let(:now) { Time.zone.parse("2025-11-10 10:30") }
     let!(:organisation) { create(:organisation) }
     let!(:agent_author) { create(:agent, organisations: [organisation], first_name: "Paola", last_name: "NORI") }
     let!(:agent) { create(:agent, organisations: [organisation]) }
-    let!(:rdv) { create(:rdv, :collectif, :without_users, organisation:, starts_at: now + 3.days) }
+    let!(:rdv) { create(:rdv, :collectif, :without_users, organisation:, agents: [agent], starts_at: now + 3.days) }
     let!(:user) { create(:user, organisations: [organisation], first_name: "Marcia", last_name: "LOPEZ") }
     let!(:participation) { create(:participation, user:, rdv:) }
 
     before { travel_to(now) }
 
-    specify do
-      mail = described_class.with(agent:, participation:, author: agent_author).participation_cancelled
-      expect(mail.subject).to eq("Participation au RDV collectif du 13 nov. annulée sur votre agenda RDV Service Public")
-      expect(mail.html_part.body.to_s).to include("La participation de Marcia LOPEZ au RDV collectif le jeudi 13/11 à 10h30 a été annulée par Paola NORI")
+    it "joint le calendrier à la création du RDV collectif lui-même" do
+      mail = described_class.with(agent:, rdv:).rdv_created
+
+      expect(mail.all_parts.map(&:mime_type)).to include("application/ics", "text/calendar")
     end
+
+    it "notifie l’agent d’une nouvelle participation sans joindre de calendrier" do
+      mail = described_class.with(agent:, participation:).participation_created
+
+      expect(mail.to).to eq([agent.email])
+      expect(mail.subject).to eq("Nouvelle participation au RDV collectif du 13 nov. sur votre agenda RDV Service Public")
+      expect(mail.all_parts.map(&:mime_type)).not_to include("application/ics", "text/calendar")
+      expect(mail.body.decoded).to include("La participation de Marcia LOPEZ au RDV collectif qui aura lieu le 13 nov. vient d’être ajoutée.")
+    end
+
+    it "notifie l’agent d’une annulation de participation sans joindre de calendrier" do
+      mail = described_class.with(agent:, participation:, author: agent_author).participation_cancelled
+
+      expect(mail.to).to eq([agent.email])
+      expect(mail.subject).to eq("Participation au RDV collectif du 13 nov. annulée sur votre agenda RDV Service Public")
+      expect(mail.all_parts.map(&:mime_type)).not_to include("application/ics", "text/calendar")
+      expect(mail.body.decoded).to include("La participation de Marcia LOPEZ au RDV collectif le jeudi 13/11 à 10h30 a été annulée par Paola NORI")
+    end
+  end
+
+  it "conserve l’invitation lors de l’annulation d’une participation à un RDV individuel" do
+    rdv = create(:rdv, :excused)
+    agent = rdv.agents.first
+    mail = described_class.with(agent:, participation: rdv.participations.first, author: agent).participation_cancelled
+
+    expect(mail.all_parts.map(&:mime_type)).to include("application/ics", "text/calendar")
   end
 end
