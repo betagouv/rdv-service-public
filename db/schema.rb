@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1019,6 +1019,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.json "virtual_attributes"
     t.jsonb "object"
     t.jsonb "object_changes"
+    t.index ["item_type", "id"], name: "index_versions_on_item_type_and_id_where_destroy", where: "((event)::text = 'destroy'::text)"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
