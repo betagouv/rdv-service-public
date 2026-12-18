@@ -1,4 +1,4 @@
-RSpec.describe "Agent can update a relative" do
+RSpec.describe "Agent can update a proche" do
   let!(:organisation) { create(:organisation, territory: territory) }
   let(:territory) do
     create(:territory, enable_birth_date_field: true)
@@ -8,13 +8,13 @@ RSpec.describe "Agent can update a relative" do
     create(:user, first_name: "Fiona", last_name: "LEGENDE", email: "jean@legende.com", organisations: [organisation])
   end
 
-  let!(:relative) do
+  let!(:proche) do
     create(:user, :relative, responsible: user, first_name: "Mimi", last_name: "LEGENDE")
   end
 
   before do
     login_as(agent, scope: :agent)
-    visit edit_admin_organisation_user_path(organisation, relative)
+    visit edit_admin_organisation_user_path(organisation, proche)
   end
 
   it "works" do
@@ -32,7 +32,7 @@ RSpec.describe "Agent can update a relative" do
     let!(:new_responsible) { create(:user, first_name: "Nadia", last_name: "NOUVELLE", organisations: [organisation]) }
     let!(:other_organisation_user) { create(:user, first_name: "Nadine", last_name: "NOUVELLE-AILLEURS") }
 
-    before { visit admin_organisation_user_path(organisation, relative) }
+    before { visit admin_organisation_user_path(organisation, proche) }
 
     it "permet de choisir un autre usager de l’organisation comme responsable" do
       click_button "Changer le responsable"
@@ -48,7 +48,49 @@ RSpec.describe "Agent can update a relative" do
       end
 
       expect(page).to have_content("Le responsable de Mimi LEGENDE est maintenant Nadia NOUVELLE")
-      expect(relative.reload.responsible).to eq(new_responsible)
+      expect(proche.reload.responsible).to eq(new_responsible)
+    end
+  end
+
+  describe "détacher du responsable" do
+    before do
+      visit admin_organisation_user_path(organisation, proche)
+    end
+
+    it "demande au moins un e-mail ou un téléphone puis détache le proche" do
+      proche.update!(email: nil, phone_number: nil)
+      visit admin_organisation_user_path(organisation, proche)
+      within("#detach-responsible-modal") do
+        expect(page).to have_content("Ce proche n'a actuellement aucun moyen de contact : les notifications sont envoyées au responsable Fiona LEGENDE")
+        expect(page).to have_no_button("Annuler")
+        click_button "Détacher du responsable"
+      end
+      expect(page).to have_content("Veuillez saisir une adresse e-mail ou un numéro de téléphone.")
+      expect(proche.reload.responsible).to eq(user)
+
+      within("#detach-responsible-modal") do
+        fill_in "Adresse e-mail", with: "mimi@example.com"
+        click_button "Détacher du responsable"
+      end
+      expect(page).to have_content("Mimi LEGENDE n’est plus rattaché à Fiona LEGENDE")
+      expect(proche.reload.responsible).to be_nil
+      expect(proche.email).to eq("mimi@example.com")
+    end
+
+    it "pré-remplit les champs quand le proche a déjà des coordonnées, et permet de les corriger" do
+      proche.update!(email: "mimi@example.com")
+      visit admin_organisation_user_path(organisation, proche)
+
+      within("#detach-responsible-modal") do
+        expect(page).to have_content("Ce proche dispose déjà de coordonnées")
+        expect(page).to have_field("Adresse e-mail", with: "mimi@example.com")
+        fill_in "Adresse e-mail", with: "mimi.corrige@example.com"
+        click_button "Détacher du responsable"
+      end
+
+      expect(page).to have_content("Mimi LEGENDE n’est plus rattaché à Fiona LEGENDE")
+      expect(proche.reload.responsible).to be_nil
+      expect(proche.email).to eq("mimi.corrige@example.com")
     end
   end
 end
