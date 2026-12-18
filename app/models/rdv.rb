@@ -76,6 +76,9 @@ class Rdv < ApplicationRecord
   validates :status, inclusion: { in: COLLECTIVE_RDV_STATUSES }, if: :collectif?
   validate :validate_motif_organisation
 
+  # Agent à l'origine de la suppression, à renseigner avant destroy (voir DeletedRdv)
+  attr_accessor :deleted_by_agent
+
   # Hooks
   after_save :associate_users_with_organisation
   after_commit :update_agents_unknown_past_rdv_count, if: -> { past? }
@@ -94,6 +97,9 @@ class Rdv < ApplicationRecord
   end
 
   before_destroy(prepend: true) { @agent_ids_before_change = agent_ids }
+  # Doit être fait avant la suppression des participations et des agents_rdvs.
+  # Dans la même transaction que le destroy : si la suppression échoue, la trace est annulée aussi.
+  before_destroy(prepend: true) { DeletedRdv.create_from_rdv!(self) }
   before_save { @agent_ids_before_change = agent_ids }
   after_commit do
     refresh_periods = [[starts_at, ends_at]]
