@@ -36,4 +36,11 @@ RSpec.describe Agents::AgentsController, "#search" do
       expect(parsed_response_body[:results].sole).to match({ "id" => francis.id, "text" => "FACTICE Francis" })
     end
   end
+
+  it "limite le nombre de résultats" do
+    stub_const("Agents::AgentsController::MAX_RESULTS", 2)
+    create_list(:agent, 3, basic_role_in_organisations: [organisation])
+    get search_agents_agents_path(organisation_id: organisation), as: :json
+    expect(parsed_response_body[:results].size).to eq(2)
+  end
 end

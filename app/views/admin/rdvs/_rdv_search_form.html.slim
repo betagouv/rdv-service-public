@@ -2,15 +2,19 @@
   - if current_agent.multiple_organisations_access?
     .row
       .col-md-6
-        = f.input :scoped_organisation_ids, collection: current_agent.organisations.map {[_1.name, _1.id]}.unshift(["Toutes", 0]), \
+        - selected_organisations = current_agent.organisations.where(id: @selected_organisations_ids).map { [_1.name, _1.id] }
+        - selected_organisations.unshift(["Toutes", 0]) if @selected_organisations_ids.include?("0")
+        = f.input :scoped_organisation_ids, collection: selected_organisations, \
                 selected: @selected_organisations_ids, \
                 label: "Organisation", \
                 input_html: { \
-                  class: "select2-input", \
                   multiple: true, \
                   data: { \
+                    controller: "tom-select", \
+                    "tom-select-mode-value": "lazy", \
+                    "tom-select-url-value": agents_organisations_path, \
                     action: "change->form#submit", \
-                  },
+                  }, \
                 }, \
                 wrapper: "horizontal_form"
     hr
@@ -21,15 +25,10 @@
               label_method: :reverse_full_name, \
               prompt: "Tous",
               input_html: { \
-                class: "select2-input", \
                 data: { \
-                  "select2-config": { \
-                    ajax: { \
-                      url: search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id)),
-                      dataType: "json",
-                      delay: 250, \
-                    }, \
-                  }, \
+                  controller: "tom-select", \
+                  "tom-select-mode-value": "search", \
+                  "tom-select-url-value": search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id)), \
                 }, \
               }, \
               wrapper: "horizontal_form"
@@ -38,42 +37,57 @@
               label_method: :reverse_full_name,
               prompt: "Tous",
               input_html: { \
-                class: "select2-input", \
                 data: { \
-                  "select2-config": { \
-                    ajax: { \
-                      url: search_admin_organisation_users_path(@scoped_organisations&.map(&:id)),
-                      dataType: "json",
-                      delay: 250, \
-                    }, \
-                  }, \
+                  controller: "tom-select", \
+                  "tom-select-mode-value": "search", \
+                  "tom-select-url-value": search_admin_organisation_users_path(@scoped_organisations&.map(&:id)), \
                 }, \
               },
               wrapper: "horizontal_form"
       = f.input :lieu_ids,
               label: "Lieu",
-              collection: @lieux.includes(:organisation).to_a.group_by { _1.organisation.name },
-              as: :grouped_select,
-              group_method: :last,
+              collection: form.lieux.includes(:organisation).ordered_by_name,
               label_method: :name,
-              input_html: { class: "select2-input", multiple: true },
+              input_html: { \
+                multiple: true, \
+                placeholder: "Tous", \
+                data: { \
+                  controller: "tom-select", \
+                  "tom-select-mode-value": "lazy", \
+                  "tom-select-checkboxes-value": true, \
+                  "tom-select-url-value": agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id)), \
+                }, \
+              }, \
               wrapper: "horizontal_form"
     .col-md-6
       = f.input :motif_ids,
             label: "Motifs",
-            collection: @motifs.includes(:service).to_a.group_by(&:service_name), \
-            as: :grouped_select,
-            group_method: :last,
-            label_method: ->(motif) { motif_name_with_location_type_and_status(motif) },
-            input_html: { class: "select2-input", multiple: true },
+            collection: form.motifs.ordered_by_name, \
+            label_method: ->(motif) { motif_name_with_location_type_and_status(motif) }, \
+            input_html: { \
+              multiple: true, \
+              placeholder: "Tous", \
+              data: { \
+                controller: "tom-select", \
+                "tom-select-mode-value": "lazy", \
+                "tom-select-checkboxes-value": true, \
+                "tom-select-url-value": agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id)), \
+              }, \
+            }, \
             wrapper: "horizontal_form"
       - temporal_statuses = Rdv.statuses.keys - ["unknown"] + ["unknown_past", "unknown_future"]
-      = f.input :status, collection: temporal_statuses,
-              label_method: -> { Rdv.human_attribute_value(:status, _1, disable_cast: true) },
-              prompt: "Tous",
-              label: "Statut",
-              wrapper: "horizontal_form",
-              input_html: { class: "select2-input" }
+      = f.input :status, collection: temporal_statuses.map { [Rdv.human_attribute_value(:status, _1, disable_cast: true), _1] }, \
+              selected: form.statuses, \
+              label: "Statut", \
+              input_html: { \
+                multiple: true, \
+                placeholder: "Tous", \
+                data: { \
+                  controller: "tom-select", \
+                  "tom-select-checkboxes-value": true, \
+                }, \
+              }, \
+              wrapper: "horizontal_form"
       = date_input(f, :start, label = "Période - Début", wrapper: "horizontal_form")
       = date_input(f, :end, label = "Période - Fin", wrapper: "horizontal_form")
   .fr-btns-group.fr-btns-group--inline.fr-btns-group--right.fr-btns-group--icon-left.fr-mb-n4v

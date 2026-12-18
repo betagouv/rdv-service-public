@@ -1,0 +1,146 @@
+// Adaptation du thème tom-select.bootstrap4 au style des listes déroulantes du DSFR (fr-select, fr-tag).
+// On réutilise les variables CSS du DSFR (chargées sur la page) plutôt que des valeurs en dur,
+// pour suivre automatiquement les évolutions du DSFR et son thème clair/sombre.
+// Référence : https://github.com/GouvernementFR/dsfr/tree/main/src/dsfr/component/select
+
+$ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23161616' d='m12 13.1 5-4.9 1.4 1.4-6.4 6.3-6.4-6.4L7 8.1l5 5z'/%3E%3C/svg%3E");
+
+// Le wrapper reprend les classes du <select> d'origine (form-control…) : on neutralise Bootstrap
+.ts-wrapper.form-control,
+.ts-wrapper.form-control.focus {
+  height: auto;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
+// Champ : équivalent de .fr-select / .fr-input
+.ts-wrapper .ts-control,
+.ts-wrapper.single.input-active .ts-control,
+.ts-wrapper.single.dropdown-active .ts-control,
+.ts-wrapper.multi.has-items .ts-control {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--background-contrast-grey);
+  border: none;
+  border-radius: 0.25rem 0.25rem 0 0;
+  box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
+  color: var(--text-default-grey);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.ts-wrapper.multi .ts-control {
+  gap: 0.25rem;
+}
+
+.ts-wrapper .ts-control > input,
+.ts-wrapper .ts-control > input::placeholder {
+  color: var(--text-default-grey);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.ts-wrapper .ts-control > input::placeholder {
+  color: var(--text-mention-grey);
+}
+
+// Chevron du fr-select, à la place de la flèche en CSS du thème bootstrap4
+.ts-wrapper.single .ts-control {
+  padding-right: 2.5rem;
+  background-image: $ts-chevron;
+  background-position: calc(100% - 1rem) 50%;
+  background-repeat: no-repeat;
+  background-size: 1rem 1rem;
+
+  &::after {
+    content: none;
+  }
+}
+
+// Focus : anneau DSFR
+.ts-wrapper.focus .ts-control {
+  outline: 2px solid #0a76f6;
+  outline-offset: 2px;
+}
+
+// Sélections multiples : on garde la forme native de Tom Select (thème bootstrap4), avec un fond blanc
+// pour qu'elles ressortent sur le fond gris du champ
+.ts-wrapper.multi .ts-control > div.item {
+  background-color: var(--background-default-grey);
+  border: 1px solid #d0d0d0;
+
+  // Choix actif (cliqué) : le thème met le texte en blanc, on garde un texte sombre lisible
+  &.active {
+    background-color: var(--background-contrast-grey-hover);
+    border-color: #a0a0a0;
+    color: var(--text-default-grey);
+  }
+}
+
+.ts-wrapper.plugin-clear_button .clear-button {
+  color: var(--text-default-grey);
+}
+
+// Menu déroulant
+.ts-dropdown {
+  margin-top: 0;
+  background-color: var(--background-default-grey);
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 18, 0.16);
+  color: var(--text-default-grey);
+  font-size: 1rem;
+  line-height: 1.5rem;
+
+  .ts-dropdown-content {
+    max-height: 360px;
+  }
+
+  .option,
+  .no-results {
+    padding: 0.5rem 1rem;
+  }
+
+  .optgroup .option {
+    padding-left: 1.5rem;
+  }
+
+  .optgroup-header {
+    padding: 0.75rem 1rem 0.25rem;
+    background-color: transparent;
+    color: var(--text-mention-grey);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  // Survol et sélection : apparence native de Tom Select
+  .option mark,
+  .highlight {
+    background-color: transparent;
+    font-weight: 700;
+  }
+
+  .no-results {
+    color: var(--text-mention-grey);
+  }
+
+  // Champ de recherche intégré au menu (plugin dropdown_input) : équivalent de .fr-input
+  .dropdown-input-wrap {
+    padding: 0.5rem 1rem;
+  }
+
+  .dropdown-input {
+    padding: 0.5rem 1rem;
+    background-color: var(--background-contrast-grey);
+    border: none;
+    border-radius: 0.25rem 0.25rem 0 0;
+    box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
+    color: var(--text-default-grey);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}

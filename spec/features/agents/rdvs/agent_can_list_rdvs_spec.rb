@@ -88,17 +88,81 @@ RSpec.describe "Agent can list RDVs" do
     it "allows searching by user", js: true do
       visit admin_organisation_rdvs_path(organisation)
 
-      find("#select2-user_id-container").click
-      within(".select2-search--dropdown") do
-        fill_in(class: "select2-search__field", with: "#{user.last_name} #{user.first_name}")
-      end
-      expect(page).to have_content(user.reverse_full_name)
-      find("li", text: "#{user.last_name} #{user.first_name}").click
+      find("#user_id + .ts-wrapper").click
+      find(".ts-dropdown input.dropdown-input").fill_in(with: "#{user.last_name} #{user.first_name}")
+      find(".ts-dropdown .option", text: "#{user.last_name} #{user.first_name}").click
 
       # This is to make sure we wait for the user to be added before doing the next action
       expect(page).to have_content(user.reverse_full_name)
       click_on("Rafraîchir la liste")
       expect(page).to have_content(motif.name) # Permet de vérifier que le rdv est bien affiché
+    end
+
+    it "allows searching by user ID, which is not part of the option label", js: true do
+      # la recherche par ID exige au moins 3 chiffres (cf. TextSearch.looks_like_an_id?) : on fixe l'ID
+      create(:user, id: 123_456, last_name: "Martin", organisations: [organisation])
+      visit admin_organisation_rdvs_path(organisation)
+
+      find("#user_id + .ts-wrapper").click
+      find(".ts-dropdown input.dropdown-input").fill_in(with: "123456")
+      expect(page).to have_css(".ts-dropdown .option", text: "MARTIN")
+      expect(page).to have_css(".ts-dropdown .option", text: "(ID=123456)")
+    end
+  end
+
+  describe "filtres chargés à la demande", js: true do
+    let!(:motif_a) { create(:motif, name: "Accompagnement RSA", service: current_agent.services.first, organisation:) }
+    let!(:motif_b) { create(:motif, name: "Bilan de santé", service: current_agent.services.first, organisation:) }
+    let!(:lieu) { create(:lieu, name: "Maison des solidarités", organisation:) }
+    let!(:rdv_a) { create(:rdv, organisation:, agents: [current_agent], motif: motif_a, lieu:) }
+    let!(:rdv_b) { create(:rdv, organisation:, agents: [current_agent], motif: motif_b, lieu:) }
+
+    it "n'embarque pas les options dans le HTML, et permet de filtrer sur un motif" do
+      visit admin_organisation_rdvs_path(organisation)
+      expect(page.html).not_to include("Bilan de santé</option>")
+
+      find("#motif_ids-ts-control").click
+      find(".ts-dropdown .option", text: "Bilan de santé").click
+      find("h1", text: "Liste des RDV").click # ferme le menu, resté ouvert en sélection multiple
+      click_on("Rafraîchir la liste")
+
+      expect(page).to have_css(".ts-control .item", text: "Bilan de santé")
+      expect(page).to have_content(motif_b.name)
+      expect(page).to have_no_content(motif_a.name)
+    end
+
+    it "charge toute la liste à l'ouverture puis filtre en local, sans tenir compte des accents" do
+      visit admin_organisation_rdvs_path(organisation)
+      find("#motif_ids-ts-control").click
+      expect(page).to have_css(".ts-dropdown .option", text: "Accompagnement RSA")
+      expect(page).to have_css(".ts-dropdown .option", text: "Bilan de santé")
+
+      find("#motif_ids-ts-control").fill_in(with: "sante")
+      expect(page).to have_css(".ts-dropdown .option", text: "Bilan de santé")
+      expect(page).to have_no_css(".ts-dropdown .option", text: "Accompagnement RSA")
+    end
+
+    it "permet de choisir un lieu" do
+      visit admin_organisation_rdvs_path(organisation)
+      find("#lieu_ids-ts-control").click
+      find(".ts-dropdown .option", text: "Maison des solidarités").click
+      find("h1", text: "Liste des RDV").click # ferme le menu, resté ouvert en sélection multiple
+      click_on("Rafraîchir la liste")
+      expect(page).to have_css(".ts-control .item", text: "Maison des solidarités")
+    end
+
+    context "quand l'agent est dans plusieurs organisations" do
+      let!(:autre_orga) { create(:organisation, name: "Autre orga") }
+      let!(:current_agent) { create(:agent, basic_role_in_organisations: [organisation, autre_orga], service: create(:service)) }
+
+      it "charge les organisations à l'ouverture" do
+        visit admin_organisation_rdvs_path(organisation)
+        expect(page.html).not_to include("Autre orga</option>")
+        # clic dans la zone vide du champ, à droite des organisations déjà sélectionnées
+        page.driver.with_playwright_page { |pw| pw.click("#scoped_organisation_ids + .ts-wrapper .ts-control", position: { x: 300, y: 10 }) }
+        expect(page).to have_css(".ts-dropdown .option", text: "Autre orga")
+        expect(page).to have_css(".ts-dropdown .option", text: "Toutes")
+      end
     end
   end
 

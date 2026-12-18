@@ -116,15 +116,15 @@ class Rdv < ApplicationRecord
   scope :user_with_relatives, ->(responsible_id) { joins(:users).includes(:participations, :users).where(users: { id: [responsible_id, User.find(responsible_id).relatives.pluck(:id)].flatten }) }
   scope :with_user, ->(user) { with_user_id(user.id) }
   scope :with_user_id, ->(user_id) { joins(:users).where(participations: { user_id: user_id }) }
-  scope :status, lambda { |status|
-    case status.to_s
-    when "unknown_past"
-      past.where(status: "unknown")
-    when "unknown_future"
-      future.where(status: "unknown")
-    else
-      where(status: status)
-    end
+  # Accepte un statut ou une liste de statuts. Les pseudo-statuts "unknown_past" et "unknown_future"
+  # désignent les RDV au statut "unknown" respectivement passés ou à venir.
+  scope :status, lambda { |statuses|
+    statuses = Array(statuses).map(&:to_s).compact_blank # un select multiple envoie aussi une valeur vide
+    conditions = []
+    conditions << where(status: statuses - %w[unknown_past unknown_future]) if (statuses - %w[unknown_past unknown_future]).any?
+    conditions << past.where(status: "unknown") if statuses.include?("unknown_past")
+    conditions << future.where(status: "unknown") if statuses.include?("unknown_future")
+    conditions.reduce(:or) || none
   }
   scope :visible, -> { joins(:motif).merge(Motif.visible) }
   scope :individuel, -> { joins(:motif).merge(Motif.individuel) }

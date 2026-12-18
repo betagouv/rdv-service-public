@@ -28,7 +28,8 @@
     "popper.js": "^1.15.0",
     "select2": "^4.0.8",
     "select2-bootstrap4-theme": "^1.0.0",
-    "temporal-polyfill": "1.0.1"
+    "temporal-polyfill": "1.0.1",
+    "tom-select": "^2.7.0"
   },
   "devDependencies": {
     "axe-core": "4.11.0",
