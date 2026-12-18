@@ -13,12 +13,13 @@
 # pas remonter plus loin. Les RDV de plus de 2 ans sont ignorés, car ils seraient purgés dans la foulée.
 class DeletedRdvsBackfill
   BATCH_SIZE = 1000
+  RETENTION = 2.years
 
   # Retourne le nombre de lignes créées
   def call
     inserted = 0
-    versions.in_batches(of: BATCH_SIZE) do |batch|
-      rows = rows_for(batch.to_a)
+    versions.find_in_batches(batch_size: BATCH_SIZE) do |batch|
+      rows = rows_for(batch)
       next if rows.empty?
 
       inserted += DeletedRdv.insert_all(rows, unique_by: :id).length # rubocop:disable Rails/SkipsModelValidations
@@ -28,19 +29,26 @@ class DeletedRdvsBackfill
 
   private
 
+  # La table versions est grosse (plusieurs millions de lignes) et n'a pas d'index utile ici : la requête
+  # parcourt la table par ordre d'id, par lots (find_in_batches), sans jamais tout charger.
+  # - une seule requête par lot (contrairement à in_batches, qui fait un SELECT d'ids puis un SELECT *)
+  # - seulement les colonnes utilisées : on évite de transférer object_changes
+  # - le filtre de rétention est fait en SQL : les RDV purgés par le RGPD (starts_at > 2 ans) sont nombreux
+  #   et on ne veut ni les transférer ni les parser
   def versions
-    PaperTrail::Version.where(item_type: "Rdv", event: "destroy").where.not(object: nil)
+    PaperTrail::Version
+      .where(item_type: "Rdv", event: "destroy")
+      .where.not(object: nil)
+      .where("(object->>'starts_at')::timestamptz >= ?", RETENTION.ago)
+      .select(:id, :item_id, :whodunnit, :created_at, :virtual_attributes, :object)
   end
 
   def rows_for(versions)
     motif_names = Motif.where(id: versions.filter_map { _1.object["motif_id"] }).pluck(:id, :name).to_h
     names = creator_names(versions)
-    retention_limit = 2.years.ago
 
-    versions.filter_map do |version|
+    versions.map do |version|
       rdv = version.object
-      next if Time.zone.parse(rdv["starts_at"]) < retention_limit
-
       virtual = version.virtual_attributes || {}
       {
         id: version.item_id,
