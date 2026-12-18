@@ -817,4 +817,20 @@ RSpec.describe Rdv, type: :model do
       end
     end
   end
+
+  describe "chiffrement du contexte" do
+    it "enregistre le contexte chiffré" do
+      rdv = create(:rdv, context: "contexte sensible").reload
+
+      expect(rdv.encrypted_attribute?(:context)).to be(true)
+      expect(rdv.context).to eq("contexte sensible")
+    end
+
+    it "lit un contexte enregistré en clair" do
+      rdv = ActiveRecord::Encryption.without_encryption { create(:rdv, context: "contexte en clair") }.reload
+
+      expect(rdv.encrypted_attribute?(:context)).to be(false)
+      expect(rdv.context).to eq("contexte en clair")
+    end
+  end
 end
