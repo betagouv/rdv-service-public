@@ -84,6 +84,14 @@ RSpec.describe DeletedRdvsBackfill do
     expect { described_class.new.call }.not_to change(DeletedRdv, :count)
   end
 
+  it "traite toutes les versions quand il y a plusieurs lots" do
+    stub_const("DeletedRdvsBackfill::BATCH_SIZE", 2)
+    5.times { create_version }
+
+    expect(described_class.new.call).to eq(5)
+    expect(DeletedRdv.count).to eq(5)
+  end
+
   it "peut être relancé sans créer de doublons" do
     create_version
 
