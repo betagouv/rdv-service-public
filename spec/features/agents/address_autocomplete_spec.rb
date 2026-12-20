@@ -1,7 +1,7 @@
 RSpec.describe "Autocomplétion d’adresse côté agent", :js do
   let(:territory) { create(:territory, departement_number: "75") }
   let(:organisation) { create(:organisation, territory:) }
-  let(:agent) { create(:agent, admin_role_in_organisations: [organisation], role_in_territories: [territory]) }
+  let(:agent) { create(:agent, admin_role_in_organisations: [organisation], admin_in_territories: [territory]) }
 
   before do
     stub_base_adresse_nationale_autocomplete_request

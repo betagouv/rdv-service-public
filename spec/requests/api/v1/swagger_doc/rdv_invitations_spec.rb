@@ -13,20 +13,23 @@ RSpec.describe "RDV authentified API", swagger_doc: "v1/api.json" do
                 example: "123AB", required: false
       # Sans getter, rswag lirait la valeur en appelant `include`, qui est déjà le matcher `include` de rspec
       parameter name: :include, in: :query, type: :string, getter: :include_param,
-                description: "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu et inviting_agent. " \
-                             "Par défaut, aucune association n'est renvoyée.",
-                example: "motif,lieu,inviting_agent", required: false
+                description: "Associations optionnelles à renvoyer, séparées par des virgules. La seule valeur possible est inviting_agent, " \
+                             "qui n'est pas renvoyée par défaut.",
+                example: "inviting_agent", required: false
 
       tags "RDV Invitation"
       operationId "getRdvInvitations"
       description "Renvoie toutes les invitations à prendre rendez-vous accessibles à l'agent·e authentifié·e, de manière paginée"
 
       response 200, "Renvoie des invitations" do
-        let!(:rdv_invitation) { create(:rdv_invitation, motif:, lieu: create(:lieu, organisation:), inviting_agent: agent) }
+        let!(:rdv_invitation) { create(:rdv_invitation, motif:, lieu: create(:lieu, organisation:), inviting_agent: agent, user:) }
+        let(:user) { create(:user) }
         let(:motif) { create(:motif, organisation:) }
         let!(:agent) { create(:agent, basic_role_in_organisations: [organisation]) }
         let!(:organisation) { create(:organisation) }
-        let(:include_param) { "motif,lieu,inviting_agent" }
+        let(:include_param) { "inviting_agent" }
+
+        before { create(:external_reference, item: user, oauth_application: oauth_token.application, external_id: "123AB") }
 
         schema({
                  type: "object",

@@ -1,8 +1,21 @@
 RSpec.describe "WebhookEndpoints API" do
   let(:territory) { create(:territory) }
   let(:organisation) { create(:organisation, territory:) }
-  let(:agent) { create(:agent, role_in_territories: [territory], admin_role_in_organisations: [organisation]) }
+  let(:agent) { create(:agent, admin_in_territories: [territory], admin_role_in_organisations: [organisation]) }
   let(:oauth_token) { create(:access_token, resource_owner_id: agent.id, application: create(:oauth_application)) }
+
+  describe "#create" do
+    stub_env_with(ALLOWED_WEBHOOK_HOSTS: "ALLOW_ALL_HOSTS")
+
+    it "enregistre l'application qui crée le webhook" do
+      post "/api/v1/organisations/#{organisation.id}/webhook_endpoints", headers: oauth_client_headers(oauth_token), as: :json, params: {
+        target_url: "https://exemple.fr/webhook", subscriptions: [:rdv_invitation], secret: "fake_test_secret_123",
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(organisation.reload.webhook_endpoints.sole.oauth_application).to eq(oauth_token.application)
+    end
+  end
 
   describe "#create avec un domaine non autorisé" do
     stub_env_with(ALLOWED_WEBHOOK_HOSTS: "rdvi.gouv.fr")

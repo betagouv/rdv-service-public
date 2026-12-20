@@ -4,7 +4,7 @@
 module WebhookDeliverable
   extend ActiveSupport::Concern
 
-  def generate_webhook_payload(action, event_occurred_at:)
+  def generate_webhook_payload(action, event_occurred_at:, webhook_endpoint:)
     meta = {
       model: self.class.name,
       event: action,
@@ -14,7 +14,7 @@ module WebhookDeliverable
       timestamp: event_occurred_at, # champ déprécié
     }
     blueprint_class = "#{self.class.name}Blueprint".constantize
-    blueprint_class.render(self, root: :data, meta: meta)
+    blueprint_class.render(self, root: :data, meta:, oauth_application_id: webhook_endpoint.oauth_application_id)
   end
 
   def enqueue_webhook_job(action)
@@ -29,15 +29,18 @@ module WebhookDeliverable
       yield and return
     end
 
-    # Prépare le payload, avant de supprimer l'objet
-    payload = generate_webhook_payload(:destroyed, event_occurred_at: Time.zone.now)
+    # Prépare les payloads, avant de supprimer l'objet
+    event_occurred_at = Time.zone.now
+    payloads = subscribed_webhook_endpoints.to_h do |endpoint|
+      [endpoint.id, generate_webhook_payload(:destroyed, event_occurred_at:, webhook_endpoint: endpoint)]
+    end
 
     # Execute la suppression
     yield
 
-    # Envoi le payload via jobs asynchrones
-    subscribed_webhook_endpoints.map do |endpoint|
-      WebhookJob.perform_later(payload, endpoint.id)
+    # Envoi les payloads via jobs asynchrones
+    payloads.each do |endpoint_id, payload|
+      WebhookJob.perform_later(payload, endpoint_id)
     end
   end
 

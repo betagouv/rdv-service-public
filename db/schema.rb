@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -722,6 +722,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.index ["user_id"], name: "index_rdv_invitations_on_user_id"
   end
 
+  create_table "rdv_plan_preferences", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.bigint "oauth_application_id"
+    t.boolean "by_invitation", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id", "oauth_application_id"], name: "idx_on_agent_id_oauth_application_id_de6a0f72e5", unique: true
+    t.index ["oauth_application_id"], name: "index_rdv_plan_preferences_on_oauth_application_id"
+  end
+
   create_table "rdv_plans", force: :cascade do |t|
     t.bigint "planning_agent_id", comment: "L'id de l'agent qui planifie le rdv"
     t.bigint "rdv_id"
@@ -1013,6 +1023,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "subscriptions", default: ["rdv", "absence", "plage_ouverture"], array: true
+    t.bigint "oauth_application_id"
+    t.index ["oauth_application_id"], name: "index_webhook_endpoints_on_oauth_application_id"
     t.index ["organisation_id", "target_url"], name: "index_webhook_endpoints_on_organisation_id_and_target_url", unique: true
   end
 
@@ -1081,6 +1093,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
   add_foreign_key "rdv_invitations", "motifs"
   add_foreign_key "rdv_invitations", "rdvs"
   add_foreign_key "rdv_invitations", "users"
+  add_foreign_key "rdv_plan_preferences", "agents"
+  add_foreign_key "rdv_plan_preferences", "oauth_applications"
   add_foreign_key "rdv_plans", "agents", column: "planning_agent_id"
   add_foreign_key "rdv_plans", "agents", column: "rdv_agent_id"
   add_foreign_key "rdv_plans", "lieux"
@@ -1112,6 +1126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
   add_foreign_key "user_profiles", "organisations"
   add_foreign_key "user_profiles", "users"
   add_foreign_key "users", "users", column: "responsible_id"
+  add_foreign_key "webhook_endpoints", "oauth_applications"
   add_foreign_key "webhook_endpoints", "organisations"
   add_foreign_key "zones", "sectors"
 end

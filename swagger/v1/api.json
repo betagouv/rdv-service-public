@@ -2801,8 +2801,8 @@
           {
             "name": "include",
             "in": "query",
-            "description": "Associations à renvoyer, séparées par des virgules. Les valeurs possibles sont motif, lieu et inviting_agent. Par défaut, aucune association n'est renvoyée.",
-            "example": "motif,lieu,inviting_agent",
+            "description": "Associations optionnelles à renvoyer, séparées par des virgules. La seule valeur possible est inviting_agent, qui n'est pas renvoyée par défaut.",
+            "example": "inviting_agent",
             "required": false,
             "schema": {
               "type": "string"
@@ -2865,7 +2865,11 @@
                             "service_id": null
                           },
                           "rdv_id": null,
-                          "updated_at": "2024-01-01 10:00:00 +0100"
+                          "updated_at": "2024-01-01 10:00:00 +0100",
+                          "user": {
+                            "id": 8,
+                            "external_id": "123AB"
+                          }
                         }
                       ],
                       "meta": {

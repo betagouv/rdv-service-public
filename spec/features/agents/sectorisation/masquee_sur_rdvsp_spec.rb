@@ -1,7 +1,7 @@
 RSpec.describe "Sectorisation masquée sur RDV Service Public", type: :feature do
   let!(:territory) { create(:territory) }
   let!(:organisation) { create(:organisation, territory:) }
-  let!(:agent) { create(:agent, role_in_territories: [territory], admin_role_in_organisations: [organisation]) }
+  let!(:agent) { create(:agent, admin_in_territories: [territory], admin_role_in_organisations: [organisation]) }
   let!(:motif) { create(:motif, organisation:) }
   let!(:sector) { create(:sector, territory:) }
 

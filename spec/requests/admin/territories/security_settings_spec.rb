@@ -1,7 +1,7 @@
 RSpec.describe "Paramètres de sécurité d'un espace", type: :request do
   let(:territory) { create(:territory) }
   let(:organisation) { create(:organisation, territory:) }
-  let!(:territory_admin) { create(:agent, role_in_territories: [territory], admin_role_in_organisations: [organisation]) }
+  let!(:territory_admin) { create(:agent, admin_in_territories: [territory], admin_role_in_organisations: [organisation]) }
   let!(:basic_agent) { create(:agent, password: "c0rrecThorse!", basic_role_in_organisations: [organisation]) }
 
   context "quand l'agent est admin de l'espace" do

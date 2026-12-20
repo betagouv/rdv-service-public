@@ -5,7 +5,7 @@
 Télécharger un dump de prod depuis Scalingo, puis le charger en local :
 
 ```bash
- ./scripts/devtools/db_dump_load.sh nom_du_dump.pgsql
+ ./scripts/devtools/db_dump_load.rb nom_du_dump.pgsql
 ```
 
 Supprimer les données de tous les espaces sauf un + anonymiser les données à l'aide du script `tronquer_et_anonymiser_db.rb` (peut prendre quelques minutes) :

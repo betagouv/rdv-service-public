@@ -101,6 +101,7 @@ class Agent < ApplicationRecord
   has_many :rdv_plans_as_planner, class_name: "RdvPlan", foreign_key: :planning_agent_id, inverse_of: :planning_agent, dependent: :restrict_with_error
   has_many :rdv_plans_as_rdv_agent, class_name: "RdvPlan", foreign_key: :rdv_agent_id, inverse_of: :rdv_agent, dependent: :restrict_with_error
   has_many :rdv_invitations, foreign_key: :inviting_agent_id, inverse_of: :inviting_agent, dependent: :restrict_with_error
+  has_many :rdv_plan_preferences, dependent: :delete_all
   has_one :territory_creation_request, dependent: :destroy
   has_one :caldav_config, dependent: :destroy
 
@@ -111,8 +112,8 @@ class Agent < ApplicationRecord
   has_many :teams, through: :agent_teams
   has_many :lieux, through: :plage_ouvertures
   has_many :rdvs, dependent: :restrict_with_error, through: :agents_rdvs
-  has_many :territories, through: :territorial_roles
-  has_many :organisations_of_territorial_roles, source: :organisations, through: :territories
+  has_many :admin_territories, through: :territorial_roles, source: :territory
+  has_many :organisations_of_admin_territories, source: :organisations, through: :admin_territories
   has_many :users, through: :referent_assignations
   has_many :organisations, through: :roles
   has_many :territories_through_organisations, source: :territory, through: :organisations

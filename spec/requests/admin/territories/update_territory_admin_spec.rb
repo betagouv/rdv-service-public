@@ -1,6 +1,6 @@
 RSpec.describe "Update territory admin" do
   let(:territory) { create(:territory) }
-  let(:current_agent) { create(:agent, role_in_territories: []) }
+  let(:current_agent) { create(:agent, admin_in_territories: []) }
   let(:other_agent) { create(:agent) }
   let(:organisation) { create(:organisation, territory: territory) }
 
@@ -22,7 +22,7 @@ RSpec.describe "Update territory admin" do
   end
 
   context "quand l'agent est admin de territoire" do
-    let(:current_agent) { create(:agent, role_in_territories: [territory]) }
+    let(:current_agent) { create(:agent, admin_in_territories: [territory]) }
     let(:other_agent) { create(:agent, basic_role_in_organisations: [organisation]) }
 
     before { stub_const("AgentSensitiveAccountCalculator::SENSITIVE_RDV_THRESHOLD", 2) }
