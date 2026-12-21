@@ -9,6 +9,11 @@ module Anonymizer
     end
 
     def anonymize!
+      if encrypted?
+        ciphertext = model.type_for_attribute(column.name).serialize("[valeur anonymisée]")
+        return update(where: arel_table[column.name].not_eq(nil), value: ciphertext)
+      end
+
       if column.type.in?(%i[string text]) && column.null
         # Pour limiter la confusion lors de l'exploitation des données, on transforme les chaines vides en null
         blank_value = column.array ? "{}" : ""
@@ -19,6 +24,14 @@ module Anonymizer
     end
 
     private
+
+    def encrypted?
+      model&.encrypted_attributes&.map(&:to_s)&.include?(column.name) || false
+    end
+
+    def model
+      @model ||= table_name.classify.safe_constantize
+    end
 
     def column_name = column.name
 

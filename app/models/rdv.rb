@@ -18,6 +18,12 @@ class Rdv < ApplicationRecord
   include CreatedByConcern
 
   # Attributes
+  # support_unencrypted_data est temporaire, le temps que les contextes déjà en base soient chiffrés
+  # par EncryptRdvContextsJob (enqueued par la migration EnqueueEncryptRdvContextsJob) :
+  # - pendant le déploiement, l'ancienne version de l'app peut encore enregistrer des contextes en clair,
+  #   et on doit pouvoir les relire ensuite ;
+  # - le job relit les contextes en clair avant de les chiffrer.
+  encrypts :context, support_unencrypted_data: true
   auto_strip_attributes :name
   enum :status, { unknown: "unknown", seen: "seen", excused: "excused", revoked: "revoked", noshow: "noshow" }
   # Commentaire pour les status explications

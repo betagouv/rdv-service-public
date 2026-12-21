@@ -83,9 +83,9 @@ RSpec.describe Anonymizer do
       let!(:rdv) { create(:rdv, context: "Des infos sensisbles sur le rdv") }
       let!(:other_rdv) { create(:rdv, context: "Un autre RDV") }
 
-      it "anonymizes context" do
+      it "anonymise le contexte chiffré" do
         described_class.anonymize_record!(rdv)
-        expect(rdv.reload.context).to match %([valeur unique anonymisée \\d+])
+        expect(rdv.reload.context).to eq("[valeur anonymisée]")
         expect(other_rdv.reload.context).to eq "Un autre RDV"
       end
     end
@@ -93,9 +93,9 @@ RSpec.describe Anonymizer do
     context "rdv with blank context" do
       let!(:rdv) { create(:rdv, context: "") }
 
-      it "turns blank strings into null" do
+      it "anonymise aussi une chaîne vide (pas de distinction vide/null possible en chiffré)" do
         described_class.anonymize_record!(rdv)
-        expect(rdv.reload.context).to be_nil
+        expect(rdv.reload.context).to eq("[valeur anonymisée]")
       end
     end
 
@@ -142,10 +142,10 @@ RSpec.describe Anonymizer do
       let!(:rdv_with_blank_context) { create(:rdv, context: "") }
       let!(:rdv_with_nil_context) { create(:rdv, context: nil) }
 
-      it "anonymizes correctly" do
+      it "anonymise correctement" do
         described_class.anonymize_records!("rdvs")
-        expect(rdv_with_context.reload.context).to match %([valeur unique anonymisée \\d+])
-        expect(rdv_with_blank_context.reload.context).to be_nil
+        expect(rdv_with_context.reload.context).to eq("[valeur anonymisée]")
+        expect(rdv_with_blank_context.reload.context).to eq("[valeur anonymisée]")
         expect(rdv_with_nil_context.reload.context).to be_nil
       end
     end
@@ -154,12 +154,20 @@ RSpec.describe Anonymizer do
       let!(:rdvs2020) { create_list(:rdv, 2, created_at: Date.new(2020, 3, 4), context: "Des infos sensibles sur le rdv") }
       let!(:rdvs2021) { create_list(:rdv, 2, created_at: Date.new(2021, 3, 4), context: "Des infos sensibles sur le rdv") }
 
-      it "anonymizes only 2020 ones" do
+      it "n’anonymise que ceux de 2020" do
         described_class.anonymize_records!("rdvs", scope: Rdv.arel_table[:created_at].lt(Date.new(2021, 1, 1)))
         contexts2020 = Rdv.where("extract(year from created_at) = 2020").pluck(:context)
-        expect(contexts2020.first).to match %([valeur unique anonymisée \\d+])
-        expect(contexts2020.second).to match %([valeur unique anonymisée \\d+])
+        expect(contexts2020).to all(eq("[valeur anonymisée]"))
         expect(Rdv.where("extract(year from created_at) = 2021").pluck(:context).uniq).to eq ["Des infos sensibles sur le rdv"]
+      end
+    end
+
+    context "webhook_endpoints (colonne secret chiffrée et non nullable)" do
+      let!(:webhook_endpoint) { create(:webhook_endpoint, :bypassing_host_validation, secret: "un secret") }
+
+      it "anonymise le secret en écrivant une valeur chiffrée" do
+        described_class.anonymize_records!("webhook_endpoints")
+        expect(webhook_endpoint.reload.secret).to eq("[valeur anonymisée]")
       end
     end
 
