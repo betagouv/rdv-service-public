@@ -6,7 +6,7 @@
 class MaskRdvVersionContexts
   include PaperTrailMask
 
-  BATCH_SIZE = 10_000
+  BATCH_SIZE = 3_000
   LOG_PREFIX = "[MaskRdvVersionContexts]".freeze
 
   def initialize(start_id = 0)
