@@ -7,7 +7,6 @@ import { select2Plugin } from "./app/javascript/esbuild_plugins/esbuild-select2-
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isWatch = process.argv.includes("--watch");
-const isDev = process.env.NODE_ENV === "development";
 const isProd = process.env.NODE_ENV === "production";
 
 const config = {
@@ -27,7 +26,7 @@ const config = {
   outdir: "app/assets/builds",
   // Les sourcemaps ne servent qu'au debug : on évite de les générer, digérer et embarquer dans le slug en production
   sourcemap: !isProd,
-  minify: !isDev,
+  minify: isProd,
   define: { global: "globalThis" },
   inject: ["./app/javascript/inject-globals.js"],
   plugins: [
