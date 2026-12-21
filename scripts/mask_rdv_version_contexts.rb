@@ -4,40 +4,10 @@
 #   bin/rails runner scripts/mask_rdv_version_contexts.rb 12345
 
 class MaskRdvVersionContexts
+  include PaperTrailMask
+
   BATCH_SIZE = 10_000
   LOG_PREFIX = "[MaskRdvVersionContexts]".freeze
-
-  # Même règle que PaperTrailMask (nil et "" conservés), exprimée en SQL pour faire un
-  # seul UPDATE par batch au lieu d'un UPDATE par ligne.
-  MASK_FUNCTION = <<~SQL.squish.freeze
-    CREATE OR REPLACE FUNCTION mask_context_jsonb(v jsonb) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE AS $$
-      SELECT CASE
-        WHEN v IS NULL THEN NULL
-        WHEN jsonb_typeof(v) = 'null' OR v #>> '{}' = '' THEN v
-        ELSE '#{PaperTrailMask::MASKED_VALUE.to_json}'::jsonb
-      END
-    $$
-  SQL
-
-  # Lignes dont le contexte contient une valeur présente à masquer
-  HAS_MASKABLE_CONTEXT = <<~SQL.squish.freeze
-    (object ->> 'context' IS NOT NULL AND object ->> 'context' <> '')
-    OR (object_changes ? 'context' AND EXISTS (
-      SELECT 1 FROM jsonb_array_elements(object_changes -> 'context') e
-      WHERE e #>> '{}' IS NOT NULL AND e #>> '{}' <> ''))
-  SQL
-
-  SET_CLAUSE = <<~SQL.squish.freeze
-    object = CASE WHEN object ? 'context'
-                  THEN jsonb_set(object, '{context}', mask_context_jsonb(object -> 'context'))
-                  ELSE object END,
-    object_changes = CASE WHEN object_changes ? 'context'
-                          THEN jsonb_set(object_changes, '{context}',
-                                 (SELECT jsonb_agg(mask_context_jsonb(e))
-                                  FROM jsonb_array_elements(object_changes -> 'context') e))
-                          ELSE object_changes END
-  SQL
 
   def initialize(start_id = 0)
     @start_id = start_id
@@ -46,18 +16,16 @@ class MaskRdvVersionContexts
   end
 
   def run!
-    connection = ActiveRecord::Base.connection
-    connection.execute(MASK_FUNCTION)
     table_last_id = PaperTrail::Version.maximum(:id)
     puts "#{LOG_PREFIX} début : dernier id de la table = #{table_last_id}, start_id = #{@start_id}"
 
     loop do
-      rows = PaperTrail::Version.select(:id, :item_type).where("id > ?", @start_id).order(:id).limit(BATCH_SIZE).to_a
+      rows = PaperTrail::Version.select(:id, :item_type, :object, :object_changes).where("id > ?", @start_id).order(:id).limit(BATCH_SIZE).to_a
       break if rows.empty?
 
-      rdv_ids = rows.select { it.item_type == "Rdv" }.map(&:id)
+      versions_batch = rows.select { it.item_type == "Rdv" }
       masked_count_in_batch = PaperTrail::Version.transaction do # la transaction améliore les perfs en limitant les commits
-        PaperTrail::Version.where(id: rdv_ids).where(HAS_MASKABLE_CONTEXT).update_all(SET_CLAUSE) # rubocop:disable Rails/SkipsModelValidations
+        versions_batch.map { mask_version(it) == :masked ? 1 : 0 }.sum
       end
       @total_masked += masked_count_in_batch
       remaining_batch_count = (table_last_id - rows.last.id) / BATCH_SIZE
@@ -68,8 +36,6 @@ class MaskRdvVersionContexts
     end
 
     puts "#{LOG_PREFIX} terminé, total masquées = #{@total_masked}, durée = #{elapsed}s"
-  ensure
-    connection&.execute("DROP FUNCTION IF EXISTS mask_context_jsonb(jsonb)")
   end
 
   private
@@ -77,6 +43,22 @@ class MaskRdvVersionContexts
   def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
   def elapsed = (now - @started_at).round(1)
+
+  def mask_version(version)
+    updates = {}
+    if version.object&.fetch("context", nil).present?
+      updates[:object] = version.object
+      updates[:object]["context"] = paper_trail_mask_value(updates[:object]["context"]) # scalaire dans object
+    end
+    if version.object_changes && version.object_changes["context"]&.any?(&:present?)
+      updates[:object_changes] = version.object_changes
+      updates[:object_changes]["context"] = updates[:object_changes]["context"].map { paper_trail_mask_value(it) } # [avant, après]
+    end
+    return if updates.empty?
+
+    version.update_columns(**updates) # rubocop:disable Rails/SkipsModelValidations
+    :masked
+  end
 end
 
 MaskRdvVersionContexts.new(ARGV[0].to_i).run! if __FILE__ == $PROGRAM_NAME
