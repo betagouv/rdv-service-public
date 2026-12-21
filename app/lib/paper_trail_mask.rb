@@ -7,7 +7,7 @@ module PaperTrailMaskable
 
   class_methods do
     def paper_trail_mask(*attributes)
-      @paper_trail_masked_attributes = paper_trail_masked_attributes + attributes.map(&:to_s)
+      @paper_trail_masked_attributes = paper_trail_masked_attributes.union(attributes.map(&:to_s))
     end
 
     def paper_trail_masked_attributes
