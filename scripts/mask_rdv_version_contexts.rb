@@ -1,3 +1,5 @@
+# TODO: supprimer après le 01/02/2027
+#
 # Script one-shot pour masquer le contexte des versions PaperTrail des RDV existantes
 # peut-être relancé à partir du dernier id loggé
 #
