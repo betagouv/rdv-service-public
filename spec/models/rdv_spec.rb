@@ -841,5 +841,12 @@ RSpec.describe Rdv, type: :model do
     update_version = rdv.versions.order(:id).last
     expect(update_version.object_changes["context"]).to eq(["[masqué]", ""])
     expect(update_version.object["context"]).to eq("[masqué]")
+
+    # détruire le rdv masque aussi le contexte dans la version destroy
+    rdv.update!(context: "contexte sensible final")
+    rdv.destroy
+    destroy_version = rdv.versions.reload.where(event: "destroy").last
+    expect(destroy_version.object["context"]).to eq("[masqué]")
+    expect(destroy_version.object_changes["context"]).to eq(["[masqué]", nil])
   end
 end
