@@ -98,7 +98,7 @@ RSpec.describe Outlook::MassDestroyEventJob, type: :job do
 
   context "when the refresh token is definitively invalid" do
     before do
-      stub_request(:delete, "https://graph.microsoft.com/v1.0/me/Events/abc")
+      stub_request(:delete, %r{\Ahttps://graph\.microsoft\.com/v1\.0/me/Events/\w+\z})
         .to_return(status: 401, body: { error: { code: "InvalidAuthenticationToken", message: "Access token has expired." } }.to_json)
       stub_request(:post, "https://login.microsoftonline.com/common/oauth2/v2.0/token")
         .to_return(status: 400, body: { error: "invalid_grant", error_description: "AADSTS700082: expired", error_codes: [700_082] }.to_json)

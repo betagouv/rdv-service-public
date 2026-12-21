@@ -3,7 +3,6 @@ FactoryBot.define do
 
   factory :agent do
     email { generate(:agent_email) }
-    uid { email }
     first_name { Faker::Name.first_name }
     last_name { Faker::Name.last_name }
     password { "Correcth0rse!" }
@@ -44,7 +43,7 @@ FactoryBot.define do
     end
 
     transient do
-      role_in_territories { [] }
+      admin_in_territories { [] }
     end
 
     after(:build) do |agent, evaluator|
@@ -57,7 +56,7 @@ FactoryBot.define do
       evaluator.admin_role_in_organisations.each do |organisation|
         agent.roles << build(:agent_role, :admin, agent: agent, organisation: organisation)
       end
-      evaluator.role_in_territories.each do |territory|
+      evaluator.admin_in_territories.each do |territory|
         agent.territorial_roles << build(:agent_territorial_role, agent: agent, territory: territory)
       end
     end
@@ -98,7 +97,6 @@ FactoryBot.define do
     end
     trait :intervenant do
       email { nil }
-      uid { nil }
       first_name { nil }
       invitation_token { nil }
       invitation_created_at { nil }

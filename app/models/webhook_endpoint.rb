@@ -8,9 +8,7 @@ class WebhookEndpoint < ApplicationRecord
   encrypts :secret, support_unencrypted_data: true
   belongs_to :organisation
   has_one :territory, through: :organisation
-
-  # L'application OAuth qui crée le webhook_endpoint par API (pas enregistrée en base)
-  attr_accessor :oauth_application
+  belongs_to :oauth_application, optional: true
 
   # Validations
   validates :target_url, presence: true, uniqueness: { scope: :organisation_id }
@@ -24,7 +22,7 @@ class WebhookEndpoint < ApplicationRecord
   after_save :warn_admins_if_new_url
 
   ALL_SUBSCRIPTIONS = %w[
-    rdv absence plage_ouverture user user_profile organisation motif lieu agent agent_role referent_assignation
+    rdv absence plage_ouverture user user_profile organisation motif lieu agent agent_role referent_assignation rdv_invitation
   ].freeze
 
   def trigger_for_all_subscribed_resources
@@ -41,7 +39,7 @@ class WebhookEndpoint < ApplicationRecord
   end
 
   def trigger_for(record)
-    WebhookJob.set(queue: :latency_whenever).perform_later(record.generate_webhook_payload(:created, event_occurred_at: Time.zone.now), id)
+    WebhookJob.set(queue: :latency_whenever).perform_later(record.generate_webhook_payload(:created, event_occurred_at: Time.zone.now, webhook_endpoint: self), id)
   end
 
   def partially_hidden_secret

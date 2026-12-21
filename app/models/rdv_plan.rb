@@ -17,7 +17,7 @@ class RdvPlan < ApplicationRecord
   # Le `optional: true` sur les oauth_application est un peu anticipé : on pourra avoir ce cas quand des
   # rdv_plans seront créés en natif depuis l'application, probablement pour enregistrer un brouillon de rdv
   # TODO: il faudrait mettre à jour la spec swagger pour utiliser de l'oauth pour pouvoir enlever le `optional: true`
-  belongs_to :oauth_application, class_name: "Doorkeeper::Application", optional: true
+  belongs_to :oauth_application, optional: true
 
   delegate :organisation, to: :motif
 
@@ -29,8 +29,16 @@ class RdvPlan < ApplicationRecord
     UserProfile.find_or_initialize_by(user_id: user.id, organisation_id: motif.organisation_id).save!
   end
 
+  def preference
+    planning_agent.rdv_plan_preferences.find { _1.oauth_application_id == oauth_application_id }
+  end
+
   def build_base_invitation
     RdvInvitation.new(motif:, lieu:, user:, inviting_agent: planning_agent)
+  end
+
+  def invitation_next_available_date
+    build_base_invitation.next_available_date
   end
 
   def build_invitation(attributes, pro_connect_access_token:)

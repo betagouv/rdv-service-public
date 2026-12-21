@@ -64,10 +64,44 @@ ruby:
     - if @user.relative?
       .card#spec-secondary-user-card
         .card-body
-          h2.card-title.mb-3 Informations sur l'usager en charge
+          h2.card-title.mb-3
+            | Usager responsable :
+            =< link_to(@user.responsible.full_name, admin_organisation_user_path(organisation_id: current_organisation, id: @user.responsible_id), title: "Voir le profil de #{@user.responsible.full_name}")
+          p
+            em  Les notifications pour les rendez-vous de #{@user.full_name} seront envoyées à son / sa responsable #{@user.responsible.full_name}.
           = render "admin/users/responsible_information", user: @user.responsible
-          .text-right
-            = link_to "Voir", admin_organisation_user_path(current_organisation, @user.responsible), class: "fr-btn fr-btn--secondary fr-icon-eye-line fr-btn--icon-left"
+          .rdv-display-md-flex.rdv-justify-content-flex-end
+            - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
+              button.fr-btn.fr-btn--tertiary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="change-responsible-modal" Changer le responsable
+              button.fr-btn.fr-btn--tertiary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Détacher ce responsable
+
+      - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
+        - change_form = capture do
+          = form_with url: responsible_candidates_admin_organisation_user_path(current_organisation, @user), method: :get, data: { turbo: true, turbo_frame: "responsible-candidates" } do |f|
+            = f.label :term, "Rechercher un usager par nom, e-mail ou téléphone", class: "fr-label"
+            .fr-search-bar role="search"
+              = f.search_field :term, class: "fr-input", autocomplete: "off", placeholder: "Rechercher"
+              = button_tag "Rechercher", type: :submit, class: "fr-btn fr-btn--secondary", title: "Rechercher"
+          = turbo_frame_tag "responsible-candidates"
+        = render "common/modal", id: "change-responsible-modal", title: "Changer le responsable", body: change_form, footer: false
+
+        - detach_form = capture do
+          = form_with url: detach_from_responsible_admin_organisation_user_path(current_organisation, @user), method: :patch do |f|
+            - responsible_contacts = [@user.responsible.phone_number, @user.responsible.email].compact_blank.join(", ")
+            - if @user.email.present? || @user.phone_number.present?
+              p #{@user.full_name} recevra directement les notifications pour ses rendez-vous aux coordonnées suivantes. Vous pouvez les corriger ou les compléter si nécessaire.
+            - else
+              p
+                | Ce proche n'a actuellement aucun moyen de contact : les notifications sont envoyées au responsable #{@user.responsible.full_name}
+                - if responsible_contacts.present?
+                  |  (#{responsible_contacts})
+                | . Pour que cette personne continue à recevoir des notifications, merci de fournir au moins un contact ci-dessous.
+            = f.label :email, "Adresse e-mail", class: "fr-label"
+            = f.email_field :email, value: @user.email, class: "fr-input"
+            = f.label :phone_number, "Numéro de téléphone", class: "fr-label fr-mt-1w"
+            = f.telephone_field :phone_number, value: @user.phone_number, class: "fr-input"
+            = f.submit "Détacher ce responsable", class: "fr-btn fr-mt-2w"
+        = render "common/modal", id: "detach-responsible-modal", title: "Détacher ce responsable", body: detach_form, footer: false
 
       .card
         .card-header Agents référents du responsable

@@ -14,7 +14,7 @@
   = f.input :secret, input_html: { value: webhook.partially_hidden_secret, id: "secret_field" },
           hint: sanitize(t("activerecord.attributes.webhook_endpoint.secret_hint"))
   .row.col-md-6
-    = f.input :subscriptions, as: :check_boxes, collection: WebhookEndpoint::ALL_SUBSCRIPTIONS,
+    = f.input :subscriptions, as: :check_boxes, collection: @available_subscriptions,
     label_method: -> { _1.classify.constantize.model_name.human }, checked: webhook.subscriptions, include_hidden: false
 
   .d-flex.justify-content-between

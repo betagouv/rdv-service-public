@@ -18,6 +18,7 @@ class Admin::Territories::AgentRolesController < Admin::Territories::BaseControl
     agent_role = AgentRole.new(agent_role_params)
     authorize(agent_role, policy_class: Agent::AgentRolePolicy)
     if agent_role.save
+      AgentTerritorialAccessRight.find_or_create_by!(agent: agent_role.agent, territory: agent_role.organisation.territory)
       # Recalcul immédiat du statut "sensible" pour ne pas attendre le job quotidien
       # CronJob::RefreshAgentsSensitiveAccountJob si le nouveau rôle rend l'agent sensible.
       AgentSensitiveAccountCalculator.refresh_agent!(agent_role.agent)

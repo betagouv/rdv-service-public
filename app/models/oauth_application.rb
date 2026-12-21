@@ -1,4 +1,6 @@
 class OauthApplication < Doorkeeper::Application
+  has_many :rdv_plan_preferences, dependent: :delete_all
+
   has_paper_trail(only: %w[internal_documentation])
 
   def self.agent_is_verified_by_an_application?(agent)

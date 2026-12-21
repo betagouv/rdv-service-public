@@ -191,6 +191,10 @@ Rails.application.routes.draw do
 
           patch :update_agent
 
+          get :edit_preference
+          patch :update_preference
+          delete :destroy_preference
+
           get :edit_starts_at
           patch :update_starts_at
 
@@ -409,6 +413,9 @@ Rails.application.routes.draw do
       resources :users do
         member do
           get :link_to_organisation
+          get :responsible_candidates
+          patch :change_responsible
+          patch :detach_from_responsible
         end
         collection do
           get :search

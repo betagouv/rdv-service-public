@@ -1,9 +1,9 @@
 /# locals: (rdv:)
 
 .dropdown.text-right id="rdv-status-#{rdv.id}"
-  .dropdown-toggle.rdv-status-toggle[data-toggle="dropdown" class="rdv-status-#{rdv.temporal_status}"]
-     = Rdv.human_attribute_value(:collective_status, rdv.temporal_status, disable_cast: true)
-  .dropdown-menu
+  .dropdown-toggle.rdv-status-toggle[data-toggle="dropdown" data-boundary="viewport" class="rdv-status-#{rdv.temporal_status}"]
+    = Rdv.human_attribute_value(:collective_status, rdv.temporal_status, disable_cast: true)
+  .dropdown-menu.dropdown-menu-right.rdv-status-dropdown-menu
     - if rdv.status == "unknown"
       - if rdv.starts_at < Time.zone.now
         = render "admin/rdvs/collective_rdv_status_dropdown_item", rdv: rdv, status: "seen"
