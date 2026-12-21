@@ -64,7 +64,9 @@ ruby:
     - if @user.relative?
       .card#spec-secondary-user-card
         .card-body
-          h2.card-title.mb-3 Informations sur l'usager responsable
+          h2.card-title.mb-3 Usager responsable : #{@user.responsible.full_name}
+          p
+            em  Les notifications pour les rendez-vous de #{@user.full_name} seront envoyées à son / sa responsable #{@user.responsible.full_name}.
           = render "admin/users/responsible_information", user: @user.responsible
           .rdv-display-flex.rdv-justify-content-flex-end
             = link_to "Voir", admin_organisation_user_path(current_organisation, @user.responsible), class: "fr-btn fr-btn--secondary fr-icon-eye-line fr-btn--icon-left"
