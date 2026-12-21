@@ -10,7 +10,6 @@ const isWatch = process.argv.includes("--watch");
 // Lors du déploiement, `rake assets:precompile` lance ce build avec un NODE_ENV qui n'est pas forcément "production"
 // (ex : "development" sur Scalingo) : on se fie donc aussi à RAILS_ENV.
 const isProd = process.env.NODE_ENV === "production" || process.env.RAILS_ENV === "production";
-const isDev = !isProd && process.env.NODE_ENV === "development";
 
 const config = {
   entryPoints: {
@@ -23,15 +22,13 @@ const config = {
     mail: "./app/javascript/mail",
     rdv_plan: "./app/javascript/rdv_plan",
     super_admin: "./app/javascript/super_admin",
-    // axe-core, uniquement utilisé par les specs d'accessibilité (Rails.env.test?) : inutile en production
-    ...(isProd ? {} : { application_test: "./app/javascript/application_test" }),
   },
   bundle: true,
   target: ["chrome90", "firefox90", "safari15", "edge90"],
   outdir: "app/assets/builds",
   // Les sourcemaps ne servent qu'au debug : on évite de les générer, digérer et embarquer dans le slug en production
   sourcemap: !isProd,
-  minify: !isDev,
+  minify: isProd,
   define: { global: "globalThis" },
   inject: ["./app/javascript/inject-globals.js"],
   plugins: [
@@ -45,6 +42,11 @@ const config = {
   resolveExtensions: [".js", ".scss", ".sass", ".css"],
   logLevel: "info",
 };
+
+// Uniquement utilisé par les specs d'accessibilité (Rails.env.test?) : inutile en production
+if (!isProd) {
+  config.entryPoints.application_test = "./app/javascript/application_test";
+}
 
 if (isWatch) {
   const ctx = await esbuild.context(config);
