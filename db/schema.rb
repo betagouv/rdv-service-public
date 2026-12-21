@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_110848) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -139,7 +139,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
     t.datetime "deleted_at"
     t.string "email_original"
     t.string "provider", default: "email", null: false
-    t.string "uid", default: ""
     t.text "tokens"
     t.boolean "allow_password_change", default: false
     t.enum "rdv_notifications_level", default: "all", enum_type: "agents_rdv_notifications_level"
