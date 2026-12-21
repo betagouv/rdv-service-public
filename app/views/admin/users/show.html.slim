@@ -64,15 +64,16 @@ ruby:
     - if @user.relative?
       .card#spec-secondary-user-card
         .card-body
-          h2.card-title.mb-3 Usager responsable : #{@user.responsible.full_name}
+          h2.card-title.mb-3
+            | Usager responsable :
+            =< link_to(@user.responsible.full_name, admin_organisation_user_path(organisation_id: current_organisation, id: @user.responsible_id), title: "Voir le profil de #{@user.responsible.full_name}")
           p
             em  Les notifications pour les rendez-vous de #{@user.full_name} seront envoyées à son / sa responsable #{@user.responsible.full_name}.
           = render "admin/users/responsible_information", user: @user.responsible
-          .rdv-display-flex.rdv-justify-content-flex-end
-            = link_to "Voir", admin_organisation_user_path(current_organisation, @user.responsible), class: "fr-btn fr-btn--secondary fr-icon-eye-line fr-btn--icon-left"
+          .rdv-display-md-flex.rdv-justify-content-flex-end
             - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
-              button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="change-responsible-modal" Changer le responsable
-              button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Détacher ce responsable
+              button.fr-btn.fr-btn--tertiary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="change-responsible-modal" Changer le responsable
+              button.fr-btn.fr-btn--tertiary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Détacher ce responsable
 
       - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
         - change_form = capture do
