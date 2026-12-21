@@ -4,12 +4,12 @@ RSpec.describe "Agent can update a proche" do
     create(:territory, enable_birth_date_field: true)
   end
   let!(:agent) { create(:agent, basic_role_in_organisations: [organisation]) }
-  let!(:user) do
+  let!(:responsable) do
     create(:user, first_name: "Fiona", last_name: "LEGENDE", email: "jean@legende.com", organisations: [organisation])
   end
 
   let!(:proche) do
-    create(:user, :relative, responsible: user, first_name: "Mimi", last_name: "LEGENDE")
+    create(:user, :relative, responsible: responsable, first_name: "Mimi", last_name: "LEGENDE")
   end
 
   before do
@@ -25,7 +25,7 @@ RSpec.describe "Agent can update a proche" do
     expect_page_title "Michelle MYTHE"
     expect(page).to have_content("L'usager a été modifié")
     expect(find("#spec-primary-user-card")).to have_content("Informations de votre proche")
-    expect(find("#spec-secondary-user-card")).to have_content("Usager responsable : #{user.full_name}")
+    expect(find("#spec-secondary-user-card")).to have_content("Usager responsable : #{responsable.full_name}")
   end
 
   describe "changer le responsable", js: true do
@@ -66,7 +66,7 @@ RSpec.describe "Agent can update a proche" do
         click_button "Détacher ce responsable"
       end
       expect(page).to have_content("Veuillez saisir une adresse e-mail ou un numéro de téléphone.")
-      expect(proche.reload.responsible).to eq(user)
+      expect(proche.reload.responsible).to eq(responsable)
 
       within("#detach-responsible-modal") do
         fill_in "Adresse e-mail", with: "mimi@example.com"
