@@ -25,7 +25,7 @@ RSpec.describe "Agent can update a proche" do
     expect_page_title "Michelle MYTHE"
     expect(page).to have_content("L'usager a été modifié")
     expect(find("#spec-primary-user-card")).to have_content("Informations de votre proche")
-    expect(find("#spec-secondary-user-card")).to have_content("Informations sur l'usager responsable")
+    expect(find("#spec-secondary-user-card")).to have_content("Usager responsable : #{user.full_name}")
   end
 
   describe "changer le responsable", js: true do
@@ -82,7 +82,7 @@ RSpec.describe "Agent can update a proche" do
       visit admin_organisation_user_path(organisation, proche)
 
       within("#detach-responsible-modal") do
-        expect(page).to have_content("Ce proche dispose déjà de coordonnées")
+        expect(page).to have_content("#{proche.full_name} recevra directement les notifications")
         expect(page).to have_field("Adresse e-mail", with: "mimi@example.com")
         fill_in "Adresse e-mail", with: "mimi.corrige@example.com"
         click_button "Détacher ce responsable"
