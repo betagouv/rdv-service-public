@@ -7,8 +7,10 @@ import { select2Plugin } from "./app/javascript/esbuild_plugins/esbuild-select2-
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isWatch = process.argv.includes("--watch");
-const isDev = process.env.NODE_ENV === "development";
-const isProd = process.env.NODE_ENV === "production";
+// Lors du déploiement, `rake assets:precompile` lance ce build avec un NODE_ENV qui n'est pas forcément "production"
+// (ex : "development" sur Scalingo) : on se fie donc aussi à RAILS_ENV.
+const isProd = process.env.NODE_ENV === "production" || process.env.RAILS_ENV === "production";
+const isDev = !isProd && process.env.NODE_ENV === "development";
 
 const config = {
   entryPoints: {
