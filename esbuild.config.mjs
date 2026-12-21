@@ -41,7 +41,7 @@ const config = {
   logLevel: "info",
 };
 
-// axe-core, uniquement utilisé par les specs d'accessibilité (Rails.env.test?) : inutile en production
+// Uniquement utilisé par les specs d'accessibilité (Rails.env.test?) : inutile en production
 if (!isProd) {
   config.entryPoints.application_test = "./app/javascript/application_test";
 }
