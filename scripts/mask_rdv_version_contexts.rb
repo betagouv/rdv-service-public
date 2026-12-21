@@ -1,13 +1,7 @@
-# Script one-shot pour masquer le contexte des versions PaperTrail des RDV existantes,
-# avec la même règle de masquage que PaperTrailMask (include PaperTrailMask, on réutilise
-# paper_trail_mask_value et MASKED_VALUE).
+# Script one-shot pour masquer le contexte des versions PaperTrail des RDV existantes
+# peut-être relancé à partir du dernier id loggé
 #
-# Le script itère par batch de BATCH_SIZE ids croissants à partir de start_id. Chaque batch
-# est commité dans sa propre transaction et le dernier id commité est loggé à chaque batch :
-# le process peut donc être kill à tout instant, il suffit de relancer le script avec le
-# dernier id loggé pour reprendre là où il s'est arrêté :
-#
-#   bin/rails runner scripts/mask_rdv_version_contexts.rb 4821003
+#   bin/rails runner scripts/mask_rdv_version_contexts.rb 12345
 
 class MaskRdvVersionContexts
   include PaperTrailMask
@@ -29,7 +23,7 @@ class MaskRdvVersionContexts
       versions_batch = PaperTrail::Version.where(item_type: "Rdv").where("id > ?", @start_id).order(:id).limit(BATCH_SIZE).to_a
       break if versions_batch.empty?
 
-      masked_count_in_batch = PaperTrail::Version.transaction do
+      masked_count_in_batch = PaperTrail::Version.transaction do # la transaction améliore les perfs en limitant les commits
         versions_batch.map { mask_version(it) == :masked ? 1 : 0 }.sum
       end
       @total_masked += masked_count_in_batch
