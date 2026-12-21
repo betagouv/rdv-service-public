@@ -86,7 +86,7 @@ ruby:
           = form_with url: detach_from_responsible_admin_organisation_user_path(current_organisation, @user), method: :patch do |f|
             - responsible_contacts = [@user.responsible.phone_number, @user.responsible.email].compact_blank.join(", ")
             - if @user.email.present? || @user.phone_number.present?
-              p Ce proche dispose déjà de coordonnées, qui seront utilisées pour ses notifications une fois détaché de son responsable. Vous pouvez les corriger ou les compléter ci-dessous.
+              p #{@user.full_name} recevra directement les notifications pour ses rendez-vous aux coordonnées suivantes. Vous pouvez les corriger ou les compléter si nécessaire.
             - else
               p
                 | Ce proche n'a actuellement aucun moyen de contact : les notifications sont envoyées au responsable #{@user.responsible.full_name}
