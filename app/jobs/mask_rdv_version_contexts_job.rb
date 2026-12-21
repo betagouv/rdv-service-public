@@ -12,7 +12,8 @@
 # On hérite de ActiveJob::Base et non de ApplicationJob pour ne pas hériter du retry_on
 # de DefaultJobBehaviour, et on le lance en perform_now (runner/console) plutôt qu'en
 # perform_later : en perform_later, GoodJob re-exécuterait un job interrompu au prochain boot.
-class MaskRdvVersionContextsJob < ActiveJob::Base # rubocop:disable Rails/ApplicationJob -- pas de retry_on possible, ce job ne doit jamais être retenté automatiquement
+#
+class MaskRdvVersionContextsJob < ActiveJob::Base
   BATCH_SIZE = 10_000
   LOG_PREFIX = "[MaskRdvVersionContextsJob]".freeze
   # Même valeur que PaperTrailMask::MASKED_VALUE (branche feat/stop-versions-rdvs-context) :
@@ -21,33 +22,36 @@ class MaskRdvVersionContextsJob < ActiveJob::Base # rubocop:disable Rails/Applic
   MASKED_CONTEXT = "[masqué]".freeze
 
   def perform(start_id = 0)
-    last_id = start_id
+    table_last_id = PaperTrail::Version.last.id
+    batch_start_id = start_id
     total_masked = 0
 
     loop do
-      batch = PaperTrail::Version.where(item_type: "Rdv").where("id > ?", last_id).order(:id).limit(BATCH_SIZE).to_a
+      batch = PaperTrail::Version.where(item_type: "Rdv").where("id > ?", batch_start_id).order(:id).limit(BATCH_SIZE).to_a
       break if batch.empty?
 
       masked_in_batch = mask_batch(batch)
-      last_id = batch.last.id
       total_masked += masked_in_batch
-      Rails.logger.info("#{LOG_PREFIX} batch OK, dernier id = #{last_id}, #{masked_in_batch} masquées dans ce batch, total = #{total_masked}")
+      remaining_batch_count = (table_last_id - batch.last.id) / BATCH_SIZE
+      Rails.logger.info("#{LOG_PREFIX} batch OK, dernier id = #{batch.last.id}, #{masked_in_batch} masquées dans ce batch, total = #{total_masked}, remaining_batch_count = #{remaining_batch_count}")
+
+      batch_start_id = batch.last.id # pour la prochaine itération
     end
 
-    Rails.logger.info("#{LOG_PREFIX} terminé, dernier id = #{last_id}, total masquées = #{total_masked}")
+    Rails.logger.info("#{LOG_PREFIX} terminé, total masquées = #{total_masked}")
   end
 
   private
 
-  # Une transaction par batch : si le process est kill au milieu d'un batch, celui-ci est
-  # rollback et le dernier id loggé reste bien le dernier batch commité.
   def mask_batch(batch)
     masked_count = 0
     PaperTrail::Version.transaction do
       batch.each do |version|
         columns = {}
-        columns[:object] = mask_context(version.object) if version.object&.key?("context")
-        columns[:object_changes] = mask_context(version.object_changes) if version.object_changes&.key?("context")
+        columns[:object] = mask_context(version.object) if version.object&.fetch("context", nil).present?
+        if version.object_changes && version.object_changes["context"]&.any?(&:present?)
+          columns[:object_changes] = mask_context(version.object_changes)
+        end
         next if columns.empty?
 
         version.update_columns(**columns) # rubocop:disable Rails/SkipsModelValidations
@@ -57,11 +61,9 @@ class MaskRdvVersionContextsJob < ActiveJob::Base # rubocop:disable Rails/Applic
     masked_count
   end
 
-  # Remplace la valeur de "context" par MASKED_CONTEXT (nil et "" sont conservés),
-  # comme le fait PaperTrailMask pour les nouvelles versions.
   def mask_context(hash)
     value = hash["context"]
-    hash["context"] = value.is_a?(Array) ? value.map { |v| mask_value(v) } : mask_value(value)
+    hash["context"] = value.is_a?(Array) ? value.map { mask_value(it) } : mask_value(value)
     hash
   end
 
