@@ -63,14 +63,14 @@ RSpec.describe "Agent can update a proche" do
       within("#detach-responsible-modal") do
         expect(page).to have_content("Ce proche n'a actuellement aucun moyen de contact : les notifications sont envoyées au responsable Fiona LEGENDE")
         expect(page).to have_no_button("Annuler")
-        click_button "Détacher du responsable"
+        click_button "Détacher ce responsable"
       end
       expect(page).to have_content("Veuillez saisir une adresse e-mail ou un numéro de téléphone.")
       expect(proche.reload.responsible).to eq(user)
 
       within("#detach-responsible-modal") do
         fill_in "Adresse e-mail", with: "mimi@example.com"
-        click_button "Détacher du responsable"
+        click_button "Détacher ce responsable"
       end
       expect(page).to have_content("Mimi LEGENDE n’est plus rattaché à Fiona LEGENDE")
       expect(proche.reload.responsible).to be_nil
@@ -85,7 +85,7 @@ RSpec.describe "Agent can update a proche" do
         expect(page).to have_content("Ce proche dispose déjà de coordonnées")
         expect(page).to have_field("Adresse e-mail", with: "mimi@example.com")
         fill_in "Adresse e-mail", with: "mimi.corrige@example.com"
-        click_button "Détacher du responsable"
+        click_button "Détacher ce responsable"
       end
 
       expect(page).to have_content("Mimi LEGENDE n’est plus rattaché à Fiona LEGENDE")

@@ -70,7 +70,7 @@ ruby:
             = link_to "Voir", admin_organisation_user_path(current_organisation, @user.responsible), class: "fr-btn fr-btn--secondary fr-icon-eye-line fr-btn--icon-left"
             - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
               button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="change-responsible-modal" Changer le responsable
-              button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Détacher du responsable
+              button.fr-btn.fr-btn--secondary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Détacher ce responsable
 
       - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
         - change_form = capture do
@@ -97,8 +97,8 @@ ruby:
             = f.email_field :email, value: @user.email, class: "fr-input"
             = f.label :phone_number, "Numéro de téléphone", class: "fr-label fr-mt-1w"
             = f.telephone_field :phone_number, value: @user.phone_number, class: "fr-input"
-            = f.submit "Détacher du responsable", class: "fr-btn fr-mt-2w"
-        = render "common/modal", id: "detach-responsible-modal", title: "Détacher du responsable", body: detach_form, footer: false
+            = f.submit "Détacher ce responsable", class: "fr-btn fr-mt-2w"
+        = render "common/modal", id: "detach-responsible-modal", title: "Détacher ce responsable", body: detach_form, footer: false
 
       .card
         .card-header Agents référents du responsable
