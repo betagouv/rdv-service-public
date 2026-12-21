@@ -817,4 +817,36 @@ RSpec.describe Rdv, type: :model do
       end
     end
   end
+
+  specify "les versions papertrail tracent le contexte modifié sans stocker sa valeur" do
+    rdv = create(:rdv, context: "contexte sensible initial")
+    create_version = rdv.versions.where(event: "create").first
+    expect(create_version.object).to be_nil # comportement PaperTrail natif
+    expect(create_version.object_changes["context"]).to eq([nil, "[masqué]"])
+
+    # modifier uniquement le contexte crée bien une version
+    expect { rdv.update!(context: "contexte sensible modifié") }.to change { rdv.versions.count }.by(1)
+    update_version = rdv.versions.order(:id).last
+    expect(update_version.object["context"]).to eq("[masqué]")
+    expect(update_version.object_changes["context"]).to eq(%w[[masqué] [masqué]])
+
+    # un changement qui ne touche pas le contexte n'a pas de clé context dans object_changes
+    expect { rdv.update!(status: "seen") }.to change { rdv.versions.count }.by(1)
+    update_version = rdv.versions.order(:id).last
+    expect(update_version.object_changes).not_to have_key("context")
+    expect(update_version.object["context"]).to eq("[masqué]")
+
+    # vider le contexte stocke aussi une version
+    expect { rdv.update!(context: "") }.to change { rdv.versions.count }.by(1)
+    update_version = rdv.versions.order(:id).last
+    expect(update_version.object_changes["context"]).to eq(["[masqué]", ""])
+    expect(update_version.object["context"]).to eq("[masqué]")
+
+    # détruire le rdv masque aussi le contexte dans la version destroy
+    rdv.update!(context: "contexte sensible final")
+    rdv.destroy
+    destroy_version = rdv.versions.reload.where(event: "destroy").last
+    expect(destroy_version.object["context"]).to eq("[masqué]")
+    expect(destroy_version.object_changes["context"]).to eq(["[masqué]", nil])
+  end
 end
