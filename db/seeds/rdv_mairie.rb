@@ -44,7 +44,6 @@ motif_passeport = Motif.create!(
 # Agent
 agent_mairie_de_sannois = Agent.new(
   email: SeedAccounts.yaml_config.dig(:agents, :alain_mairie, :email),
-  uid: SeedAccounts.yaml_config.dig(:agents, :alain_mairie, :email),
   first_name: "Alain",
   last_name: "Mairie",
   password: ENV["DB_SEEDS_USERS_AND_AGENTS_PASSWORD"],

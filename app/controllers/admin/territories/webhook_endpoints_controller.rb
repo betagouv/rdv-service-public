@@ -1,5 +1,6 @@
 class Admin::Territories::WebhookEndpointsController < Admin::Territories::BaseController
   before_action :set_webhook_endpoint, only: %i[edit update destroy]
+  before_action :set_available_subscriptions, only: %i[new create edit update]
 
   def index
     @webhooks = policy_scope(WebhookEndpoint, policy_scope_class: Agent::WebhookEndpointPolicy::Scope)
@@ -45,9 +46,20 @@ class Admin::Territories::WebhookEndpointsController < Admin::Territories::BaseC
   private
 
   def webhook_endpoint_params
-    params.require(:webhook_endpoint).permit(
+    permitted_params = params.require(:webhook_endpoint).permit(
       :target_url, :secret, :organisation_id, subscriptions: []
     )
+    # Temporaire : à retirer quand la feature rdv_invitations sera ouverte à tous
+    if permitted_params[:subscriptions] && !current_agent.feature_enabled?("rdv_invitations")
+      permitted_params[:subscriptions] -= ["rdv_invitation"]
+    end
+    permitted_params
+  end
+
+  def set_available_subscriptions
+    @available_subscriptions = WebhookEndpoint::ALL_SUBSCRIPTIONS
+    # Temporaire : à retirer quand la feature rdv_invitations sera ouverte à tous
+    @available_subscriptions -= ["rdv_invitation"] unless current_agent.feature_enabled?("rdv_invitations")
   end
 
   def set_webhook_endpoint

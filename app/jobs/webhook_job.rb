@@ -19,13 +19,17 @@ class WebhookJob < ApplicationJob
   #
   def perform(*args, **kwargs)
     if kwargs[:record]
-      payload = kwargs[:record].generate_webhook_payload(kwargs[:action], event_occurred_at: kwargs[:event_occurred_at])
-      webhook_endpoint_id = kwargs[:webhook_endpoint_id]
+      webhook_endpoint = WebhookEndpoint.find(kwargs[:webhook_endpoint_id])
+
+      payload = kwargs[:record].generate_webhook_payload(
+        kwargs[:action],
+        event_occurred_at: kwargs[:event_occurred_at],
+        webhook_endpoint:
+      )
     else
       payload, webhook_endpoint_id = args
+      webhook_endpoint = WebhookEndpoint.find(webhook_endpoint_id)
     end
-
-    webhook_endpoint = WebhookEndpoint.find(webhook_endpoint_id)
 
     # Les envois de webhooks en env de dev sont notamment utilisés par RDV-I.
     return if Rails.env.development? && webhook_endpoint.target_url !~ /localhost/

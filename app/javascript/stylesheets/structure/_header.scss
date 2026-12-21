@@ -31,8 +31,8 @@ header {
 }
 
 .logo-dsfr {
-  max-height: 3.3rem;
-  padding: 0.3rem;
+  max-height: $logo-dsfr-max-height;
+  padding: $logo-dsfr-padding;
 }
 
 .logo-brand {

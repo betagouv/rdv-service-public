@@ -48,6 +48,22 @@ RSpec.describe Admin::Territories::WebhookEndpointsController, type: :controller
       get :new, params: { territory_id: territory.id }
       expect(assigns(:webhook)).to be_a(WebhookEndpoint)
     end
+
+    context "abonnement aux invitations à prendre rendez-vous" do
+      render_views
+
+      it "n'est pas proposé si l'agent n'a pas la feature rdv_invitations" do
+        get :new, params: { territory_id: territory.id }
+        expect(response.body).to include("Assignation à un référent")
+        expect(response.body).not_to include("Invitation à prendre rendez-vous")
+      end
+
+      it "est proposé si l'agent a la feature rdv_invitations" do
+        agent.enable_feature!("rdv_invitations")
+        get :new, params: { territory_id: territory.id }
+        expect(response.body).to include("Invitation à prendre rendez-vous")
+      end
+    end
   end
 
   describe "#create" do
@@ -71,6 +87,11 @@ RSpec.describe Admin::Territories::WebhookEndpointsController, type: :controller
         post :create, params: { territory_id: territory.id, webhook_endpoint: { organisation_id: other_orga.id, target_url: "https://example.com", secret: "XSECRETX" } }
         expect(other_orga.webhook_endpoints.count).to eq(0)
       end
+    end
+
+    it "ne permet pas de s'abonner aux invitations sans la feature rdv_invitations" do
+      post :create, params: { territory_id: territory.id, webhook_endpoint: { organisation_id: organisation.id, target_url: "https://example.com", secret: "XSECRETX", subscriptions: %w[rdv rdv_invitation] } }
+      expect(WebhookEndpoint.last.subscriptions).to eq(["rdv"])
     end
 
     context "with an error" do

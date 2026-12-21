@@ -206,8 +206,7 @@ class Agent < ApplicationRecord
       assign_attributes(
         deleted_at: Time.zone.now,
         email_original: email,
-        email: deleted_email,
-        uid: deleted_email
+        email: deleted_email
       )
       # On ne veut pas envoyer de notification Devise pour le changement d'adresse email.
       skip_reconfirmation!
