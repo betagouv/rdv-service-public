@@ -44,8 +44,6 @@ export default class extends Controller {
     const plugins = ["clear_button"]
     if (multiple) plugins.push("remove_button")
     if (this.checkboxesValue) plugins.push("checkbox_options")
-    // Pour un select simple avec recherche, un champ de saisie dans le menu rend la saisie évidente
-    if (!multiple && this.modeValue !== "local") plugins.push("dropdown_input")
     const config = {
       plugins,
       // L'option vide (ex. « Tous ») n'est pas un choix : Tom Select l'utilise comme placeholder

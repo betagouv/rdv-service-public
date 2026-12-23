@@ -89,7 +89,7 @@ RSpec.describe "Agent can list RDVs" do
       visit admin_organisation_rdvs_path(organisation)
 
       find("#user_id + .ts-wrapper").click
-      find(".ts-dropdown input.dropdown-input").fill_in(with: "#{user.last_name} #{user.first_name}")
+      find("#user_id-ts-control").fill_in(with: "#{user.last_name} #{user.first_name}")
       find(".ts-dropdown .option", text: "#{user.last_name} #{user.first_name}").click
 
       # This is to make sure we wait for the user to be added before doing the next action
@@ -104,7 +104,7 @@ RSpec.describe "Agent can list RDVs" do
       visit admin_organisation_rdvs_path(organisation)
 
       find("#user_id + .ts-wrapper").click
-      find(".ts-dropdown input.dropdown-input").fill_in(with: "123456")
+      find("#user_id-ts-control").fill_in(with: "123456")
       expect(page).to have_css(".ts-dropdown .option", text: "MARTIN")
       expect(page).to have_css(".ts-dropdown .option", text: "(ID=123456)")
     end

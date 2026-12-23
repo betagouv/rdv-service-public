@@ -59,6 +59,12 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
   }
 }
 
+// Select simple ouvert : la valeur choisie est masquée pour laisser la place à la saisie dans le champ,
+// sinon un libellé long pousse le curseur de saisie sur une seconde ligne. Elle réapparaît à la fermeture.
+.ts-wrapper.single.dropdown-active .ts-control > .item {
+  display: none;
+}
+
 // Focus : anneau DSFR
 .ts-wrapper.focus .ts-control {
   outline: 2px solid #0a76f6;
@@ -126,21 +132,5 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
 
   .no-results {
     color: var(--text-mention-grey);
-  }
-
-  // Champ de recherche intégré au menu (plugin dropdown_input) : équivalent de .fr-input
-  .dropdown-input-wrap {
-    padding: 0.5rem 1rem;
-  }
-
-  .dropdown-input {
-    padding: 0.5rem 1rem;
-    background-color: var(--background-contrast-grey);
-    border: none;
-    border-radius: 0.25rem 0.25rem 0 0;
-    box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
-    color: var(--text-default-grey);
-    font-size: 1rem;
-    line-height: 1.5rem;
   }
 }
