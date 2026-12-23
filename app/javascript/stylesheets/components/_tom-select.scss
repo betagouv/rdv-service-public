@@ -48,7 +48,7 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
 
 // Chevron du fr-select, à la place de la flèche en CSS du thème bootstrap4
 .ts-wrapper.single .ts-control {
-  padding-right: 2.5rem;
+  padding-right: 4rem;
   background-image: $ts-chevron;
   background-position: calc(100% - 1rem) 50%;
   background-repeat: no-repeat;
@@ -87,6 +87,12 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
 
 .ts-wrapper.plugin-clear_button .clear-button {
   color: var(--text-default-grey);
+}
+
+// Croix décalée à gauche du chevron (qui occupe les 2rem de droite) et remontée pour s'aligner avec lui
+.ts-wrapper.plugin-clear_button.single .clear-button {
+  right: 2.5rem;
+  top: calc(50% - 2px);
 }
 
 // La croix d'effacement reste visible tant qu'une valeur est sélectionnée (par défaut : au survol/focus seulement)
