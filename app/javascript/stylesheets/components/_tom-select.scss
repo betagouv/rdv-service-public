@@ -89,6 +89,12 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
   color: var(--text-default-grey);
 }
 
+// La croix d'effacement reste visible tant qu'une valeur est sélectionnée (par défaut : au survol/focus seulement)
+.ts-wrapper.plugin-clear_button.has-items:not(.disabled) .clear-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 // Menu déroulant
 .ts-dropdown {
   margin-top: 0;
