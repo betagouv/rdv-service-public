@@ -88,7 +88,6 @@ tables:
       - email_original
       - encrypted_password
       - unconfirmed_email
-      - uid
       - calendar_uid
       - reset_password_token
       - confirmation_token
