@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import TomSelect from "tom-select"
+import { improveAccessibility } from "./tom_select_accessibility"
 
 // Transforme un <select> en Tom Select. Trois modes, selon data-tom-select-mode-value :
 //
@@ -32,7 +33,7 @@ export default class extends Controller {
     this.foundIds = new Set() // mode "search" : ids renvoyés par la dernière recherche
     this.tomSelect = new TomSelect(this.element, this.config())
     this.ignoreInputInPasswordManagers()
-    this.makeClearButtonKeyboardAccessible()
+    improveAccessibility(this.tomSelect, { noResultsMessage: () => this.noResultsMessage() })
   }
 
   disconnect() {
@@ -51,7 +52,7 @@ export default class extends Controller {
   commonConfig() {
     const multiple = this.element.multiple
     const plugins = [{ name: "clear_button", options: { title: "Tout effacer" } }]
-    if (multiple) plugins.push("remove_button")
+    if (multiple) plugins.push({ name: "remove_button", options: { title: "Retirer" } })
     if (this.checkboxesValue) plugins.push("checkbox_options")
 
     return {
@@ -64,8 +65,10 @@ export default class extends Controller {
       maxOptions: null, // pas de limite d'affichage
       refreshThrottle: 50,
       render: {
-        no_results: () => `<div class="no-results">${this.noResultsMessage()}</div>`,
-        loading: () => '<div class="spinner-border spinner-border-sm m-2" role="status"><span class="sr-only">Chargement…</span></div>',
+        // Ces messages sont visuels uniquement : ils ne sont pas des options du listbox, et sont annoncés
+        // aux lecteurs d'écran par la zone aria-live (cf. tom_select_accessibility.js).
+        no_results: () => `<div class="no-results" aria-hidden="true">${this.noResultsMessage()}</div>`,
+        loading: () => '<div class="spinner-border spinner-border-sm m-2" aria-hidden="true"></div>',
       },
     }
   }
@@ -162,17 +165,5 @@ export default class extends Controller {
       "data-form-type": "other",
     }
     Object.entries(attributes).forEach(([name, value]) => this.tomSelect.control_input.setAttribute(name, value))
-  }
-
-  // Le bouton d'effacement du plugin est un <div role="button" tabindex="0"> qui ne réagit qu'au clic :
-  // on le rend utilisable au clavier, comme un vrai bouton (Entrée ou Espace).
-  makeClearButtonKeyboardAccessible() {
-    const button = this.tomSelect.wrapper.querySelector(".clear-button")
-    button.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return
-      event.preventDefault()
-      event.stopPropagation()
-      button.click()
-    })
   }
 }

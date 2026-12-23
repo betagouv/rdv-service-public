@@ -3,6 +3,7 @@
 // pour suivre automatiquement les évolutions du DSFR et son thème clair/sombre.
 // Référence : https://github.com/GouvernementFR/dsfr/tree/main/src/dsfr/component/select
 
+$ts-checkmark: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='m10 15.17 9.2-9.2 1.4 1.42L10 18l-6.36-6.36 1.4-1.42z'/%3E%3C/svg%3E");
 $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23161616' d='m12 13.1 5-4.9 1.4 1.4-6.4 6.3-6.4-6.4L7 8.1l5 5z'/%3E%3C/svg%3E");
 
 // Le wrapper reprend les classes du <select> d'origine (form-control…) : on neutralise Bootstrap
@@ -97,6 +98,16 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
     pointer-events: auto;
   }
 
+  // Sans valeur, la croix est invisible : elle ne doit pas non plus être atteignable au clavier
+  &:not(.has-items) .clear-button {
+    visibility: hidden;
+  }
+
+  .clear-button:focus-visible {
+    outline: 2px solid #0a76f6;
+    outline-offset: 2px;
+  }
+
   // Select simple : à gauche du chevron (qui occupe les 2rem de droite), remontée pour s'aligner avec lui
   &.single .clear-button {
     right: 2.5rem;
@@ -136,6 +147,23 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
     font-weight: 700;
     line-height: 1.25rem;
     text-transform: uppercase;
+  }
+
+  // Case à cocher (plugin checkbox_options) : dessinée en CSS, sans <input>, pour rester accessible
+  &.plugin-checkbox_options .option::before {
+    content: "";
+    display: inline-block;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+    vertical-align: text-bottom;
+    border: 1px solid var(--border-action-high-blue-france);
+    border-radius: 0.25rem;
+  }
+
+  &.plugin-checkbox_options .option.selected::before {
+    background: var(--background-action-high-blue-france) $ts-checkmark center / 0.75rem no-repeat;
   }
 
   // Survol et sélection : apparence native de Tom Select

@@ -349,4 +349,79 @@ RSpec.describe "Filtres de la liste des RDV", :js do
       expect(page).to have_css(".ts-dropdown .option", text: "Motif orga courante")
     end
   end
+
+  # Pas de RDV affichés dans ces specs : axe analyse toute la page, et on ne veut vérifier que les filtres.
+  describe "accessibilité" do
+    let!(:motif_rsa) { create(:motif, name: "Accompagnement RSA", service: service, organisation: organisation) }
+    let!(:motif_sante) { create(:motif, name: "Bilan de santé", service: service, organisation: organisation) }
+    let!(:martin) { create(:user, first_name: "Paul", last_name: "Martin", organisations: [organisation]) }
+
+    def open_filter_with_keyboard(field)
+      find("##{field}-ts-control", visible: :all).send_keys(:down)
+    end
+
+    it "ne présente aucune violation axe, filtres fermés puis menu ouvert au clavier" do
+      visit admin_organisation_rdvs_path(organisation, motif_ids: [motif_rsa.id], user_id: martin.id)
+      expect(page).to be_axe_clean
+
+      open_filter_with_keyboard("motif_ids")
+      expect(page).to have_css(".ts-dropdown .option", text: "Bilan de santé")
+      expect(page).to be_axe_clean
+    end
+
+    it "ne présente aucune violation axe sur les résultats d'une recherche, ni sur « Aucun résultat »" do
+      visit admin_organisation_rdvs_path(organisation)
+      filter("user_id").click
+      type_in_filter("user_id", "martin")
+      expect(page).to have_css(".ts-dropdown .option", text: "MARTIN Paul")
+      expect(page).to be_axe_clean
+
+      type_in_filter("user_id", "zzzzzz")
+      expect(page).to have_css(".ts-dropdown .no-results")
+      expect(page).to be_axe_clean
+    end
+
+    it "relie chaque champ à son libellé, et résume la sélection pour les lecteurs d'écran" do
+      visit admin_organisation_rdvs_path(organisation, motif_ids: [motif_rsa.id, motif_sante.id])
+
+      expect(page).to have_field("Motifs", type: "text", visible: :all) # le champ de saisie est associé au <label>
+      description_id = find("#motif_ids-ts-control", visible: :all)["aria-describedby"]
+      expect(find("##{description_id}", visible: :all).text(:all)).to eq "Sélection : Accompagnement RSA (Sur place), Bilan de santé (Sur place)"
+      expect(page).to have_css("#motif_ids-ts-dropdown[aria-multiselectable='true']", visible: :all)
+    end
+
+    it "indique par aria-selected les options réellement sélectionnées, pas celle qui est en surbrillance" do
+      visit admin_organisation_rdvs_path(organisation, motif_ids: [motif_rsa.id])
+      open_filter_with_keyboard("motif_ids")
+
+      expect(page).to have_css(".ts-dropdown .option[aria-selected='true']", text: "Accompagnement RSA", wait: 2)
+      expect(page).to have_css(".ts-dropdown .option[aria-selected='false']", text: "Bilan de santé")
+    end
+
+    it "donne un nom explicite aux boutons de retrait et d'effacement" do
+      visit admin_organisation_rdvs_path(organisation, motif_ids: [motif_rsa.id])
+
+      expect(page).to have_css("#motif_ids + .ts-wrapper .item .remove[aria-label='Retirer Accompagnement RSA (Sur place)']")
+      expect(page).to have_css("#motif_ids + .ts-wrapper .clear-button[title='Tout effacer']")
+    end
+
+    it "n'expose pas au clavier la croix d'effacement quand il n'y a rien à effacer" do
+      visit admin_organisation_rdvs_path(organisation)
+
+      expect(page).to have_css("#motif_ids + .ts-wrapper")
+      expect(page).to have_no_css("#motif_ids + .ts-wrapper .clear-button")
+    end
+
+    it "annonce le nombre de résultats disponibles" do
+      visit admin_organisation_rdvs_path(organisation)
+      open_filter("motif_ids")
+      expect(page).to have_css("#motif_ids-ts-control-status", text: "2 résultats disponibles", visible: :all)
+
+      type_in_filter("motif_ids", "bilan")
+      expect(page).to have_css("#motif_ids-ts-control-status", text: "1 résultat disponible", visible: :all)
+
+      type_in_filter("motif_ids", "zzzz")
+      expect(page).to have_css("#motif_ids-ts-control-status", text: "Aucun résultat", visible: :all)
+    end
+  end
 end
