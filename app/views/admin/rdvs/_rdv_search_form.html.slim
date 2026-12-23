@@ -52,8 +52,7 @@
               data: tom_select_data(mode: "lazy", checkboxes: true, url: agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id))), \
             }, \
             wrapper: "horizontal_form"
-      - temporal_statuses = Rdv.statuses.keys - ["unknown"] + ["unknown_past", "unknown_future"]
-      = f.input :status, collection: temporal_statuses.map { [Rdv.human_attribute_value(:status, _1, disable_cast: true), _1] }, \
+      = f.input :status, collection: form.status_options, \
               selected: form.statuses, \
               label: "Statut", \
               input_html: { \

@@ -275,12 +275,13 @@ RSpec.describe "Filtres de la liste des RDV", :js do
       expect(page).to have_no_css(".rdv-item", text: "Motif à venir")
     end
 
-    it "gère les statuts qui dépendent de la date (à venir, à renseigner)" do
+    it "permet de filtrer sur les RDV au statut non renseigné" do
       visit admin_organisation_rdvs_path(organisation)
       open_filter("status")
-      choose_option("Rendez-vous à venir")
+      choose_option("Non renseigné")
       refresh_list
 
+      expect(selected_items("status")).to eq ["Non renseigné"]
       expect(page).to have_css(".rdv-item", count: 1)
       expect(page).to have_css(".rdv-item", text: "Motif à venir")
     end

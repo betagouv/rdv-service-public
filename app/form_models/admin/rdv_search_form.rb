@@ -18,7 +18,13 @@ class Admin::RdvSearchForm
   end
 
   def status_labels
-    statuses.map { Rdv.human_attribute_value(:status, _1, disable_cast: true) }
+    statuses.map { status_label(_1) }
+  end
+
+  # Statuts proposés par le filtre. Les statuts « temporels » (unknown_past, unknown_future) ne sont plus
+  # proposés, mais ils restent affichés quand un lien existant (ex. les statistiques) les applique.
+  def status_options
+    (Rdv.statuses.keys + statuses).uniq.map { [status_label(_1), _1] }
   end
 
   def lieux
@@ -57,6 +63,12 @@ class Admin::RdvSearchForm
   end
 
   private
+
+  def status_label(status)
+    return "Non renseigné" if status == "unknown"
+
+    Rdv.human_attribute_value(:status, status, disable_cast: true)
+  end
 
   def user_scope
     policy_scope(User, policy_scope_class: Agent::UserPolicy::TerritoryScope)
