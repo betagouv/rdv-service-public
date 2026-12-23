@@ -33,6 +33,17 @@ export default class extends Controller {
     this.loaded = false
     this.resultIds = new Set() // mode "search" : ids renvoyés par la dernière recherche
     this.tomSelect = new TomSelect(this.element, this.config())
+    this.disablePasswordManagers(this.tomSelect.control_input)
+  }
+
+  // Le champ de saisie créé par Tom Select est un <input type="text"> : les gestionnaires de mots de passe
+  // (1Password, LastPass, Bitwarden…) le prennent pour un champ d'identifiant et y affichent leur icône.
+  disablePasswordManagers(input) {
+    input.setAttribute("autocomplete", "off")
+    input.setAttribute("data-1p-ignore", "true")
+    input.setAttribute("data-lpignore", "true")
+    input.setAttribute("data-bwignore", "true")
+    input.setAttribute("data-form-type", "other")
   }
 
   disconnect() {
