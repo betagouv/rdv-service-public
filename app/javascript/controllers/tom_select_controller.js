@@ -99,6 +99,12 @@ export default class extends Controller {
 
   searchConfig() {
     return {
+      // Quand on efface la saisie, on oublie les résultats de la recherche précédente
+      onType: (term) => {
+        if (term !== "") return
+        this.replaceFoundOptions([])
+        this.tomSelect.refreshOptions(false)
+      },
       shouldLoad: (term) => term.length > 0,
       loadThrottle: 500, // évite une requête à chaque frappe
       // C'est le serveur qui filtre (il peut chercher sur des champs absents du libellé : ID, email,

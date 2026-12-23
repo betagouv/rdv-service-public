@@ -189,6 +189,17 @@ RSpec.describe "Filtres de la liste des RDV", :js do
       expect(requests_to("/users/search")).not_to be_empty
     end
 
+    it "oublie les résultats quand la saisie est effacée" do
+      visit admin_organisation_rdvs_path(organisation)
+      filter("user_id").click
+      type_in_filter("user_id", "durand")
+      expect(page).to have_css(".ts-dropdown .option", text: "DURAND Anne")
+
+      type_in_filter("user_id", "")
+      expect(page).to have_css(".ts-dropdown .no-results", text: "Commencez à taper pour rechercher")
+      expect(page).to have_no_css(".ts-dropdown .option")
+    end
+
     it "filtre les RDV sur l'usager choisi, et conserve la sélection" do
       visit admin_organisation_rdvs_path(organisation)
       filter("user_id").click
