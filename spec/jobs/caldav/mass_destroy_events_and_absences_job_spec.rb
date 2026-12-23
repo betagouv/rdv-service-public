@@ -4,6 +4,7 @@ RSpec.describe Caldav::MassDestroyEventsAndAbsencesJob do
   let(:caldav_events) { instance_double(Calendav::Clients::EventsClient) }
 
   before do
+    agent.caldav_config.update!(caldav_disconnect_started_at: Time.zone.now)
     allow_any_instance_of(CaldavConfig).to receive(:caldav_client).and_return(caldav_client) # rubocop:disable RSpec/AnyInstance
     allow(caldav_events).to receive(:delete)
   end
@@ -43,12 +44,27 @@ RSpec.describe Caldav::MassDestroyEventsAndAbsencesJob do
     expect(agent.reload.caldav_config).to be_nil
   end
 
+  context "quand la config a été supprimée à la main puis recréée avant un retry" do
+    before { agent.caldav_config.update!(caldav_disconnect_started_at: nil) }
+
+    it "ne touche pas à la nouvelle configuration" do
+      create(:agents_rdv, agent:, caldav_url: "https://caldav.example.com/event.ics")
+
+      described_class.new.perform(agent)
+
+      expect(caldav_events).not_to have_received(:delete)
+      expect(agent.reload.caldav_config).to be_present
+    end
+  end
+
   it "broadcast la nouvelle aux agendas" do
     expect(AgendaChannel).to receive(:broadcast_to).with(agent.id, model: "ExternalCalendarEvent").and_call_original
     described_class.new.perform(agent)
   end
 
   describe "à l'enqueue" do
+    before { agent.caldav_config.update!(caldav_disconnect_started_at: nil) }
+
     it "enregistre le début de la déconnexion sur la config caldav de l'agent" do
       travel_to(Time.zone.parse("2026-03-10 10:00")) do
         expect { described_class.perform_later(agent) }
