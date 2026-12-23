@@ -61,7 +61,7 @@
       span.float-right
         = rdv.full_address
       .clear
-  - if rdv.motif.instruction_for_rdv.present? && for_role.in?(%i[user prescripteur])
-    .div.row-result.no-border
-      span.title Informations supplémentaires&nbsp;:
-      = auto_link_text(rdv.motif.instruction_for_rdv)
+- if rdv.motif.instruction_for_rdv.present? && for_role.in?(%i[user prescripteur])
+  .mail-callout
+    h3 Informations supplémentaires
+    = auto_link_text(rdv.motif.instruction_for_rdv)
