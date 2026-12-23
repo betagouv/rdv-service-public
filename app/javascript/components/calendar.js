@@ -1,8 +1,14 @@
+// FullCalendar v7 déclare `temporal-polyfill` en peerDependency : Yarn ne l'installe
+// pas tout seul, d'où sa présence explicite dans package.json. Notre code n'importe
+// pas `Temporal` : c'est FullCalendar qui importe `temporal-polyfill/fns/*` (API
+// fonctionnelle, sans polyfill global), et esbuild l'inclut dans le bundle.
+// Ne pas retirer cette dépendance.
 import { Calendar } from 'fullcalendar';
 import dayGridPlugin from 'fullcalendar/daygrid';
 import timeGridPlugin from 'fullcalendar/timegrid';
 import listPlugin from 'fullcalendar/list';
 import interactionPlugin from 'fullcalendar/interaction';
+
 import {
   classicTheme,
   buttonHintsButtons,
