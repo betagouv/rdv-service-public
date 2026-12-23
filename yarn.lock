@@ -831,7 +831,7 @@ __metadata:
     sass-embedded: "npm:^1.97.3"
     select2: "npm:^4.0.8"
     select2-bootstrap4-theme: "npm:^1.0.0"
-    temporal-polyfill: "npm:1.0.1"
+    temporal-polyfill: "npm:^1.0.9"
   languageName: unknown
   linkType: soft
 
@@ -1281,27 +1281,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"temporal-polyfill@npm:1.0.1":
-  version: 1.0.1
-  resolution: "temporal-polyfill@npm:1.0.1"
+"temporal-polyfill@npm:^1.0.9":
+  version: 1.0.9
+  resolution: "temporal-polyfill@npm:1.0.9"
   dependencies:
-    temporal-spec: "npm:1.0.0"
-    temporal-utils: "npm:1.0.1"
-  checksum: 10c0/a663055293ae334d95e7829508dc5c8b0a11eb8386760b0a5d9cd189c7e013c3b9d010b8e6f33c384ddede532feb506ff44e51f8a6cb00e90a0be6e689fc8947
+    temporal-spec: "npm:1.0.1"
+    temporal-utils: "npm:1.0.5"
+  checksum: 10c0/b654a09fbb8261352bc25d2f08d495eaa0342d8203f1e3e0b57bbc279f4925ba0b8a7a667c4e75dca3a583c65de9cf60897ba1fa694f0a2e939ee8fcbbeffb04
   languageName: node
   linkType: hard
 
-"temporal-spec@npm:1.0.0":
-  version: 1.0.0
-  resolution: "temporal-spec@npm:1.0.0"
-  checksum: 10c0/16f24e418ed8f58f094752df2698db29153afed7f36cbbe5a889127ff86479a7f3e7338ed1480e3a96834f9613b55dbe45c74ac46a5a7fd1366ffb1f923e3338
-  languageName: node
-  linkType: hard
-
-"temporal-utils@npm:1.0.1":
+"temporal-spec@npm:1.0.1":
   version: 1.0.1
-  resolution: "temporal-utils@npm:1.0.1"
-  checksum: 10c0/cf229258c81f8283513ef7626f8089e23fb346d53b48d1c37581a11ca621ce4b65f3e0798565fa6f3c4fb48562202634adb343648350caad2e349eeae083d00b
+  resolution: "temporal-spec@npm:1.0.1"
+  checksum: 10c0/99f6bfe4a8e59cd0664d0e97706798a1e10d42b1b682da9b60778a4cb9a23362da01ea3d83a674ef426ed743bbab835e2e3d1acea5d2d4a9eabe33863237b014
+  languageName: node
+  linkType: hard
+
+"temporal-utils@npm:1.0.5":
+  version: 1.0.5
+  resolution: "temporal-utils@npm:1.0.5"
+  checksum: 10c0/55e3158ae3fb28070d1951710a9715fce295b69fee31179e2e85e7b4427b8375bbc91edf37b901b1db505106b82610629f596fb500e4dce531b47d36a03b2acf
   languageName: node
   linkType: hard
 
