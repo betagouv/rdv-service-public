@@ -85,20 +85,23 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
   }
 }
 
-.ts-wrapper.plugin-clear_button .clear-button {
-  color: var(--text-default-grey);
-}
+// Bouton d'effacement (plugin clear_button)
+.ts-wrapper.plugin-clear_button {
+  .clear-button {
+    color: var(--text-default-grey);
+  }
 
-// Croix décalée à gauche du chevron (qui occupe les 2rem de droite) et remontée pour s'aligner avec lui
-.ts-wrapper.plugin-clear_button.single .clear-button {
-  right: 2.5rem;
-  top: calc(50% - 2px);
-}
+  // Visible tant qu'une valeur est sélectionnée (par défaut : au survol/focus seulement)
+  &.has-items:not(.disabled) .clear-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
 
-// La croix d'effacement reste visible tant qu'une valeur est sélectionnée (par défaut : au survol/focus seulement)
-.ts-wrapper.plugin-clear_button.has-items:not(.disabled) .clear-button {
-  opacity: 1;
-  pointer-events: auto;
+  // Select simple : à gauche du chevron (qui occupe les 2rem de droite), remontée pour s'aligner avec lui
+  &.single .clear-button {
+    right: 2.5rem;
+    top: calc(50% - 2px);
+  }
 }
 
 // Menu déroulant

@@ -9,12 +9,7 @@
                 label: "Organisation", \
                 input_html: { \
                   multiple: true, \
-                  data: { \
-                    controller: "tom-select", \
-                    "tom-select-mode-value": "lazy", \
-                    "tom-select-url-value": agents_organisations_path, \
-                    action: "change->form#submit", \
-                  }, \
+                  data: tom_select_data(mode: "lazy", url: agents_organisations_path, action: "change->form#submit"), \
                 }, \
                 wrapper: "horizontal_form"
     hr
@@ -25,11 +20,7 @@
               label_method: :reverse_full_name, \
               prompt: "Tous",
               input_html: { \
-                data: { \
-                  controller: "tom-select", \
-                  "tom-select-mode-value": "search", \
-                  "tom-select-url-value": search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id)), \
-                }, \
+                data: tom_select_data(mode: "search", url: search_agents_agents_path(organisation_id: @scoped_organisations&.map(&:id))), \
               }, \
               wrapper: "horizontal_form"
       = f.input :user_id, collection: [form.user].compact,
@@ -37,11 +28,7 @@
               label_method: :reverse_full_name,
               prompt: "Tous",
               input_html: { \
-                data: { \
-                  controller: "tom-select", \
-                  "tom-select-mode-value": "search", \
-                  "tom-select-url-value": search_admin_organisation_users_path(@scoped_organisations&.map(&:id)), \
-                }, \
+                data: tom_select_data(mode: "search", url: search_admin_organisation_users_path(@scoped_organisations&.map(&:id))), \
               },
               wrapper: "horizontal_form"
       = f.input :lieu_ids,
@@ -51,12 +38,7 @@
               input_html: { \
                 multiple: true, \
                 placeholder: "Tous", \
-                data: { \
-                  controller: "tom-select", \
-                  "tom-select-mode-value": "lazy", \
-                  "tom-select-checkboxes-value": true, \
-                  "tom-select-url-value": agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id)), \
-                }, \
+                data: tom_select_data(mode: "lazy", checkboxes: true, url: agents_lieux_path(organisation_id: @scoped_organisations&.map(&:id))), \
               }, \
               wrapper: "horizontal_form"
     .col-md-6
@@ -67,12 +49,7 @@
             input_html: { \
               multiple: true, \
               placeholder: "Tous", \
-              data: { \
-                controller: "tom-select", \
-                "tom-select-mode-value": "lazy", \
-                "tom-select-checkboxes-value": true, \
-                "tom-select-url-value": agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id)), \
-              }, \
+              data: tom_select_data(mode: "lazy", checkboxes: true, url: agents_motifs_path(organisation_id: @scoped_organisations&.map(&:id))), \
             }, \
             wrapper: "horizontal_form"
       - temporal_statuses = Rdv.statuses.keys - ["unknown"] + ["unknown_past", "unknown_future"]
@@ -82,10 +59,7 @@
               input_html: { \
                 multiple: true, \
                 placeholder: "Tous", \
-                data: { \
-                  controller: "tom-select", \
-                  "tom-select-checkboxes-value": true, \
-                }, \
+                data: tom_select_data(checkboxes: true), \
               }, \
               wrapper: "horizontal_form"
       = date_input(f, :start, label = "Période - Début", wrapper: "horizontal_form")
