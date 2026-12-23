@@ -194,6 +194,7 @@ RSpec.describe "Filtres de la liste des RDV", :js do
       filter("user_id").click
       type_in_filter("user_id", "durand")
       expect(page).to have_css(".ts-dropdown .option", text: "DURAND Anne")
+      expect(page).to have_no_css(".ts-dropdown .no-results", text: "Commencez à taper", visible: :visible)
 
       type_in_filter("user_id", "")
       expect(page).to have_css(".ts-dropdown .no-results", text: "Commencez à taper pour rechercher")

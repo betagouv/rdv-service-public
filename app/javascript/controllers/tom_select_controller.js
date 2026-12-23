@@ -126,6 +126,8 @@ export default class extends Controller {
 
     try {
       const results = await this.fetchResults(term)
+      // La saisie a changé (ex. champ vidé) pendant la requête : cette réponse est périmée
+      if (this.modeValue === "search" && term !== this.tomSelect.lastValue) return callback()
       this.addOptionGroups(results)
       if (this.modeValue === "lazy") this.listLoaded = true
       if (this.modeValue === "search") this.replaceFoundOptions(results)

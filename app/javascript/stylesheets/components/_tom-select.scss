@@ -177,3 +177,8 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
     color: var(--text-mention-grey);
   }
 }
+
+// « Commencez à taper… » n'a plus lieu d'être dès que des options sont affichées
+.ts-dropdown .no-results:has(~ .option) {
+  display: none;
+}
