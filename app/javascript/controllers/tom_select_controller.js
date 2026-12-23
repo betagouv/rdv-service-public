@@ -68,6 +68,8 @@ export default class extends Controller {
         // Ces messages sont visuels uniquement : ils ne sont pas des options du listbox, et sont annoncés
         // aux lecteurs d'écran par la zone aria-live (cf. tom_select_accessibility.js).
         no_results: () => `<div class="no-results" aria-hidden="true">${this.noResultsMessage()}</div>`,
+        // Affiché quand shouldLoad est faux (mode "search" : rien n'a encore été saisi)
+        not_loading: () => `<div class="no-results" aria-hidden="true">${this.noResultsMessage()}</div>`,
         loading: () => '<div class="spinner-border spinner-border-sm m-2" aria-hidden="true"></div>',
       },
     }

@@ -181,6 +181,7 @@ RSpec.describe "Filtres de la liste des RDV", :js do
       track_requests
       visit admin_organisation_rdvs_path(organisation)
       filter("user_id").click
+      expect(page).to have_css(".ts-dropdown .no-results", text: "Commencez à taper pour rechercher")
       expect(requests_to("/users/search")).to be_empty
 
       type_in_filter("user_id", "durand")
