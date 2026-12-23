@@ -51,6 +51,18 @@ body {
   padding: $padding;
 }
 
+.mail-callout {
+  background-color: #eeeeee;
+  border-left: 3px solid #6a6af4;
+  margin: 0 0 40px;
+  padding: 20px 20px 10px;
+
+  h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+}
+
 .body-wrap {
   background-color: #ffffff;
   width: 100%;
@@ -176,6 +188,10 @@ a {
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.row-result:last-child {
+  border-bottom: none;
+}
+
 .no-border {
   border: none;
 }
@@ -240,6 +256,10 @@ html,
 @media only screen and (max-width: 640px) {
   .overview {
     padding: 0 !important;
+    margin: 20px 0 !important;
+  }
+
+  .mail-callout {
     margin: 20px 0 !important;
   }
 }
