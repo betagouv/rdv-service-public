@@ -33,7 +33,6 @@ module Caldav
         # On utilise #update_columns pour éviter de lancer les callbacks, dont notamment celui qui amène à l'exécution de ce job
         agents_rdv.update_columns(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
       end
-
     rescue Calendav::RequestError => e
       if e.response.status.in?([401, 403])
         # Ces erreurs sont fatales, on renonce à nettoyer les events distants, et on supprime leur référence locale.
