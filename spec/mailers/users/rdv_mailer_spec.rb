@@ -91,6 +91,17 @@ RSpec.describe Users::RdvMailer, type: :mailer do
       end
     end
 
+    context "motif en visio" do
+      let(:organisation) { create(:organisation) }
+      let(:rdv) { create(:rdv, organisation:, motif: create(:motif, organisation:, location_type: :visio)) }
+
+      it "affiche un bouton primaire pour rejoindre la visio et un bouton secondaire pour gérer le rendez-vous" do
+        html = Capybara.string(mail.html_part.body.decoded)
+        expect(html).to have_css("a.fr-btn:not(.fr-btn--secondary)[href='#{rdv.visio_join_url}']", text: "Rejoindre la visioconférence")
+        expect(html).to have_css("a.fr-btn--secondary", text: "Annuler ou modifier le rendez-vous")
+      end
+    end
+
     context "motif collectif en visio, visio_url_custom présente" do
       let(:organisation) { create(:organisation) }
       let(:motif) { create(:motif, :collectif, organisation:, location_type: :visio) }
