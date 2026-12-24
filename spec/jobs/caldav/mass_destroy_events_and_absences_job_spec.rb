@@ -44,6 +44,27 @@ RSpec.describe Caldav::MassDestroyEventsAndAbsencesJob do
     expect(agent.reload.caldav_config).to be_nil
   end
 
+  # Les erreurs 401 adviennent lorsque l'auth échoue (mot de passe applicatif révoqué, compte CalDAV supprime, etc).
+  # Les erreurs 403 adviennent lorsque le compte authentifié n'a pas les droits (calendrier supprimé par exemple).
+  [401, 403].each do |fatal_http_response_code|
+    context "quand le serveur distant est en erreur fatale (#{fatal_http_response_code})" do
+      before do
+        allow(caldav_events).to receive(:delete)
+          .and_raise(Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(fatal_http_response_code))))
+      end
+
+      it "abandonne les suppressions distantes mais procède aux suppressions locales (export et import)" do
+        create_list(:agents_rdv, 2, agent:, caldav_url: "https://caldav.example.com/event.ics")
+        ExternalCalendarEvent.create!(agent:, url: "1234", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour)
+
+        described_class.new.perform(agent)
+
+        expect(agent.agents_rdvs.where.not(caldav_url: nil).count).to eq(0)
+        expect(ExternalCalendarEvent.where(agent:).count).to eq(0)
+      end
+    end
+  end
+
   context "quand la config a été supprimée à la main puis recréée avant un retry" do
     before { agent.caldav_config.update!(caldav_disconnect_started_at: nil) }
 
