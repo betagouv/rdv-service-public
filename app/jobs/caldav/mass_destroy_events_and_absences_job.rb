@@ -23,17 +23,28 @@ module Caldav
     private
 
     def mass_destroy_events(agent)
-      agent.agents_rdvs.where.not(caldav_url: nil).each do |agents_rdv|
+      local_caldav_event_urls(agent).each do |agents_rdv|
         begin
           agent.caldav_config.caldav_client.events.delete(agents_rdv.caldav_url)
         rescue Calendav::RequestError => e
-          # On ignore les erreurs 404 (event déjà supprimé côté Caldav)
-          raise unless e.message == "404 Not Found"
+          case e.response.status
+          when 404
+            # On ignore les erreurs 404 (event déjà supprimé côté Caldav)
+          when 401, 403
+            local_caldav_event_urls(agent).update_all(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
+            return # rubocop:disable Lint/NonLocalExitFromIterator
+          else
+            raise e
+          end
         end
 
         # On utilise #update_columns pour éviter de lancer les callbacks, dont notamment celui qui amène à l'exécution de ce job
         agents_rdv.update_columns(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
       end
+    end
+
+    def local_caldav_event_urls(agent)
+      agent.agents_rdvs.where.not(caldav_url: nil)
     end
   end
 end
