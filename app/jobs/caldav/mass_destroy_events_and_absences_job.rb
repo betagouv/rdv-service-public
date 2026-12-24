@@ -13,17 +13,15 @@ module Caldav
 
       return unless @agent.caldav_config&.disconnect_in_progress?
 
-      mass_destroy_events
-
-      ExternalCalendarEvent.where(agent: @agent).delete_all
-      AgendaChannel.broadcast_to(@agent.id, model: "ExternalCalendarEvent")
+      cleanup_exported_rdvs
+      delete_imported_events
 
       @agent.caldav_config.destroy!
     end
 
     private
 
-    def mass_destroy_events
+    def cleanup_exported_rdvs
       @agent.agents_rdvs.where.not(caldav_url: nil).each do |agents_rdv|
         begin
           @agent.caldav_config.caldav_client.events.delete(agents_rdv.caldav_url)
@@ -43,6 +41,11 @@ module Caldav
       else
         raise
       end
+    end
+
+    def delete_imported_events
+      ExternalCalendarEvent.where(agent: @agent).delete_all
+      AgendaChannel.broadcast_to(@agent.id, model: "ExternalCalendarEvent")
     end
   end
 end
