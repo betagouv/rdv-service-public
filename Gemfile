@@ -166,6 +166,9 @@ gem "lograge"
 # Utilisée pour les imports
 gem "csv"
 
+# Fixée pour ne pas utiliser la version vulnérable livrée avec Ruby
+gem "psych", ">= 5.5.4"
+
 # Pour tester les performances en review app, et parfois dans des workers one-off de production
 gem "benchmark-ips", require: false
 # Pour faire des comparaisons d'ensemble d'intervalles de datetime dans la recherche de créneaux
