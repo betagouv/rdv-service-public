@@ -22,7 +22,6 @@ class Agents::RdvMailer < ApplicationMailer
     @participation = params[:participation]
     @user = @participation.user
     @rdv = @participation.rdv
-    self.ics_payload = @rdv.payload(action: :create, recipient: @agent)
     subject = "Nouvelle participation au RDV collectif #{relative_date_with_preposition(@rdv.starts_at)} sur votre agenda #{domain.name}"
     mail(subject: subject)
   end
@@ -38,7 +37,8 @@ class Agents::RdvMailer < ApplicationMailer
     @participation = params[:participation]
     @user = @participation.user
     @rdv = @participation.rdv
-    self.ics_payload = @rdv.payload(action: :create, recipient: @agent)
+    # L’API permet aussi d’annuler une participation à un RDV individuel.
+    self.ics_payload = @rdv.payload(action: :create, recipient: @agent) unless @rdv.collectif?
     subject = "Participation au RDV collectif #{relative_date_with_preposition(@rdv.starts_at)} annulée sur votre agenda #{domain.name}"
     mail(subject: subject)
   end
