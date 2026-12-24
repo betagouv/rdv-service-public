@@ -8,24 +8,25 @@ module Caldav
     end
 
     def perform(agent)
-      Sentry.set_user({ id: agent.id, role: "Agent", email: agent.email })
+      @agent = agent
+      Sentry.set_user({ id: @agent.id, role: "Agent", email: @agent.email })
 
-      return unless agent.caldav_config&.disconnect_in_progress?
+      return unless @agent.caldav_config&.disconnect_in_progress?
 
-      mass_destroy_events(agent)
+      mass_destroy_events
 
-      ExternalCalendarEvent.where(agent:).delete_all
-      AgendaChannel.broadcast_to(agent.id, model: "ExternalCalendarEvent")
+      ExternalCalendarEvent.where(agent: @agent).delete_all
+      AgendaChannel.broadcast_to(@agent.id, model: "ExternalCalendarEvent")
 
-      agent.caldav_config.destroy!
+      @agent.caldav_config.destroy!
     end
 
     private
 
-    def mass_destroy_events(agent)
-      agent.agents_rdvs.where.not(caldav_url: nil).each do |agents_rdv|
+    def mass_destroy_events
+      @agent.agents_rdvs.where.not(caldav_url: nil).each do |agents_rdv|
         begin
-          agent.caldav_config.caldav_client.events.delete(agents_rdv.caldav_url)
+          @agent.caldav_config.caldav_client.events.delete(agents_rdv.caldav_url)
         rescue Calendav::RequestError => e
           # On ignore les erreurs 404 (event déjà supprimé côté Caldav)
           raise unless e.response.status == 404
@@ -38,7 +39,7 @@ module Caldav
     rescue Calendav::RequestError => e
       if e.response.status.in?([401, 403])
         # Ces erreurs sont fatales, on renonce à nettoyer les events distants, et on supprime leur référence locale.
-        agent.agents_rdvs.where.not(caldav_url: nil).update_all(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
+        @agent.agents_rdvs.where.not(caldav_url: nil).update_all(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
       else
         raise
       end
