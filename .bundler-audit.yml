@@ -1,0 +1,6 @@
+---
+ignore:
+  # css_parser (dépendance de premailer-rails) : déni de service via du CSS malveillant.
+  # Aucune version corrigée à ce jour (la 3.6.0 est aussi touchée).
+  # À retirer dès qu'un correctif sort.
+  - CVE-2026-152881
