@@ -24,10 +24,9 @@ class Agents::CaldavSyncController < AgentAuthController
       preselected_url = params[:caldav_agenda_url].to_s.chomp("/")
     rescue Calendav::RequestError => e
       Sentry.capture_exception(e, level: "debug")
-      flash[:alert] = case e.response.status
-                      when 401, 403
+      flash[:alert] = if CaldavConfig.access_denied?(e)
                         "L'authentification a échoué : #{e.message}. Veuillez vérifier votre identifiant et votre mot de passe."
-                      when 404
+                      elsif e.response.status == 404
                         "L'authentification a échoué : #{e.message}. Veuillez vérifier l'URL du serveur ou de l'agenda CalDAV."
                       else
                         "L'authentification a échoué : #{e.message}. Si l'erreur persiste veuillez contacter le support."
@@ -70,10 +69,10 @@ class Agents::CaldavSyncController < AgentAuthController
     redirect_to agents_calendar_sync_caldav_sync_path
   end
 
-  # Réparation d’une config dont le mot de passe n’est plus accepté (401) : on vérifie tout de suite que le nouveau fonctionne.
+  # Réparation d’une config dont le mot de passe n’est plus accepté : on vérifie tout de suite que le nouveau fonctionne.
   def update_password
     skip_authorization
-    return redirect_to agents_calendar_sync_caldav_sync_path unless @caldav_config.broken_unauthorized?
+    return redirect_to agents_calendar_sync_caldav_sync_path unless @caldav_config.repairable_with_new_password?
 
     @caldav_config.caldav_password = params.expect(:caldav_password)
     error = caldav_config_error
@@ -83,7 +82,7 @@ class Agents::CaldavSyncController < AgentAuthController
       save_and_start_sync!
     else
       flash[:alert] = error
-      if @caldav_access_error && CaldavConfig.broken_reason_for(@caldav_access_error) == :forbidden
+      if CaldavConfig.access_forbidden?(@caldav_access_error)
         # Le mot de passe est accepté, mais pas l’accès au calendrier : la config n’est plus réparable.
         @caldav_config.save!
         @caldav_config.flag_as_broken!(:forbidden)

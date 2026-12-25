@@ -28,10 +28,7 @@ module Caldav
         delete_event(caldav_event_url)
       end
     rescue Calendav::RequestError => e
-      broken_reason = CaldavConfig.broken_reason_for(e)
-      raise unless broken_reason
-
-      caldav_config.flag_as_broken!(broken_reason)
+      raise unless caldav_config.flag_as_broken_if_access_denied!(e)
     end
 
     private

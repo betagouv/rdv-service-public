@@ -1,8 +1,10 @@
 - unless config.disconnect_in_progress?
-  - if config.broken_unauthorized?
+  - if config.repairable_with_new_password?
     .fr-alert.fr-alert--error.fr-mb-3w
       h3.fr-alert__title Votre mot de passe CalDAV n’est plus accepté
-      p La synchronisation est interrompue. Saisissez votre nouveau mot de passe pour la relancer.
+      p
+        |> La synchronisation est interrompue. Saisissez votre nouveau mot de passe pour la relancer.
+        = external_link_to "Où trouver ce mot de passe ?", "https://aide.rdv-service-public.fr/fonctionnalites/synchronisation-agenda#synchronisation-avec-la-suite-numerique-caldav"
       = form_tag update_password_agents_calendar_sync_caldav_sync_path, method: :patch do
         .fr-input-group
           label.fr-label for="caldav_password" Nouveau mot de passe de l’agenda CalDAV

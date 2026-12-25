@@ -34,7 +34,7 @@ module Caldav
         agents_rdv.update_columns(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
       end
     rescue Calendav::RequestError => e
-      if e.response.status.in?([401, 403])
+      if CaldavConfig.access_denied?(e)
         # Ces erreurs sont fatales, on renonce à nettoyer les events distants, et on supprime leur référence locale.
         @agent.agents_rdvs.where.not(caldav_url: nil).update_all(caldav_url: nil) # rubocop:disable Rails/SkipsModelValidations
       else
