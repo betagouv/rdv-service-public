@@ -2,7 +2,8 @@
   "name": "lapin",
   "private": true,
   "scripts": {
-    "build": "node esbuild.config.mjs"
+    "build": "node esbuild.config.mjs",
+    "scalingo-postbuild": "echo 'Build JS/CSS ignoré ici : il est lancé une seule fois par `rake assets:precompile` (jsbundling-rails)'"
   },
   "engines": {
     "node": "26.15.0"
