@@ -163,7 +163,8 @@ $ts-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.o
   }
 
   &.plugin-checkbox_options .option.selected::before {
-    background: var(--background-action-high-blue-france) $ts-checkmark center / 0.75rem no-repeat;
+    background: var(--background-action-high-blue-france) $ts-checkmark center /
+      0.75rem no-repeat;
   }
 
   // Survol et sélection : apparence native de Tom Select
