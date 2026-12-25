@@ -19,17 +19,22 @@ module CaldavConfig::AccessDeniedConcern
   end
 
   class_methods do
-    # Retourne nil si l'erreur n'est pas un refus d'accès
-    def broken_reason_for(error)
-      BROKEN_REASONS_BY_HTTP_STATUS[error.response.status.code] if error.is_a?(Calendav::RequestError)
+    # Retourne nil si ce code HTTP n'est pas un refus d'accès
+    def broken_reason_for(status_code)
+      BROKEN_REASONS_BY_HTTP_STATUS[status_code]
     end
 
     def access_denied?(error)
-      broken_reason_for(error).present?
+      broken_reason_for(http_status_code(error)).present?
     end
 
     def access_forbidden?(error)
-      broken_reason_for(error) == "forbidden"
+      broken_reason_for(http_status_code(error)) == "forbidden"
+    end
+
+    # Retourne nil si l'erreur ne vient pas d'une réponse HTTP du serveur CalDAV
+    def http_status_code(error)
+      error.response.status.code if error.is_a?(Calendav::RequestError)
     end
   end
 
@@ -43,7 +48,7 @@ module CaldavConfig::AccessDeniedConcern
 
   # Retourne nil si l'erreur n'est pas un refus d'accès : c'est alors à l'appelant de la traiter.
   def flag_as_broken_if_access_denied!(error)
-    reason = self.class.broken_reason_for(error)
+    reason = self.class.broken_reason_for(self.class.http_status_code(error))
     flag_as_broken!(reason) if reason
     reason
   end
