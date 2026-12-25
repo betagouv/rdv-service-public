@@ -217,19 +217,19 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
     end
   end
 
-  { 401 => "unauthorized", 403 => "forbidden" }.each do |status, broken_reason|
-    it "marque la config comme #{broken_reason} en cas de réponse #{status}" do
+  { 401 => "unauthorized", 403 => "forbidden" }.each do |status, remote_access_status|
+    it "marque la config comme #{remote_access_status} en cas de réponse #{status}" do
       error = Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(status)))
       allow(Caldav::FetchEvents).to receive(:new).and_raise(error)
 
       expect { described_class.new.perform(agent.id) }
-        .to change { agent.caldav_config.reload.broken_reason }.to(broken_reason)
+        .to change { agent.caldav_config.reload.remote_access_status }.to(remote_access_status)
         .and(have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken))
     end
   end
 
   it "n’est pas enqueuée quand la config est cassée" do
-    agent.caldav_config.update!(broken_reason: :unauthorized)
+    agent.caldav_config.update!(remote_access_status: :unauthorized)
     expect { described_class.perform_later(agent.id) }.not_to have_enqueued_job(described_class)
   end
 

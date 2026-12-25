@@ -10,7 +10,7 @@
           label.fr-label for="caldav_password" Nouveau mot de passe de l’agenda CalDAV
           input#caldav_password.fr-input[type="password" name="caldav_password" required]
         = submit_tag "Mettre à jour le mot de passe", class: "fr-btn"
-  - elsif config.broken_forbidden?
+  - elsif config.remote_access_forbidden?
     .fr-alert.fr-alert--error.fr-mb-3w
       h3.fr-alert__title Vous n’avez pas les droits sur le calendrier choisi
       p
@@ -90,4 +90,4 @@
       = form_tag agents_calendar_sync_caldav_sync_path, method: :delete do
         - confirm_message = "Êtes-vous sûr de vouloir supprimer vos identifiants CalDAV ?"
         - confirm_message += " Les rendez-vous déjà ajoutés à votre agenda externe ne pourront pas être supprimés." if config.broken?
-        = submit_tag "Supprimer la configuration CalDAV", class: ["fr-btn", ("fr-btn--tertiary" unless config.broken_forbidden?)], data: { confirm: confirm_message }
+        = submit_tag "Supprimer la configuration CalDAV", class: ["fr-btn", ("fr-btn--tertiary" unless config.remote_access_forbidden?)], data: { confirm: confirm_message }

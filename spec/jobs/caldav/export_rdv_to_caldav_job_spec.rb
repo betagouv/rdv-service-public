@@ -85,13 +85,13 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
         end
       end
 
-      { 401 => "unauthorized", 403 => "forbidden" }.each do |status, broken_reason|
+      { 401 => "unauthorized", 403 => "forbidden" }.each do |status, remote_access_status|
         context status.to_s do
           let(:response_status) { status }
 
-          it "marque la config comme #{broken_reason}" do
+          it "marque la config comme #{remote_access_status}" do
             expect { described_class.new.perform(-1, agent.id, caldav_event_url:) }
-              .to change { agent.caldav_config.reload.broken_reason }.to(broken_reason)
+              .to change { agent.caldav_config.reload.remote_access_status }.to(remote_access_status)
               .and(have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken))
           end
         end
@@ -115,7 +115,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
   end
 
   context "quand la config est cassée" do
-    before { agent.caldav_config.update!(broken_reason: :forbidden) }
+    before { agent.caldav_config.update!(remote_access_status: :forbidden) }
 
     it "n’est pas enqueuée" do
       expect { described_class.perform_later(agents_rdv.id, agent.id) }.not_to have_enqueued_job(described_class)

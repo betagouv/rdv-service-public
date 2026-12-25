@@ -1,6 +1,6 @@
 p = t("mailers.common.hello")
 
-- if @broken_reason == "unauthorized"
+- if @remote_access_status == "unauthorized"
   p
     |> Votre serveur CalDAV n'accepte plus le mot de passe que vous avez enregistré sur #{domain.name}.
     | La synchronisation de votre agenda est donc interrompue.

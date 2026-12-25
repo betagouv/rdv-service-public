@@ -9,24 +9,19 @@ RSpec.describe CaldavConfig do
     expect(build(:caldav_config, caldav_calendar_color: "#003399")).to be_valid
   end
 
-  describe "#flag_as_broken_if_access_denied!" do
-    let(:caldav_config) { create(:caldav_config) }
-
+  describe ".access_denied?" do
     def request_error(status)
       Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(status)))
     end
 
-    { 401 => "unauthorized", 403 => "forbidden" }.each do |status, broken_reason|
-      it "marque la config comme #{broken_reason} en cas de réponse #{status}" do
-        expect(caldav_config.flag_as_broken_if_access_denied!(request_error(status))).to be_present
-        expect(caldav_config.reload.broken_reason).to eq(broken_reason)
-      end
+    it "reconnaît les réponses 401 et 403" do
+      expect(described_class.access_denied?(request_error(401))).to be(true)
+      expect(described_class.access_denied?(request_error(403))).to be(true)
     end
 
     it "ignore les autres erreurs" do
-      expect(caldav_config.flag_as_broken_if_access_denied!(request_error(500))).to be_nil
-      expect(caldav_config.flag_as_broken_if_access_denied!(StandardError.new)).to be_nil
-      expect(caldav_config.reload).not_to be_broken
+      expect(described_class.access_denied?(request_error(500))).to be(false)
+      expect(described_class.access_denied?(StandardError.new)).to be(false)
     end
   end
 
@@ -35,7 +30,7 @@ RSpec.describe CaldavConfig do
 
     it "enregistre la raison et prévient l’agent" do
       expect { caldav_config.flag_as_broken!(:unauthorized) }.to have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken)
-      expect(caldav_config.reload).to be_broken_unauthorized
+      expect(caldav_config.reload).to be_remote_access_unauthorized
     end
 
     it "ne prévient l’agent qu’une fois" do
@@ -47,7 +42,7 @@ RSpec.describe CaldavConfig do
       caldav_config.flag_as_broken!(:unauthorized)
       expect { caldav_config.flag_as_broken!(:forbidden) }.to have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken)
       expect { caldav_config.flag_as_broken!(:unauthorized) }.not_to have_enqueued_mail
-      expect(caldav_config.reload).to be_broken_forbidden
+      expect(caldav_config.reload).to be_remote_access_forbidden
     end
   end
 end

@@ -47,7 +47,9 @@ module Caldav
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
-      raise unless caldav_config.flag_as_broken_if_access_denied!(e)
+      raise unless CaldavConfig.access_denied?(e)
+
+      caldav_config.flag_as_broken!(CaldavConfig.remote_access_status_for(e.response.status.code))
     end
 
     private

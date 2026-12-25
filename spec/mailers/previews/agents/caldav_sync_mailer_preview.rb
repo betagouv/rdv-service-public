@@ -16,10 +16,10 @@ class Agents::CaldavSyncMailerPreview < ActionMailer::Preview
 
   private
 
-  def config_broken(broken_reason)
+  def config_broken(remote_access_status)
     agent = Agent.new(email: "francois@factice.cool")
     agent.readonly!
 
-    Agents::CaldavSyncMailer.with(agent:, broken_reason:).config_broken
+    Agents::CaldavSyncMailer.with(agent:, remote_access_status:).config_broken
   end
 end

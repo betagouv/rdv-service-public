@@ -25,7 +25,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_084955) do
   create_enum "agents_plage_ouverture_notification_level", ["all", "none"]
   create_enum "agents_rdv_notifications_level", ["all", "others", "soon", "none"]
   create_enum "bookable_by", ["agents", "agents_and_prescripteurs", "everyone", "agents_and_prescripteurs_and_invited_users"]
-  create_enum "caldav_config_broken_reason", ["unauthorized", "forbidden"]
+  create_enum "caldav_config_remote_access_status", ["ok", "unauthorized", "forbidden"]
   create_enum "creation_status", ["accepted", "refused"]
   create_enum "export_type", ["rdv_export", "participations_export"]
   create_enum "lieu_availability", ["enabled", "disabled", "single_use"]
@@ -235,7 +235,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_084955) do
     t.string "caldav_calendar_name"
     t.string "caldav_calendar_color", limit: 7
     t.string "caldav_ctag"
-    t.enum "broken_reason", comment: "Renseigné quand le serveur CalDAV refuse nos requêtes : unauthorized (401) ou forbidden (403)", enum_type: "caldav_config_broken_reason"
+    t.enum "remote_access_status", default: "ok", null: false, comment: "Ce que répond le serveur CalDAV à nos requêtes : ok, unauthorized (401) ou forbidden (403)", enum_type: "caldav_config_remote_access_status"
     t.index ["agent_id"], name: "index_caldav_configs_on_agent_id", unique: true
   end
 

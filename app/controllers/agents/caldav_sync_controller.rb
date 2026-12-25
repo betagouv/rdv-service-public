@@ -101,7 +101,7 @@ class Agents::CaldavSyncController < AgentAuthController
   private
 
   def save_and_start_sync!
-    caldav_config.broken_reason = nil
+    caldav_config.remote_access_status = "ok"
     caldav_config.save!
     Caldav::ImportAbsencesFromCaldavJob.perform_later(current_agent.id)
     # Rattrape aussi les RDV créés ou modifiés pendant que la synchro était interrompue

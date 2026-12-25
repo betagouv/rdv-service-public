@@ -12,10 +12,10 @@ RSpec.describe Agents::CaldavSyncMailer do
 
   describe "#config_broken" do
     let(:agent) { create(:agent) }
-    let(:mail) { described_class.with(agent:, broken_reason:).config_broken }
+    let(:mail) { described_class.with(agent:, remote_access_status:).config_broken }
 
     context "quand le mot de passe n’est plus accepté" do
-      let(:broken_reason) { "unauthorized" }
+      let(:remote_access_status) { "unauthorized" }
 
       it "propose de le mettre à jour" do
         expect(mail.to).to eq([agent.email])
@@ -25,7 +25,7 @@ RSpec.describe Agents::CaldavSyncMailer do
     end
 
     context "quand l’accès au calendrier est refusé" do
-      let(:broken_reason) { "forbidden" }
+      let(:remote_access_status) { "forbidden" }
 
       it "propose de supprimer la synchronisation" do
         expect(mail.body.encoded).to include("Supprimer ma synchronisation CalDAV")

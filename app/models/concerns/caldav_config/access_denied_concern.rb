@@ -10,26 +10,26 @@
 module CaldavConfig::AccessDeniedConcern
   extend ActiveSupport::Concern
 
-  BROKEN_REASONS_BY_HTTP_STATUS = { 401 => "unauthorized", 403 => "forbidden" }.freeze
+  REMOTE_ACCESS_STATUSES_BY_HTTP_CODE = { 401 => "unauthorized", 403 => "forbidden" }.freeze
 
   included do
-    enum :broken_reason, { unauthorized: "unauthorized", forbidden: "forbidden" }, prefix: :broken
+    enum :remote_access_status, { ok: "ok", unauthorized: "unauthorized", forbidden: "forbidden" }, prefix: :remote_access
 
-    scope :broken, -> { where.not(broken_reason: nil) }
+    scope :broken, -> { not_remote_access_ok }
   end
 
   class_methods do
     # Retourne nil si ce code HTTP n'est pas un refus d'accès
-    def broken_reason_for(status_code)
-      BROKEN_REASONS_BY_HTTP_STATUS[status_code]
+    def remote_access_status_for(status_code)
+      REMOTE_ACCESS_STATUSES_BY_HTTP_CODE[status_code]
     end
 
     def access_denied?(error)
-      broken_reason_for(http_status_code(error)).present?
+      remote_access_status_for(http_status_code(error)).present?
     end
 
     def access_forbidden?(error)
-      broken_reason_for(http_status_code(error)) == "forbidden"
+      remote_access_status_for(http_status_code(error)) == "forbidden"
     end
 
     # Retourne nil si l'erreur ne vient pas d'une réponse HTTP du serveur CalDAV
@@ -39,27 +39,20 @@ module CaldavConfig::AccessDeniedConcern
   end
 
   def broken?
-    broken_reason.present?
+    !remote_access_ok?
   end
 
   def repairable_with_new_password?
-    broken_unauthorized?
+    remote_access_unauthorized?
   end
 
-  # Retourne nil si l'erreur n'est pas un refus d'accès : c'est alors à l'appelant de la traiter.
-  def flag_as_broken_if_access_denied!(error)
-    reason = self.class.broken_reason_for(self.class.http_status_code(error))
-    flag_as_broken!(reason) if reason
-    reason
-  end
-
-  def flag_as_broken!(reason)
+  def flag_as_broken!(status)
     # Plusieurs jobs peuvent échouer en même temps : le verrou garantit qu'on n'envoie qu'un seul mail.
     with_lock do
-      next if broken_forbidden? || broken_reason == reason.to_s
+      next if remote_access_forbidden? || remote_access_status == status.to_s
 
-      update!(broken_reason: reason)
-      Agents::CaldavSyncMailer.with(agent:, broken_reason: reason.to_s).config_broken.deliver_later
+      update!(remote_access_status: status)
+      Agents::CaldavSyncMailer.with(agent:, remote_access_status: status.to_s).config_broken.deliver_later
     end
   end
 end
