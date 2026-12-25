@@ -120,7 +120,7 @@ class Caldav::FetchEvents
   end
 
   def caldav_client
-    caldav_config.caldav_client
+    @caldav_client ||= caldav_config.caldav_client
   end
 
   def caldav_etag_client
