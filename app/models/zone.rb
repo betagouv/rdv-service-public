@@ -48,8 +48,8 @@ class Zone < ApplicationRecord
   protected
 
   def coherent_city_code_departement
-    return true if city_code.blank? \
-      || sector&.territory&.departement_number.blank? \
+    return true if city_code.blank?
+      || sector&.territory&.departement_number.blank?
       || city_code.start_with?(sector.territory.departement_number)
 
     errors.add(:base, "La commune #{city_name} n'appartient pas au département #{sector&.territory&.departement_number}")
