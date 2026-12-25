@@ -1,0 +1,5 @@
+{
+  results: [{ id: 0, text: "Toutes" }] + @organisations.map do |organisation|
+    { id: organisation.id, text: organisation.name }
+  end,
+}

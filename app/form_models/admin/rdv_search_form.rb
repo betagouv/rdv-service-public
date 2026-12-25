@@ -12,6 +12,15 @@ class Admin::RdvSearchForm
     @user ||= user_scope.find_by(id: user_id) if user_id.present?
   end
 
+  # `status` peut être une valeur seule (liens existants, ex. ?status=unknown_past) ou une liste (filtre multiple)
+  def statuses
+    Array(status).compact_blank
+  end
+
+  def status_labels
+    statuses.map { Rdv.human_attribute_value(:status, _1, disable_cast: true) }
+  end
+
   def lieux
     @lieux ||= Agent::LieuPolicy::Scope.new(pundit_user.agent, Lieu.where(id: lieu_ids)).resolve
   end
@@ -41,7 +50,7 @@ class Admin::RdvSearchForm
       filters << :user if  user.present?
       filters << :lieux if lieux.present?
       filters << :motifs if motifs.present?
-      filters << :status if status.present?
+      filters << :status if statuses.any?
       filters << :dates if self.class.valid_date?(start) || self.class.valid_date?(send(:end))
       filters
     end

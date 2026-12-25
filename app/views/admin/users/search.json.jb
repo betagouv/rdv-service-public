@@ -1,8 +1,11 @@
 {
   results: @users.map do |user|
+    text = reverse_full_name_and_birthdate(user)
+    # Une recherche par ID ne correspond à rien dans le libellé : on l'indique pour que le résultat soit explicite
+    text += " (ID=#{user.id})" if params[:term].to_s.strip == user.id.to_s
     {
       id: user.id,
-      text: reverse_full_name_and_birthdate(user),
+      text:,
     }
   end,
 }
