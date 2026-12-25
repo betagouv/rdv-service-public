@@ -1,7 +1,7 @@
 class Agents::CaldavSyncController < AgentAuthController
   layout "application_agent_config"
   before_action { @active_agent_preferences_menu_item = :synchronisation }
-  before_action :set_editable_caldav_config, only: %i[edit update_display]
+  before_action :set_editable_caldav_config, only: %i[edit update_display update_password]
 
   def show
     skip_authorization
@@ -49,9 +49,7 @@ class Agents::CaldavSyncController < AgentAuthController
     error = caldav_config_error
     if error.nil?
       flash[:success] = "La synchronisation avec votre agenda CalDAV #{caldav_config.caldav_username} est activée."
-      caldav_config.save!
-      Caldav::ImportAbsencesFromCaldavJob.perform_later(current_agent)
-      Caldav::MassExportEventToCaldavJob.perform_later(current_agent)
+      save_and_start_sync!
     else
       flash[:alert] = error
     end
@@ -72,6 +70,29 @@ class Agents::CaldavSyncController < AgentAuthController
     redirect_to agents_calendar_sync_caldav_sync_path
   end
 
+  # Réparation d’une config dont le mot de passe n’est plus accepté (401) : on vérifie tout de suite que le nouveau fonctionne.
+  def update_password
+    skip_authorization
+    return redirect_to agents_calendar_sync_caldav_sync_path unless @caldav_config.broken_unauthorized?
+
+    @caldav_config.caldav_password = params.expect(:caldav_password)
+    error = caldav_config_error
+
+    if error.nil?
+      flash[:success] = "Votre mot de passe a été mis à jour, la synchronisation de votre agenda CalDAV a repris."
+      save_and_start_sync!
+    else
+      flash[:alert] = error
+      if @caldav_access_error && CaldavConfig.broken_reason_for(@caldav_access_error) == :forbidden
+        # Le mot de passe est accepté, mais pas l’accès au calendrier : la config n’est plus réparable.
+        @caldav_config.save!
+        @caldav_config.flag_as_broken!(:forbidden)
+      end
+    end
+
+    redirect_to agents_calendar_sync_caldav_sync_path
+  end
+
   def destroy
     skip_authorization
     Caldav::MassDestroyEventsAndAbsencesJob.perform_later(current_agent)
@@ -79,6 +100,14 @@ class Agents::CaldavSyncController < AgentAuthController
   end
 
   private
+
+  def save_and_start_sync!
+    caldav_config.broken_reason = nil
+    caldav_config.save!
+    Caldav::ImportAbsencesFromCaldavJob.perform_later(current_agent.id)
+    # Rattrape aussi les RDV créés ou modifiés pendant que la synchro était interrompue
+    Caldav::MassExportEventToCaldavJob.perform_later(current_agent)
+  end
 
   def permitted_params
     params.permit(:caldav_agenda_url, :caldav_username, :caldav_password, :caldav_include_sensitive_data, :caldav_calendar_name, :caldav_calendar_color)
@@ -97,7 +126,7 @@ class Agents::CaldavSyncController < AgentAuthController
   # Retourne nil si tout est OK, ou un message d’erreur décrivant l’étape qui a échoué.
   def caldav_config_error
     client = caldav_config.caldav_client
-    agenda_url = params[:caldav_agenda_url]
+    agenda_url = caldav_config.caldav_agenda_url
 
     begin
       client.principal_url
@@ -109,6 +138,7 @@ class Agents::CaldavSyncController < AgentAuthController
     begin
       calendar = client.calendars.find(agenda_url, sync: true)
     rescue StandardError => e
+      @caldav_access_error = e
       Sentry.capture_exception(e, level: "debug")
       return "L’accès en lecture au calendrier a échoué. Veuillez vérifier l’URL de l’agenda."
     end
@@ -124,6 +154,7 @@ class Agents::CaldavSyncController < AgentAuthController
       test_event = client.events.create(agenda_url, "#{event_uid}.ics", CaldavUtils.generate_test_event(event_uid).to_ical)
       client.events.delete(test_event.url) # On nettoie l’événement de test qu’on vient de créer
     rescue StandardError => e
+      @caldav_access_error = e
       Sentry.capture_exception(e, level: "debug")
       return "L’accès en écriture au calendrier a échoué. Veuillez vérifier vos droits d’accès à l’agenda."
     end

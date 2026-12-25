@@ -217,9 +217,20 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
     end
   end
 
-  it "marque la config comme cassée en cas de réponse 401 ou 403" do
-    allow(Caldav::FetchEvents).to receive(:new).and_raise(Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(401))))
-    expect { described_class.new.perform(agent.id) }.to change { agent.caldav_config.reload.broken? }.to(true).and(have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken))
+  { 401 => "unauthorized", 403 => "forbidden" }.each do |status, broken_reason|
+    it "marque la config comme #{broken_reason} en cas de réponse #{status}" do
+      error = Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(status)))
+      allow(Caldav::FetchEvents).to receive(:new).and_raise(error)
+
+      expect { described_class.new.perform(agent.id) }
+        .to change { agent.caldav_config.reload.broken_reason }.to(broken_reason)
+        .and(have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken))
+    end
+  end
+
+  it "n’est pas enqueuée quand la config est cassée" do
+    agent.caldav_config.update!(broken_reason: :unauthorized)
+    expect { described_class.perform_later(agent.id) }.not_to have_enqueued_job(described_class)
   end
 
   # Zimbra ne supporte pas le report sync-collection (RFC 6578) et ne renvoie pas de sync-token.

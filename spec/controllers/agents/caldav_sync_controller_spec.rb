@@ -148,6 +148,65 @@ RSpec.describe Agents::CaldavSyncController, type: :controller do
     end
   end
 
+  describe "#update_password" do
+    let(:agent) { create(:agent, :with_caldav_config) }
+
+    before { agent.caldav_config.update!(broken_reason: :unauthorized) }
+
+    def update_password
+      patch :update_password, params: { caldav_password: "nouveau_mot_de_passe" }
+      agent.caldav_config.reload
+    end
+
+    it "répare la config et relance la synchro quand le nouveau mot de passe fonctionne" do
+      expect { update_password }
+        .to have_enqueued_job(Caldav::ImportAbsencesFromCaldavJob).with(agent.id)
+        .and have_enqueued_job(Caldav::MassExportEventToCaldavJob).with(agent)
+
+      expect(agent.caldav_config).to have_attributes(broken_reason: nil, caldav_password: "nouveau_mot_de_passe")
+    end
+
+    it "ne change rien quand le nouveau mot de passe est refusé" do
+      allow(caldav_client).to receive(:principal_url).and_raise(StandardError.new("401 Unauthorized"))
+      update_password
+
+      expect(agent.caldav_config).to have_attributes(broken_reason: "unauthorized", caldav_password: "mot_de_passe_factice")
+      expect(flash[:alert]).to include("L’authentification a échoué")
+    end
+
+    it "passe la config en forbidden quand l’accès au calendrier est refusé" do
+      error = Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(403)))
+      allow(caldav_calendars).to receive(:find).and_raise(error)
+      update_password
+
+      expect(agent.caldav_config).to have_attributes(broken_reason: "forbidden", caldav_password: "nouveau_mot_de_passe")
+    end
+
+    it "est sans effet sur une config forbidden" do
+      agent.caldav_config.update!(broken_reason: :forbidden)
+      update_password
+
+      expect(agent.caldav_config).to have_attributes(broken_reason: "forbidden", caldav_password: "mot_de_passe_factice")
+    end
+  end
+
+  describe "#show avec une config cassée" do
+    let(:agent) { create(:agent, :with_caldav_config) }
+
+    it "propose de saisir un nouveau mot de passe après une 401" do
+      agent.caldav_config.update!(broken_reason: :unauthorized)
+      get :show
+      expect(response.body).to include("Mettre à jour le mot de passe")
+    end
+
+    it "propose de supprimer la configuration après une 403" do
+      agent.caldav_config.update!(broken_reason: :forbidden)
+      get :show
+      expect(response.body).to include("nous ne pourrons pas supprimer")
+      expect(response.body).not_to include("Mettre à jour le mot de passe")
+    end
+  end
+
   describe "#destroy" do
     let(:agent) { create(:agent, :with_caldav_config) }
 

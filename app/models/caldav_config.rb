@@ -7,6 +7,15 @@ class CaldavConfig < ApplicationRecord
 
   validates :caldav_calendar_color, css_hex_color: true, allow_blank: true
 
+  # Quand une config est cassée, on n'enqueue plus de synchro tant que l'agent n'a pas agi :
+  # - unauthorized (401) : réparable en saisissant un nouveau mot de passe
+  # - forbidden (403) : pas de droits sur le calendrier, il faut supprimer la config puis en recréer une
+  enum :broken_reason, { unauthorized: "unauthorized", forbidden: "forbidden" }, prefix: :broken
+
+  scope :broken, -> { where.not(broken_reason: nil) }
+
+  BROKEN_REASONS_BY_HTTP_STATUS = { 401 => :unauthorized, 403 => :forbidden }.freeze
+
   # Passed to Http#timeout, see https://github.com/httprb/http/blob/v5.3.1/lib/http/chainable.rb#L85
   CALENDAV_CLIENT_HTTP_TIMEOUT = {
     connect: 2,
@@ -27,12 +36,22 @@ class CaldavConfig < ApplicationRecord
     )
   end
 
-  def flag_as_broken!
-    return if broken # idempotent
+  # Retourne nil si l'erreur ne signifie pas que la config est cassée
+  def self.broken_reason_for(error)
+    BROKEN_REASONS_BY_HTTP_STATUS[error.response.status.code] if error.is_a?(Calendav::RequestError)
+  end
 
-    transaction do
-      update!(broken: true)
-      Agents::CaldavSyncMailer.with(agent:).config_broken.deliver_later
+  def broken?
+    broken_reason.present?
+  end
+
+  def flag_as_broken!(reason)
+    # Plusieurs jobs peuvent échouer en même temps : le verrou garantit qu'on n'envoie qu'un seul mail.
+    with_lock do
+      next if broken_forbidden? || broken_reason == reason.to_s
+
+      update!(broken_reason: reason)
+      Agents::CaldavSyncMailer.with(agent:, broken_reason: reason.to_s).config_broken.deliver_later
     end
   end
 

@@ -1,3 +1,23 @@
+- unless config.disconnect_in_progress?
+  - if config.broken_unauthorized?
+    .fr-alert.fr-alert--error.fr-mb-3w
+      h3.fr-alert__title Votre mot de passe CalDAV n’est plus accepté
+      p La synchronisation est interrompue. Saisissez votre nouveau mot de passe pour la relancer.
+      = form_tag update_password_agents_calendar_sync_caldav_sync_path, method: :patch do
+        .fr-input-group
+          label.fr-label for="caldav_password" Nouveau mot de passe de l’agenda CalDAV
+          input#caldav_password.fr-input[type="password" name="caldav_password" required]
+        = submit_tag "Mettre à jour le mot de passe", class: "fr-btn"
+  - elsif config.broken_forbidden?
+    .fr-alert.fr-alert--error.fr-mb-3w
+      h3.fr-alert__title Vous n’avez pas les droits sur le calendrier choisi
+      p
+        |> La synchronisation est interrompue. Pour la rétablir, supprimez la configuration CalDAV puis créez-en une nouvelle
+        | avec un calendrier sur lequel vous avez les droits de lecture et d’écriture.
+      p
+        |> Attention : nous ne pourrons pas supprimer les rendez-vous déjà ajoutés à votre agenda externe,
+        | vous devrez les supprimer vous-même.
+
 .card
   .card-body
 
@@ -66,4 +86,6 @@
       - if current_agent.organisations.any?
         = link_to("Voir mon agenda", admin_organisation_planning_agenda_path(current_agent.organisations.first), class: "fr-btn fr-btn--secondary")
       = form_tag agents_calendar_sync_caldav_sync_path, method: :delete do
-        = submit_tag "Supprimer la configuration CalDAV", class: "fr-btn fr-btn--tertiary", data: { confirm: "Êtes-vous sûr de vouloir supprimer vos identifiants CalDAV ?" }
+        - confirm_message = "Êtes-vous sûr de vouloir supprimer vos identifiants CalDAV ?"
+        - confirm_message += " Les rendez-vous déjà ajoutés à votre agenda externe ne pourront pas être supprimés." if config.broken?
+        = submit_tag "Supprimer la configuration CalDAV", class: ["fr-btn", ("fr-btn--tertiary" unless config.broken_forbidden?)], data: { confirm: confirm_message }

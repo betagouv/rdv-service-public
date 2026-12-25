@@ -8,7 +8,9 @@ div.d-flex.justify-content-center.align-items-center.flex-wrap
     div.card-body
       h5.card-title
         span CalDAV
-        - if current_agent.caldav_configured?
+        - if current_agent.caldav_config&.broken?
+          span.ml-2.fr-badge.fr-badge--error Synchronisation interrompue
+        - elsif current_agent.caldav_configured?
           span.ml-2.fr-badge.fr-badge--success Synchronisation active
       p.fr-badge.fr-badge--pink-tuile Beta
       p

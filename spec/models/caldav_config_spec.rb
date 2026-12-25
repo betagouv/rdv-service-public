@@ -8,4 +8,25 @@ RSpec.describe CaldavConfig do
     expect(build(:caldav_config, caldav_calendar_color: "003399")).to be_invalid
     expect(build(:caldav_config, caldav_calendar_color: "#003399")).to be_valid
   end
+
+  describe "#flag_as_broken!" do
+    let(:caldav_config) { create(:caldav_config) }
+
+    it "enregistre la raison et prévient l’agent" do
+      expect { caldav_config.flag_as_broken!(:unauthorized) }.to have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken)
+      expect(caldav_config.reload).to be_broken_unauthorized
+    end
+
+    it "ne prévient l’agent qu’une fois" do
+      caldav_config.flag_as_broken!(:unauthorized)
+      expect { caldav_config.flag_as_broken!(:unauthorized) }.not_to have_enqueued_mail
+    end
+
+    it "passe de unauthorized à forbidden, mais pas l’inverse" do
+      caldav_config.flag_as_broken!(:unauthorized)
+      expect { caldav_config.flag_as_broken!(:forbidden) }.to have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken)
+      expect { caldav_config.flag_as_broken!(:unauthorized) }.not_to have_enqueued_mail
+      expect(caldav_config.reload).to be_broken_forbidden
+    end
+  end
 end

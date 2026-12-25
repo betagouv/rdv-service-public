@@ -1,1 +1,26 @@
-/ TODO
+p = t("mailers.common.hello")
+
+- if @broken_reason == "unauthorized"
+  p
+    |> Votre serveur CalDAV n'accepte plus le mot de passe que vous avez enregistré sur #{domain.name}.
+    | La synchronisation de votre agenda est donc interrompue.
+
+  p Si vous avez changé de mot de passe, saisissez le nouveau pour relancer la synchronisation&nbsp;:
+
+  .btn-wrapper= link_to "Mettre à jour mon mot de passe CalDAV", agents_calendar_sync_caldav_sync_url, class: "fr-btn"
+- else
+  p
+    |> Votre serveur CalDAV nous refuse l'accès au calendrier que vous avez choisi : vous n'avez pas les droits nécessaires.
+    | La synchronisation de votre agenda avec #{domain.name} est donc interrompue.
+
+  p
+    |> Pour la rétablir, supprimez votre synchronisation CalDAV puis configurez-en une nouvelle avec un calendrier
+    | sur lequel vous avez les droits de lecture et d'écriture.
+
+  p
+    |> Attention : nous ne pourrons pas supprimer les rendez-vous déjà ajoutés à votre agenda externe,
+    | vous devrez les supprimer vous-même.
+
+  .btn-wrapper= link_to "Supprimer ma synchronisation CalDAV", agents_calendar_sync_caldav_sync_url, class: "fr-btn"
+
+= t("mailers.common.farewell_html", domain_name: domain.name)

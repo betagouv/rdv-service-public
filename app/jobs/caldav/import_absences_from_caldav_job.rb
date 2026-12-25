@@ -8,6 +8,8 @@ module Caldav
       total_limit: 1
     )
 
+    before_enqueue { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.first) }
+    before_perform { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.first) }
     before_enqueue { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
     before_perform { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
 
@@ -45,11 +47,10 @@ module Caldav
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
-      if e.is_a?(Calendav::RequestError) && e.response.status.in?([401, 403])
-        caldav_config.flag_as_broken!
-      else
-        raise
-      end
+      broken_reason = CaldavConfig.broken_reason_for(e)
+      raise unless broken_reason
+
+      caldav_config.flag_as_broken!(broken_reason)
     end
 
     private

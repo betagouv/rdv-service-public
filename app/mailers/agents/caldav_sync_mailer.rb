@@ -8,7 +8,8 @@ class Agents::CaldavSyncMailer < ApplicationMailer
 
   def config_broken
     @agent = params[:agent]
-    mail(subject: "Votre synchronisation CalDAV est cassée")
+    @broken_reason = params[:broken_reason]
+    mail(subject: "Votre synchronisation CalDAV est interrompue")
   end
 
   private
