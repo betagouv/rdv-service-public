@@ -11,11 +11,10 @@ module CaldavConfig::AccessDeniedConcern
   extend ActiveSupport::Concern
 
   REMOTE_ACCESS_STATUSES_BY_HTTP_CODE = { 401 => "unauthorized", 403 => "forbidden" }.freeze
+  BROKEN_REMOTE_ACCESS_STATUSES = REMOTE_ACCESS_STATUSES_BY_HTTP_CODE.values.freeze
 
   included do
-    enum :remote_access_status, { ok: "ok", unauthorized: "unauthorized", forbidden: "forbidden" }, prefix: :remote_access
-
-    scope :broken, -> { not_remote_access_ok }
+    enum :remote_access_status, { ok: "ok", unauthorized: "unauthorized", forbidden: "forbidden" }, prefix: :remote_access, scopes: false
   end
 
   class_methods do
@@ -39,7 +38,7 @@ module CaldavConfig::AccessDeniedConcern
   end
 
   def broken?
-    !remote_access_ok?
+    remote_access_status.in?(BROKEN_REMOTE_ACCESS_STATUSES)
   end
 
   def repairable_with_new_password?

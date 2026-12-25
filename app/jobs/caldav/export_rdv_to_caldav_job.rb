@@ -8,8 +8,8 @@ module Caldav
       perform_limit: 1
     )
 
-    before_enqueue { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.second) }
-    before_perform { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.second) }
+    before_enqueue { |job| throw :abort if CaldavConfig.exists?(agent_id: job.arguments.second, remote_access_status: CaldavConfig::BROKEN_REMOTE_ACCESS_STATUSES) }
+    before_perform { |job| throw :abort if CaldavConfig.exists?(agent_id: job.arguments.second, remote_access_status: CaldavConfig::BROKEN_REMOTE_ACCESS_STATUSES) }
 
     def perform(agents_rdv_id, agent_id, caldav_event_url: nil)
       @agents_rdv_id = agents_rdv_id
