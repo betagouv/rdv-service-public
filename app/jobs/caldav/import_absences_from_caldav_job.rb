@@ -8,8 +8,8 @@ module Caldav
       total_limit: 1
     )
 
-    before_enqueue { |job| throw :abort if CaldavConfig.exists?(agent_id: job.arguments.first, remote_access_status: CaldavConfig::BROKEN_REMOTE_ACCESS_STATUSES) }
-    before_perform { |job| throw :abort if CaldavConfig.exists?(agent_id: job.arguments.first, remote_access_status: CaldavConfig::BROKEN_REMOTE_ACCESS_STATUSES) }
+    before_enqueue { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.first) }
+    before_perform { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.first) }
     before_enqueue { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
     before_perform { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
 
