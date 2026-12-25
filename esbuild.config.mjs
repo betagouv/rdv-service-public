@@ -9,7 +9,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isWatch = process.argv.includes("--watch");
 // Lors du déploiement, `rake assets:precompile` lance ce build avec un NODE_ENV qui n'est pas forcément "production"
 // (ex : "development" sur Scalingo) : on se fie donc aussi à RAILS_ENV.
-const isProd = process.env.NODE_ENV === "production" || process.env.RAILS_ENV === "production";
+// Sur la CI (et en RAILS_ENV=test) on n'est jamais en prod : on garde axe-core (application_test) et les sourcemaps.
+const isCI = Boolean(process.env.CI) || process.env.RAILS_ENV === "test";
+const isProd =
+  !isCI &&
+  (process.env.NODE_ENV === "production" ||
+    process.env.RAILS_ENV === "production");
 
 const config = {
   entryPoints: {
