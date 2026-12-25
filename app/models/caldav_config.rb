@@ -27,12 +27,17 @@ class CaldavConfig < ApplicationRecord
     )
   end
 
-  def latest_successful_execution
-    sync_executions.successful.order(:ended_at).last
+  def flag_as_broken!
+    return if broken # idempotent
+
+    transaction do
+      update!(broken: true)
+      Agents::CaldavSyncMailer.with(agent:).config_broken.deliver_later
+    end
   end
 
-  def broken?
-    latest_successful_execution && latest_successful_execution.ended_at < 6.hours.ago
+  def latest_successful_execution
+    sync_executions.successful.order(:ended_at).last
   end
 
   def disconnect_in_progress?

@@ -45,7 +45,11 @@ module Caldav
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
-      raise
+      if e.is_a?(Calendav::RequestError) && e.response.status.in?([401, 403])
+        caldav_config.flag_as_broken!
+      else
+        raise
+      end
     end
 
     private

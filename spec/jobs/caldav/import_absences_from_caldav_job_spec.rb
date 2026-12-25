@@ -217,6 +217,11 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
     end
   end
 
+  it "marque la config comme cassée en cas de réponse 401 ou 403" do
+    allow(Caldav::FetchEvents).to receive(:new).and_raise(Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(401))))
+    expect { described_class.new.perform(agent.id) }.to change { agent.caldav_config.reload.broken? }.to(true).and(have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken))
+  end
+
   # Zimbra ne supporte pas le report sync-collection (RFC 6578) et ne renvoie pas de sync-token.
   # On se base alors sur le ctag du calendrier pour savoir s'il a changé depuis la dernière synchro,
   # puis sur les etags des événements pour ne télécharger que ceux qui sont nouveaux ou modifiés.
