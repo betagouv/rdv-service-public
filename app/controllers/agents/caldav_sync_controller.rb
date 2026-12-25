@@ -45,7 +45,7 @@ class Agents::CaldavSyncController < AgentAuthController
     skip_authorization
     caldav_config.assign_attributes(permitted_params)
 
-    error = caldav_config_error
+    error, = caldav_config_error
     if error.nil?
       flash[:success] = "La synchronisation avec votre agenda CalDAV #{caldav_config.caldav_username} est activée."
       save_and_start_sync!
@@ -75,14 +75,14 @@ class Agents::CaldavSyncController < AgentAuthController
     return redirect_to agents_calendar_sync_caldav_sync_path unless @caldav_config.repairable_with_new_password?
 
     @caldav_config.caldav_password = params.expect(:caldav_password)
-    error = caldav_config_error
+    error, access_forbidden = caldav_config_error
 
     if error.nil?
       flash[:success] = "Votre mot de passe a été mis à jour, la synchronisation de votre agenda CalDAV a repris."
       save_and_start_sync!
     else
       flash[:alert] = error
-      if CaldavConfig.access_forbidden?(@caldav_access_error)
+      if access_forbidden
         # Le mot de passe est accepté, mais pas l’accès au calendrier : la config n’est plus réparable.
         @caldav_config.save!
         @caldav_config.flag_as_broken!(:forbidden)
@@ -122,7 +122,8 @@ class Agents::CaldavSyncController < AgentAuthController
   end
 
   # Vérifie la configuration CalDAV en 3 étapes : authentification, lecture, écriture.
-  # Retourne nil si tout est OK, ou un message d’erreur décrivant l’étape qui a échoué.
+  # Retourne nil si tout est OK, sinon le message d’erreur décrivant l’étape qui a échoué,
+  # accompagné d’un booléen qui indique si l’accès au calendrier est interdit.
   def caldav_config_error
     client = caldav_config.caldav_client
     agenda_url = caldav_config.caldav_agenda_url
@@ -131,21 +132,20 @@ class Agents::CaldavSyncController < AgentAuthController
       client.principal_url
     rescue StandardError => e
       Sentry.capture_exception(e, level: "debug")
-      return "L’authentification a échoué. Veuillez vérifier votre identifiant et votre mot de passe."
+      return "L’authentification a échoué. Veuillez vérifier votre identifiant et votre mot de passe.", false
     end
 
     begin
       calendar = client.calendars.find(agenda_url, sync: true)
     rescue StandardError => e
-      @caldav_access_error = e
       Sentry.capture_exception(e, level: "debug")
-      return "L’accès en lecture au calendrier a échoué. Veuillez vérifier l’URL de l’agenda."
+      return "L’accès en lecture au calendrier a échoué. Veuillez vérifier l’URL de l’agenda.", CaldavConfig.access_forbidden?(e)
     end
 
     if calendar.sync_token.blank? && calendar.ctag.blank? # voir Caldav::FetchEvents#fetch_changes
       Sentry.capture_message("Debug : serveur CalDAV sans sync-token ni ctag", level: "debug")
       return "Votre serveur CalDAV ne supporte pas la synchronisation incrémentale (sync-token ou ctag), requise pour connecter " \
-             "votre agenda à RDV Service Public. Veuillez contacter votre fournisseur d’agenda ou utiliser un autre serveur CalDAV."
+             "votre agenda à RDV Service Public. Veuillez contacter votre fournisseur d’agenda ou utiliser un autre serveur CalDAV.", false
     end
 
     begin
@@ -153,9 +153,8 @@ class Agents::CaldavSyncController < AgentAuthController
       test_event = client.events.create(agenda_url, "#{event_uid}.ics", CaldavUtils.generate_test_event(event_uid).to_ical)
       client.events.delete(test_event.url) # On nettoie l’événement de test qu’on vient de créer
     rescue StandardError => e
-      @caldav_access_error = e
       Sentry.capture_exception(e, level: "debug")
-      return "L’accès en écriture au calendrier a échoué. Veuillez vérifier vos droits d’accès à l’agenda."
+      return "L’accès en écriture au calendrier a échoué. Veuillez vérifier vos droits d’accès à l’agenda.", CaldavConfig.access_forbidden?(e)
     end
 
     nil
