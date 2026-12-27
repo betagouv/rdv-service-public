@@ -50,4 +50,19 @@ RSpec.describe ZammadApiClient, type: :service do
       end
     end
   end
+
+  describe ".upsert_customer" do
+    it "n’envoie l’email qu’une fois à la création, même avec des clés String" do
+      stub_request(:get, "https://zammad10.ethibox.fr/api/v1/users/search")
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type": "application/json" }, body: "[]")
+      creation = stub_request(:post, "https://zammad10.ethibox.fr/api/v1/users")
+        .with { |request| request.body.scan('"email":').one? }
+        .to_return(status: 201, headers: { "Content-Type": "application/json" }, body: %({ "id": 445 }))
+
+      described_class.upsert_customer(email: "jean@example.com", "email" => "jean@example.com", "firstname" => "Jean")
+
+      expect(creation).to have_been_requested
+    end
+  end
 end

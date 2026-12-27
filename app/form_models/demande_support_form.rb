@@ -56,7 +56,7 @@ class DemandeSupportForm
       Email: #{email}
       Téléphone: #{phone_number || 'N/A'}
 
-      Message envoyé depuis le formulaire de contact
+      Message envoyé depuis le formulaire de contact le #{I18n.l(Time.zone.now, format: :long)}
     BODY
   end
 end

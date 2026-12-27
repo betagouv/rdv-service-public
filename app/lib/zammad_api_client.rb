@@ -42,11 +42,11 @@ class ZammadApiClient
     condition = { "user.email": { operator: "is", value: email.downcase } } # strict match and zammad downcases emails when saving
     existing_user = connection.get("api/v1/users/search", condition:).body.first
     if existing_user
-      return existing_user if existing_user.symbolize_keys.slice(*attributes.keys) == attributes
+      return existing_user if existing_user.slice(*attributes.keys) == attributes
 
       connection.put("api/v1/users/#{existing_user['id']}", attributes).body
     else
-      params = attributes.merge(email:, roles: ["Customer"])
+      params = attributes.merge("email" => email, "roles" => ["Customer"])
       connection.post("api/v1/users", params).body
     end
   rescue Faraday::Error => e
