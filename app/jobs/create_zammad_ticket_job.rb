@@ -1,13 +1,17 @@
 class CreateZammadTicketJob < ApplicationJob
   queue_as :latency_5m
 
-  # Appelé quand le job est abandonné, après la 13ème tentative (environ 24h après la demande) :
+  # Ces erreurs (400, 401, 403, 422) sont a priori définitives : inutile de réessayer
+  discard_on Faraday::BadRequestError, Faraday::UnauthorizedError, Faraday::ForbiddenError, Faraday::UnprocessableEntityError
+
+  # Appelé quand le job est abandonné, sur une erreur définitive ou après la 13ème tentative :
   # la demande de support n'arrivera pas dans Zammad.
-  after_discard do |_job, _error|
+  after_discard do |_job, error|
     Sentry.capture_message(
-      "Abandon de la création d'un ticket Zammad",
+      "⚠️ Attention : échec fatal à la création d'un ticket Zammad (job discarded)",
       level: :error,
-      fingerprint: ["CreateZammadTicketJobDiscarded"]
+      fingerprint: ["CreateZammadTicketJobDiscarded"],
+      extra: { error: error.inspect }
     )
   end
 
