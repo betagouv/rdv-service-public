@@ -4,7 +4,8 @@ class ZammadApiClient
   def self.connection
     @connection ||= Faraday.new(
       url: "https://zammad10.ethibox.fr/".freeze,
-      headers: { Authorization: "Token token=#{ENV['ZAMMAD_API_TOKEN']}" }
+      headers: { Authorization: "Token token=#{ENV['ZAMMAD_API_TOKEN']}" },
+      request: { timeout: 20 } # certains appels sont faits pendant une requête web
     ) do |builder|
       builder.request :json
       builder.response :json
@@ -34,7 +35,7 @@ class ZammadApiClient
 
     ticket
   rescue Faraday::Error => e
-    Rails.logger.error "Erreur lors de l’appel API pour créer un ticket Zammad : statut HTTP #{e.response[:status]} - #{e.response[:body]}"
+    Rails.logger.error "Erreur lors de l’appel API pour créer un ticket Zammad : statut HTTP #{e.response_status} - #{e.response_body}"
     raise e
   end
 
@@ -50,7 +51,7 @@ class ZammadApiClient
       connection.post("api/v1/users", customer.attributes.merge("roles" => ["Customer"])).body
     end
   rescue Faraday::Error => e
-    Rails.logger.error "Erreur lors d’un appel API à Zammad : statut HTTP #{e.response[:status]} - #{e.response[:body]}"
+    Rails.logger.error "Erreur lors d’un appel API à Zammad : statut HTTP #{e.response_status} - #{e.response_body}"
     raise e
   end
 

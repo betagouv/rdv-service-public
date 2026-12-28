@@ -11,6 +11,7 @@
 .fr-grid-row.fr-mb-4w
   .fr-col-12.fr-col-md-8
     = form_for @form, url: aide_demande_support_path, method: :POST, builder: Dsfr::FormBuilder, display_required_tags: false do |f|
+      = render "model_errors", model: @form
       - if @form.role.present?
         = f.hidden_field :role, value: @form.role
         .fr-input-group

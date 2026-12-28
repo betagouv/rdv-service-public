@@ -1,4 +1,21 @@
 RSpec.describe "Tout le monde peut nous contacter" do
+  stub_env_with ZAMMAD_API_TOKEN: "abcd1234efgh"
+
+  let(:headers) { { "Content-Type": "application/json" } }
+  let!(:ticket_creation) do
+    stub_request(:post, "https://zammad10.ethibox.fr/api/v1/tickets")
+      .to_return(status: 201, headers:, body: %({ "id": 1123 }))
+  end
+
+  before do
+    stub_request(:get, "https://zammad10.ethibox.fr/api/v1/users/search")
+      .with(query: hash_including({}))
+      .to_return(status: 200, headers:, body: "[]")
+    stub_request(:post, "https://zammad10.ethibox.fr/api/v1/users")
+      .to_return(status: 201, headers:, body: %({ "id": 445 }))
+    stub_request(:post, "https://zammad10.ethibox.fr/api/v1/tags/add").to_return(status: 201)
+  end
+
   context "un usager nous contacte car il n’arrive pas à annuler son RDV" do
     it "créé un ticket Zammad" do
       visit "/"
@@ -31,7 +48,7 @@ RSpec.describe "Tout le monde peut nous contacter" do
       fill_in "Votre nom de famille", with: "Dupont"
       click_on "Envoyer votre demande"
       expect(page).to have_content("Votre demande de support a bien été envoyée")
-      expect(CreateZammadTicketJob).to have_been_enqueued
+      expect(ticket_creation).to have_been_requested
     end
   end
 
@@ -56,7 +73,33 @@ RSpec.describe "Tout le monde peut nous contacter" do
       fill_in "Votre message", with: "Je n’arrive plus à me connecter"
       click_on "Envoyer votre demande"
       expect(page).to have_content("Votre demande de support a bien été envoyée")
-      expect(CreateZammadTicketJob).to have_been_enqueued
+      expect(ticket_creation).to have_been_requested
+    end
+  end
+
+  context "quand Zammad est indisponible" do
+    it "affiche une erreur, conserve la saisie et permet de revalider" do
+      stub_request(:post, "https://zammad10.ethibox.fr/api/v1/tickets")
+        .to_timeout.then
+        .to_return(status: 201, headers:, body: %({ "id": 1123 }))
+
+      visit "/aide/demande_support/new?role=agent&sujet=Connexion"
+      fill_in "Votre prénom", with: "Inès"
+      fill_in "Votre nom de famille", with: "Erdo"
+      fill_in "Votre email", with: "ines.erdo@aude.fr"
+      fill_in "Votre message", with: "Je n’arrive plus à me connecter"
+      click_on "Envoyer votre demande"
+
+      expect(page).to have_content("Votre demande n’a pas pu être envoyée")
+      expect(page).to have_field("La raison de votre message", with: "Connexion")
+      expect(page).to have_field("Votre prénom", with: "Inès")
+      expect(page).to have_field("Votre nom de famille", with: "Erdo")
+      expect(page).to have_field("Votre email", with: "ines.erdo@aude.fr")
+      expect(page).to have_field("Votre message", with: "Je n’arrive plus à me connecter")
+      expect(sentry_events.size).to eq(1)
+
+      click_on "Envoyer votre demande"
+      expect(page).to have_content("Votre demande de support a bien été envoyée")
     end
   end
 
@@ -100,9 +143,9 @@ RSpec.describe "Tout le monde peut nous contacter" do
       role = "1234; DELETE * FROM users;"
       full_form = { role:, sujet: "Help", email: "valide@ok.fr", first_name: "Guy", last_name: "Vineup", message: "Ça marche pas" }
 
-      expect do
-        post "/aide/demande_support", params: { demande_support_form: full_form }
-      end.not_to have_enqueued_job
+      post "/aide/demande_support", params: { demande_support_form: full_form }
+
+      expect(a_request(:any, /zammad/)).not_to have_been_made
 
       expect(response.body).to include("Role doit être rempli·e")
     end

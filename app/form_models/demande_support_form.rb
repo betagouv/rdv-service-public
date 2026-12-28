@@ -26,23 +26,39 @@ class DemandeSupportForm
   def role_agent? = role == :agent
 
   def submit
-    return unless valid?
+    return false unless valid?
 
-    CreateZammadTicketJob.perform_later(
+    create_zammad_ticket
+    true
+  rescue Faraday::Error => e
+    Sentry.capture_exception(e)
+    errors.add(:base, "Votre demande n’a pas pu être envoyée à cause d’un problème technique. Veuillez réessayer dans quelques instants.")
+    false
+  end
+
+  private
+
+  def create_zammad_ticket
+    zammad_customer = ZammadCustomer.new(email:, rdvsp_role: role, phone: phone_number, firstname: first_name, lastname: last_name)
+    augmenter = ZammadCustomer::Augmenter.new(zammad_customer)
+
+    if user_id.present?
+      augmenter.augment_with_user(User.find(user_id))
+    elsif agent_id.present?
+      augmenter.augment_with_agent(Agent.find(agent_id))
+    else
+      augmenter.run
+    end
+
+    created_zammad_customer = ZammadApiClient.upsert_customer(zammad_customer)
+    ZammadApiClient.create_ticket(
+      customer_id: created_zammad_customer["id"],
       sender_role: role,
-      email:,
-      first_name:,
-      last_name:,
-      phone_number:,
-      user_id:,
-      agent_id:,
       subject: sujet,
       body: ticket_body,
       tags: [current_domain.to_s, "Formulaire Demande Support"]
     )
   end
-
-  private
 
   # Nous utilisons cette méthode uniquement pour Zammad car Crisp permet de stocker les informations de contact
   # dans les métadonnées de la conversation
