@@ -309,11 +309,10 @@ GEM
       mutex_m
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    icalendar (2.12.2)
+    icalendar (2.14.0)
       base64
       ice_cube (~> 0.16)
       logger
-      ostruct
     icalendar-recurrence (1.2.1)
       icalendar (~> 2.0)
       ice_cube (~> 0.16)
@@ -823,7 +822,7 @@ DEPENDENCIES
   hirb
   hotwire-livereload
   hotwire-rails
-  icalendar (~> 2.12)
+  icalendar (= 2.14.0)
   icalendar-recurrence
   ice_cube!
   jb
@@ -992,7 +991,7 @@ CHECKSUMS
   http-form_data (2.3.0) sha256=cc4eeb1361d9876821e31d7b1cf0b68f1cf874b201d27903480479d86448a5f3
   httpclient (2.9.0) sha256=4b645958e494b2f86c2f8a2f304c959baa273a310e77a2931ddb986d83e498c8
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
-  icalendar (2.12.2) sha256=b63dfb784b4d1214bceaec40097e61eaf78c8691929d7f217779956d9019d9f5
+  icalendar (2.14.0) sha256=e1eec38259d66b9461c702f33d405b35258a49785e59068e7c26e987bccf68b5
   icalendar-recurrence (1.2.1) sha256=c739971314a9a172993c84a0df82b3c7c77e2714f848c1b3fa303dff5ae4bc22
   ice_cube (0.17.0)
   io-console (0.8.2) sha256=d6e3ae7a7cc7574f4b8893b4fca2162e57a825b223a177b7afa236c5ef9814cc
