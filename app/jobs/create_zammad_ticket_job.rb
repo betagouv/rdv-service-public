@@ -1,6 +1,16 @@
 class CreateZammadTicketJob < ApplicationJob
   queue_as :latency_5m
 
+  # Appelé quand le job est abandonné, après la 13ème tentative (environ 24h après la demande) :
+  # la demande de support n'arrivera pas dans Zammad.
+  after_discard do |_job, _error|
+    Sentry.capture_message(
+      "Abandon de la création d'un ticket Zammad",
+      level: :error,
+      fingerprint: ["CreateZammadTicketJobDiscarded"]
+    )
+  end
+
   def perform(sender_role:, email:, phone_number:, first_name:, last_name:, subject:, body:, tags: [], user_id: nil, agent_id: nil)
     raise StandardError, "Les seuls sender_role valables sont usager et agent" if %w[usager agent].exclude?(sender_role.to_s)
 
