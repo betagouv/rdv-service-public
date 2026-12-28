@@ -64,9 +64,11 @@ RSpec.describe "Agents can export their calendar to other tools, such as Outlook
 
       it %(ne plante pas durant le passage à l'heure d'hiver, où "2h30" du mat' devient ambigu) do
         travel_to(Time.zone.local(2025, 10, 26) + 2.hours + 30.minutes)
+        create(:rdv, motif: motif, agents: [agent], starts_at: Time.zone.now, organisation:)
         visit ics_calendar_path(agent.calendar_uid, format: :ics)
         expect(page.body).to include("TZID:Europe/Paris")
-        expect(page.body).to include("DTSTART:20251026T020000")
+        expect(page.body).to include("DTSTART:20251026T030000") # début de l'heure d'hiver dans le VTIMEZONE
+        expect(page.body).to include("DTSTART;TZID=Europe/Paris:20251026T023000")
       end
 
       context "lorsque l’agent est dans une organisation ayant un fuseau horaire différent de celui de la métropole" do
