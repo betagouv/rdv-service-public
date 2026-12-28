@@ -1,8 +1,8 @@
 class CreateZammadTicketJob < ApplicationJob
-  queue_as :latency_30s
+  queue_as :latency_5m
 
   def perform(sender_role:, email:, phone_number:, first_name:, last_name:, subject:, body:, tags: [], user_id: nil, agent_id: nil)
-    raise Error, "Les seuls sender_role valables sont usager et agent" if %w[usager agent].exclude?(sender_role.to_s)
+    raise StandardError, "Les seuls sender_role valables sont usager et agent" if %w[usager agent].exclude?(sender_role.to_s)
 
     zammad_customer = ZammadCustomer.new(
       email:, rdvsp_role: sender_role, phone: phone_number,

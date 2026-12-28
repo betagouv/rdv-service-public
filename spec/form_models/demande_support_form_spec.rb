@@ -17,7 +17,7 @@ RSpec.describe DemandeSupportForm do
 
     it { is_expected.to be_valid }
 
-    it "appele CreateZammadTicket" do
+    it "appelle CreateZammadTicket" do
       expect(CreateZammadTicketJob).to receive(:perform_later)
       form.submit
     end
@@ -39,9 +39,8 @@ RSpec.describe DemandeSupportForm do
 
     it { is_expected.not_to be_valid }
 
-    it "n’appele pas CreateZammadTicket" do
-      expect(CreateZammadTicketJob).not_to receive(:perform_later)
-      form.submit
+    it "n’appelle pas CreateZammadTicket" do
+      expect { form.submit }.not_to have_enqueued_job(CreateZammadTicketJob)
     end
   end
 
@@ -61,9 +60,8 @@ RSpec.describe DemandeSupportForm do
 
     it { is_expected.not_to be_valid }
 
-    it "n’appele pas CreateZammadTicket" do
-      expect(CreateZammadTicketJob).not_to receive(:perform_later)
-      form.submit
+    it "n’appelle pas CreateZammadTicket" do
+      expect { form.submit }.not_to have_enqueued_job(CreateZammadTicketJob)
       expect(form.errors[:message]).to include("est trop long (pas plus de 9000 caractères)")
     end
   end
@@ -84,9 +82,8 @@ RSpec.describe DemandeSupportForm do
 
     it { is_expected.not_to be_valid }
 
-    it "n’appele pas CreateZammadTicket" do
-      expect(CreateZammadTicketJob).not_to receive(:perform_later)
-      form.submit
+    it "n’appelle pas CreateZammadTicket" do
+      expect { form.submit }.not_to have_enqueued_job(CreateZammadTicketJob)
       expect(form.errors[:email]).to include("n'est pas valide")
     end
   end

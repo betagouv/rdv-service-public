@@ -8,9 +8,6 @@ RSpec.describe "Modification du nom et de la couleur d’affichage de la synchro
   end
 
   it "permet de modifier le nom et la couleur sans relancer de synchronisation" do
-    expect(Caldav::ImportAbsencesFromCaldavJob).not_to receive(:perform_later)
-    expect(Caldav::MassExportEventToCaldavJob).not_to receive(:perform_later)
-
     visit agents_calendar_sync_caldav_sync_path
     click_on "Modifier le nom et la couleur"
 
@@ -25,6 +22,9 @@ RSpec.describe "Modification du nom et de la couleur d’affichage de la synchro
     expect(page).to have_content("Les paramètres d’affichage de votre agenda CalDAV ont été mis à jour.")
     expect(page).to have_content("Nom d’affichage\nNouveau nom")
     expect(caldav_config.reload).to have_attributes(caldav_calendar_name: "Nouveau nom", caldav_calendar_color: "#3388ff")
+
+    expect(enqueued_jobs.pluck("job_class").map(&:constantize)).not_to include(Caldav::ImportAbsencesFromCaldavJob)
+    expect(enqueued_jobs.pluck("job_class").map(&:constantize)).not_to include(Caldav::MassExportEventToCaldavJob)
   end
 
   context "quand aucune couleur n’est configurée" do
