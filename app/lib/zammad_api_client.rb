@@ -38,16 +38,16 @@ class ZammadApiClient
     raise e
   end
 
-  def self.upsert_customer(email:, **attributes)
-    condition = { "user.email": { operator: "is", value: email.downcase } } # strict match and zammad downcases emails when saving
+  # @param [ZammadCustomer] customer
+  def self.upsert_customer(customer)
+    condition = { "user.email": { operator: "is", value: customer.email.downcase } } # strict match and zammad downcases emails when saving
     existing_user = connection.get("api/v1/users/search", condition:).body.first
     if existing_user
-      return existing_user if existing_user.symbolize_keys.slice(*attributes.keys) == attributes
+      return existing_user if existing_user.slice(*customer.attributes.keys) == customer.attributes
 
-      connection.put("api/v1/users/#{existing_user['id']}", attributes).body
+      connection.put("api/v1/users/#{existing_user['id']}", customer.attributes).body
     else
-      params = attributes.merge(email:, roles: ["Customer"])
-      connection.post("api/v1/users", params).body
+      connection.post("api/v1/users", customer.attributes.merge("roles" => ["Customer"])).body
     end
   rescue Faraday::Error => e
     Rails.logger.error "Erreur lors d’un appel API à Zammad : statut HTTP #{e.response[:status]} - #{e.response[:body]}"
