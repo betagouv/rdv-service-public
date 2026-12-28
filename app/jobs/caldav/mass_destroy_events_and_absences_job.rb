@@ -24,7 +24,7 @@ module Caldav
     def cleanup_exported_rdvs
       @agent.agents_rdvs.where.not(caldav_url: nil).each do |agents_rdv|
         begin
-          @agent.caldav_config.caldav_client.events.delete(agents_rdv.caldav_url)
+          caldav_client.events.delete(agents_rdv.caldav_url)
         rescue Calendav::RequestError => e
           # On ignore les erreurs 404 (event déjà supprimé côté Caldav)
           raise unless e.response.status == 404
@@ -45,6 +45,10 @@ module Caldav
     def delete_imported_events
       ExternalCalendarEvent.where(agent: @agent).delete_all
       AgendaChannel.broadcast_to(@agent.id, model: "ExternalCalendarEvent")
+    end
+
+    def caldav_client
+      @caldav_client ||= @agent.caldav_config.caldav_client
     end
   end
 end
