@@ -1,6 +1,8 @@
 class ZammadApiClient
   class Error < StandardError; end
 
+  AGENT_AND_ADMIN_ROLE_IDS = [1, 2].freeze # 1 = Admin, 2 = Agent
+
   def self.connection
     @connection ||= Faraday.new(
       url: "https://zammad10.ethibox.fr/".freeze,
@@ -42,7 +44,10 @@ class ZammadApiClient
   def self.upsert_customer(customer)
     condition = { "user.email": { operator: "is", value: customer.email.downcase } } # strict match and zammad downcases emails when saving
     existing_user = connection.get("api/v1/users/search", condition:).body.first
+
     if existing_user
+      # Notre token n'a pas le droit de modifier les agents et admins (403), et Zammad n'autorise pas deux users avec le même e-mail
+      return existing_user if Array(existing_user["role_ids"]).intersect?(AGENT_AND_ADMIN_ROLE_IDS)
       return existing_user if existing_user.slice(*customer.attributes.keys) == customer.attributes
 
       connection.put("api/v1/users/#{existing_user['id']}", customer.attributes).body
