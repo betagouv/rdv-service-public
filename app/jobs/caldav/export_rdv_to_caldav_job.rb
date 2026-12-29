@@ -8,9 +8,6 @@ module Caldav
       perform_limit: 1
     )
 
-    before_enqueue { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.second) }
-    before_perform { |job| throw :abort if CaldavConfig.broken.exists?(agent_id: job.arguments.second) }
-
     def perform(agents_rdv_id, agent_id, caldav_event_url: nil)
       @agents_rdv_id = agents_rdv_id
       @agent_id = agent_id
@@ -27,10 +24,6 @@ module Caldav
       elsif caldav_event_url
         delete_event(caldav_event_url)
       end
-    rescue Calendav::RequestError => e
-      raise unless CaldavConfig.access_denied?(e)
-
-      caldav_config.flag_as_broken!(CaldavConfig.remote_access_status_for(e.response.status.code))
     end
 
     private

@@ -6,12 +6,6 @@ class Agents::CaldavSyncMailer < ApplicationMailer
     mail(subject: "Votre synchronisation CalDAV a été supprimée")
   end
 
-  def config_broken
-    @agent = params[:agent]
-    @remote_access_status = params[:remote_access_status]
-    mail(subject: "Votre synchronisation CalDAV est interrompue")
-  end
-
   private
 
   def domain

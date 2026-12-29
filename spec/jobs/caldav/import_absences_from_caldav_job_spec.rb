@@ -217,22 +217,6 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
     end
   end
 
-  { 401 => "unauthorized", 403 => "forbidden" }.each do |status, remote_access_status|
-    it "marque la config comme #{remote_access_status} en cas de réponse #{status}" do
-      error = Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(status)))
-      allow(Caldav::FetchEvents).to receive(:new).and_raise(error)
-
-      expect { described_class.new.perform(agent.id) }
-        .to change { agent.caldav_config.reload.remote_access_status }.to(remote_access_status)
-        .and(have_enqueued_mail(Agents::CaldavSyncMailer, :config_broken))
-    end
-  end
-
-  it "n’est pas enqueuée quand la config est cassée" do
-    agent.caldav_config.update!(remote_access_status: :unauthorized)
-    expect { described_class.perform_later(agent.id) }.not_to have_enqueued_job(described_class)
-  end
-
   # Zimbra ne supporte pas le report sync-collection (RFC 6578) et ne renvoie pas de sync-token.
   # On se base alors sur le ctag du calendrier pour savoir s'il a changé depuis la dernière synchro,
   # puis sur les etags des événements pour ne télécharger que ceux qui sont nouveaux ou modifiés.

@@ -151,59 +151,30 @@ RSpec.describe Agents::CaldavSyncController, type: :controller do
   describe "#update_password" do
     let(:agent) { create(:agent, :with_caldav_config) }
 
-    before { agent.caldav_config.update!(remote_access_status: :unauthorized) }
-
     def update_password
       patch :update_password, params: { caldav_password: "nouveau_mot_de_passe" }
       agent.caldav_config.reload
     end
 
-    it "répare la config et relance la synchro quand le nouveau mot de passe fonctionne" do
+    it "enregistre le mot de passe et relance la synchro quand il fonctionne" do
       expect { update_password }
         .to have_enqueued_job(Caldav::ImportAbsencesFromCaldavJob).with(agent.id)
         .and have_enqueued_job(Caldav::MassExportEventToCaldavJob).with(agent)
 
-      expect(agent.caldav_config).to have_attributes(remote_access_status: "ok", caldav_password: "nouveau_mot_de_passe")
+      expect(agent.caldav_config.caldav_password).to eq("nouveau_mot_de_passe")
     end
 
-    it "ne change rien quand le nouveau mot de passe est refusé" do
+    it "ne change rien quand il est refusé" do
       allow(caldav_client).to receive(:principal_url).and_raise(StandardError.new("401 Unauthorized"))
       update_password
 
-      expect(agent.caldav_config).to have_attributes(remote_access_status: "unauthorized", caldav_password: "mot_de_passe_factice")
+      expect(agent.caldav_config.caldav_password).to eq("mot_de_passe_factice")
       expect(flash[:alert]).to include("L’authentification a échoué")
     end
 
-    it "passe la config en forbidden quand l’accès au calendrier est refusé" do
-      error = Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(403)))
-      allow(caldav_calendars).to receive(:find).and_raise(error)
-      update_password
-
-      expect(agent.caldav_config).to have_attributes(remote_access_status: "forbidden", caldav_password: "nouveau_mot_de_passe")
-    end
-
-    it "est sans effet sur une config forbidden" do
-      agent.caldav_config.update!(remote_access_status: :forbidden)
-      update_password
-
-      expect(agent.caldav_config).to have_attributes(remote_access_status: "forbidden", caldav_password: "mot_de_passe_factice")
-    end
-  end
-
-  describe "#show avec une config cassée" do
-    let(:agent) { create(:agent, :with_caldav_config) }
-
-    it "propose de saisir un nouveau mot de passe après une 401" do
-      agent.caldav_config.update!(remote_access_status: :unauthorized)
+    it "est proposé sur la page de configuration" do
       get :show
       expect(response.body).to include("Mettre à jour le mot de passe")
-    end
-
-    it "propose de supprimer la configuration après une 403" do
-      agent.caldav_config.update!(remote_access_status: :forbidden)
-      get :show
-      expect(response.body).to include("nous ne pourrons pas supprimer")
-      expect(response.body).not_to include("Mettre à jour le mot de passe")
     end
   end
 
