@@ -1,3 +1,4 @@
+# Préfixé par 00_ pour être chargé avant les initializers qui envoient des erreurs à Sentry au démarrage.
 Sentry.init do |config|
   config.dsn = ENV["SENTRY_DSN_RAILS"]
 
