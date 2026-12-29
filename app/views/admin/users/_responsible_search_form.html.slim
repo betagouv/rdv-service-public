@@ -1,0 +1,6 @@
+= form_with url: responsible_candidates_admin_organisation_user_path(current_organisation, @user), method: :get, data: { turbo: true, turbo_frame: "responsible-candidates" } do |f|
+  = f.label :term, "Rechercher un usager par nom, e-mail ou téléphone", class: "fr-label"
+  .fr-search-bar role="search"
+    = f.search_field :term, class: "fr-input", autocomplete: "off", placeholder: "Rechercher"
+    = button_tag "Rechercher", type: :submit, class: "fr-btn fr-btn--secondary", title: "Rechercher"
+= turbo_frame_tag "responsible-candidates"
