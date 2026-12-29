@@ -12,7 +12,7 @@ AllCops:
     - "scripts/screenshots/**/*"
     - "spec/support/route_detect_format.rb"
   NewCops: enable
-  TargetRubyVersion: 3.4.3
+  TargetRubyVersion: 4.0
   SuggestExtensions: false
 
 Bundler/OrderedGems:
