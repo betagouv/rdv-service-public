@@ -1,5 +1,10 @@
+# Préfixé par 00_ pour être chargé avant les initializers qui envoient des erreurs à Sentry au démarrage.
 Sentry.init do |config|
   config.dsn = ENV["SENTRY_DSN_RAILS"]
+
+  # Masque les messages de debug du SDK au démarrage. `config.logger` est une copie
+  # du logger Rails (faite par sentry-rails), le niveau de logs de l'app ne change pas.
+  config.logger.level = :info
 
   # Most 4xx errors are excluded by default.
   # See Sentry::Configuration::IGNORE_DEFAULT

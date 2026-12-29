@@ -1,7 +1,5 @@
 # Le guide pour configurer ProConnect en local : docs/interconnexions/proconnect.md
 
-require_relative "sentry"
-
 Rails.configuration.x.pro_connect_unreachable_at_boot_time = false
 
 if ENV["PRO_CONNECT_BASE_URL"].present?
