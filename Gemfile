@@ -27,7 +27,8 @@ gem "sentry-ruby"
 # A gem that provides Rails integration for the Sentry error logger
 gem "sentry-rails"
 # Skylight is a smart profiler for Rails, Sinatra, and other Ruby apps.
-gem "skylight"
+# Chargé uniquement par les serveurs web, voir config/application.rb
+gem "skylight", require: false
 # Block & throttle abusive requests
 gem "rack-attack"
 # Dépendance interne pour anonymiser les records AR
