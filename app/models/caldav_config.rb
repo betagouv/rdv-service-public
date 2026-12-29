@@ -15,7 +15,7 @@ class CaldavConfig < ApplicationRecord
   }.freeze
 
   def caldav_client
-    @caldav_client ||= Calendav::Client.new(caldav_credentials, timeout: CALENDAV_CLIENT_HTTP_TIMEOUT)
+    Calendav::Client.new(caldav_credentials, timeout: CALENDAV_CLIENT_HTTP_TIMEOUT)
   end
 
   def caldav_credentials

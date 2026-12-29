@@ -50,6 +50,9 @@
       div.alignright
         - if for_role == :prescripteur
           | Le lien de visioconférence sera communiqué à l’usager.
+        - elsif for_role == :user
+          .btn-wrapper style="margin: 16px 0 8px;"
+            = link_to("Rejoindre la visioconférence", local_assigns[:visio_url] || rdv.visio_url, class: "fr-btn")
         - else
           = link_to("rejoindre la visioconférence", local_assigns[:visio_url] || rdv.visio_url)
   - else

@@ -50,4 +50,68 @@ RSpec.describe ZammadApiClient, type: :service do
       end
     end
   end
+
+  describe ".upsert_customer" do
+    context "quand aucun user n'existe avec cet e-mail" do
+      before do
+        stub_request(:get, "https://zammad10.ethibox.fr/api/v1/users/search")
+          .with(query: hash_including({}))
+          .to_return(status: 200, headers: { "Content-Type": "application/json" }, body: "[]")
+      end
+
+      it "déclenche une création" do
+        creation = stub_request(:post, "https://zammad10.ethibox.fr/api/v1/users")
+          .with(body: hash_including({ email: "jean@example.com", "firstname" => "Jean", "roles" => ["Customer"] }))
+          .to_return(status: 201, headers: { "Content-Type": "application/json" }, body: %({ "id": 445 }))
+
+        customer = ZammadCustomer.new(email: "jean@example.com", "firstname" => "Jean")
+        described_class.upsert_customer(customer)
+
+        expect(creation).to have_been_requested
+      end
+    end
+
+    context "quand un user existe déjà avec cet e-mail" do
+      before do
+        stub_request(:get, "https://zammad10.ethibox.fr/api/v1/users/search")
+          .with(query: hash_including({}))
+          .to_return(
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+            body: %([{ "id": 445, "email": "jean@example.com", "firstname": "Jeannot" }])
+          )
+      end
+
+      it "déclenche un update" do
+        update = stub_request(:put, "https://zammad10.ethibox.fr/api/v1/users/445")
+          .with(body: hash_including({ "email" => "jean@example.com", "firstname" => "Jean" }))
+          .to_return(status: 200, headers: { "Content-Type": "application/json" }, body: %({ "id": 445 }))
+
+        customer = ZammadCustomer.new(email: "jean@example.com", "firstname" => "Jean")
+        described_class.upsert_customer(customer)
+
+        expect(update).to have_been_requested
+      end
+    end
+
+    context "quand le user existant est un agent ou un admin de Zammad" do
+      before do
+        stub_request(:get, "https://zammad10.ethibox.fr/api/v1/users/search")
+          .with(query: hash_including({}))
+          .to_return(
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+            body: %([{ "id": 445, "email": "jean@example.com", "firstname": "Jeannot", "role_ids": [2, 3] }])
+          )
+      end
+
+      it "renvoie ce user sans tenter de le modifier ni d'en créer un autre" do
+        customer = ZammadCustomer.new(email: "jean@example.com", "firstname" => "Jean")
+
+        expect(described_class.upsert_customer(customer)).to include("id" => 445)
+        expect(a_request(:put, "https://zammad10.ethibox.fr/api/v1/users/445")).not_to have_been_made
+        expect(a_request(:post, "https://zammad10.ethibox.fr/api/v1/users")).not_to have_been_made
+      end
+    end
+  end
 end
