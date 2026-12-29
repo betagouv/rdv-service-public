@@ -32,6 +32,8 @@ RSpec.describe "Agent can update a proche" do
     let!(:new_responsible) { create(:user, first_name: "Nadia", last_name: "NOUVELLE", organisations: [organisation]) }
     let!(:other_organisation_user) { create(:user, first_name: "Nadine", last_name: "NOUVELLE-AILLEURS") }
 
+    let!(:other_proche) { create(:user, :relative, responsible: responsable, first_name: "Noa", last_name: "NOUVELLE", organisations: [organisation]) }
+
     before { visit admin_organisation_user_path(organisation, proche) }
 
     it "permet de choisir un autre usager de l’organisation comme responsable" do
@@ -43,6 +45,7 @@ RSpec.describe "Agent can update a proche" do
         expect(page).to have_content("NOUVELLE Nadia")
         expect(page).to have_button("Changer le responsable")
         expect(page).to have_no_content("Nadine")
+        expect(page).to have_no_content("Noa")
         choose "NOUVELLE Nadia", allow_label_click: true
         click_button "Changer le responsable"
       end

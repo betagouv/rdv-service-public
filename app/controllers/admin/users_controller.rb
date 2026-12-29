@@ -95,9 +95,8 @@ class Admin::UsersController < AgentAuthController
   def responsible_candidates
     term = params[:term].to_s.strip
     @candidates = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: @user.id)
-    # Lors d'un rattachement, on ne propose pas les proches pour éviter les chaînes de responsabilité
-    @candidates = @candidates.responsible if @user.responsible?
-    @candidates = term.present? ? @candidates.search_by_text(term).limit(5) : User.none
+    # On ne propose pas les proches pour éviter les chaînes de responsabilité
+    @candidates = term.present? ? @candidates.responsible.search_by_text(term).limit(5) : User.none
     @term = term
   end
 
@@ -109,7 +108,7 @@ class Admin::UsersController < AgentAuthController
       flash[:error] = "Vous n'avez pas accès à cet usager."
     elsif attaching && @user.relatives.any?
       flash[:error] = "#{@user.full_name} a des proches et ne peut donc pas être rattaché à un responsable."
-    elsif attaching && new_responsible.relative?
+    elsif new_responsible.relative?
       flash[:error] = "#{new_responsible.full_name} a déjà un responsable et ne peut donc pas être responsable."
     elsif @user.update(responsible: new_responsible)
       flash[:success] = if attaching
