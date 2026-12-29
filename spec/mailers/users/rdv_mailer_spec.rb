@@ -102,6 +102,15 @@ RSpec.describe Users::RdvMailer, type: :mailer do
       end
     end
 
+    context "motif avec des consignes" do
+      before { rdv.motif.update!(instruction_for_rdv: "Apportez un justificatif de domicile") }
+
+      it "affiche les consignes dans une mise en avant, sous le récapitulatif" do
+        html = Capybara.string(mail.html_part.body.decoded)
+        expect(html).to have_css(".overview + .mail-callout", text: "Apportez un justificatif de domicile")
+      end
+    end
+
     context "motif collectif en visio, visio_url_custom présente" do
       let(:organisation) { create(:organisation) }
       let(:motif) { create(:motif, :collectif, organisation:, location_type: :visio) }
