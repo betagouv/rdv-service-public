@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "4.0.10"
+ruby "4.1.0"
 
 # Full-stack web application framework.
 gem "rails", "8.1.4.1"
@@ -27,7 +27,8 @@ gem "sentry-ruby"
 # A gem that provides Rails integration for the Sentry error logger
 gem "sentry-rails"
 # Skylight is a smart profiler for Rails, Sinatra, and other Ruby apps.
-gem "skylight"
+# Chargé uniquement par les serveurs web, voir config/application.rb
+gem "skylight", require: false
 # Block & throttle abusive requests
 gem "rack-attack"
 # Dépendance interne pour anonymiser les records AR

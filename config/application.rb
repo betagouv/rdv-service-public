@@ -17,10 +17,14 @@ require "dsfr/components"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# Skylight ne doit s'activer que sur les serveurs web (conteneurs Scalingo "web-1", "web-2"…), pas en console, dans les jobs ou les tâches rake.
+# On ne charge pas la gem ailleurs : la désactiver via sa configuration produirait un avertissement à chaque démarrage.
+require "skylight" if ENV["CONTAINER"]&.start_with?("web-")
+
 module Lapin
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     # YJIT accélère l'app mais consomme de la mémoire, qui est contrainte sur Scalingo.
     # On l'active donc instance par instance avec ENABLE_YJIT=true.
