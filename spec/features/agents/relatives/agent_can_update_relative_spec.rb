@@ -110,6 +110,7 @@ RSpec.describe "Agent can update a proche" do
         fill_in "Rechercher un usager par nom, e-mail ou téléphone", with: "legende"
         click_button "Rechercher"
         expect(page).to have_content("LEGENDE Fiona")
+        expect(page).to have_content("E-mail : jean@legende.com")
         expect(page).to have_no_content("Mimi")
         expect(page).to have_no_content("Nadine")
         choose "LEGENDE Fiona", allow_label_click: true

@@ -7,8 +7,16 @@
         legend.fr-fieldset__legend = @user.responsible? ? "Responsable" : "Nouveau responsable"
         - @candidates.each do |candidate|
           .fr-fieldset__element
-            .fr-radio-group
+            .fr-radio-group.fr-radio-rich
               = radio_button_tag :responsible_id, candidate.id, false, required: true, id: "responsible_id_#{candidate.id}"
-              label.fr-label for="responsible_id_#{candidate.id}"
-                = reverse_full_name_and_birthdate(candidate)
+              label.fr-label.fr-mb-0 for="responsible_id_#{candidate.id}"
+                = candidate.reverse_full_name
+                - if candidate.birth_date
+                  span.fr-hint-text Date de naissance : #{birth_date_and_age(candidate)}
+                - if candidate.phone_number.present?
+                  span.fr-hint-text Téléphone : #{candidate.phone_number}
+                - if candidate.email.present?
+                  span.fr-hint-text E-mail : #{candidate.email}
+              .fr-radio-rich__pictogram
+                = dsfr_svg "artwork/pictograms/digital/avatar"
       = f.submit @user.responsible? ? "Rattacher à ce responsable" : "Changer le responsable", class: "fr-btn"
