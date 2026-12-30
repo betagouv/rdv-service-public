@@ -3,6 +3,7 @@
 @import "./_variables";
 @import "./components/types";
 @import "./components/rdv_solidarites_instance_name";
+@import "./components/mail_callout";
 
 $padding: 20px;
 
@@ -49,18 +50,6 @@ body {
   border-radius: 0px;
   margin: 40px;
   padding: $padding;
-}
-
-.mail-callout {
-  background-color: #eeeeee;
-  border-left: 3px solid #6a6af4;
-  margin: 0 0 40px;
-  padding: 20px 20px 10px;
-
-  h3 {
-    font-size: 16px;
-    margin-bottom: 10px;
-  }
 }
 
 .body-wrap {

@@ -62,6 +62,4 @@
         = rdv.full_address
       .clear
 - if rdv.motif.instruction_for_rdv.present? && for_role.in?(%i[user prescripteur])
-  .mail-callout
-    h3 À lire avant votre rendez-vous
-    = auto_link_text(rdv.motif.instruction_for_rdv)
+  = render "mailers/common/instruction_for_rdv", instruction_for_rdv: rdv.motif.instruction_for_rdv

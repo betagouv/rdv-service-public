@@ -140,6 +140,33 @@ module MotifsHelper
     end
   end
 
+  # Les modales ciblées sont dans admin/motifs/form/_consignes_previews
+  def motif_consigne_hint(attribute)
+    text, button_label, modal_id = {
+      restriction_for_rdv: [
+        "Ce message s'affiche dans le parcours de prise de rendez-vous sous forme d’une modale à accepter par les usagers et participants.",
+        "Voir un aperçu de la modale",
+        "restriction-for-rdv-example-modal",
+      ],
+      instruction_for_rdv: [
+        "Ce message s'affiche dans les e-mails de confirmation, de modification et de rappel, ainsi que sur la page du rendez-vous.",
+        "Voir un aperçu de l’e-mail",
+        "instruction-for-rdv-example-modal",
+      ],
+      custom_cancel_warning_message: [
+        "Ce message s'affiche sous forme d’une modale de confirmation lorsque l’usager demande à annuler son rendez-vous.",
+        "Voir un aperçu de la modale",
+        "cancel-rdv-example-modal",
+      ],
+    }.fetch(attribute)
+
+    safe_join([
+                text,
+                " ",
+                tag.button(button_label, type: "button", class: "fr-link fr-link--xs", aria: { controls: modal_id }, data: { fr_opened: "false" }),
+              ])
+  end
+
   def auto_link_text(text)
     auto_link(simple_format(text, {}, wrapper_tag: "p"), html: { target: "_blank" })
   end
