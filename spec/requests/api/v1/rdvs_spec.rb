@@ -84,6 +84,24 @@ RSpec.describe "RDV API" do
     end
 
     describe "selecting which associations are loaded" do
+      it "charge les motifs sans requête par RDV même quand le motif est absent de la réponse" do
+        other_motif = create(:motif, organisation:, service:)
+        other_rdv = create(:rdv, organisation:, motif: other_motif, agents: [agent], users: [user])
+        ids = [rdv_with_user_and_agent.id, other_rdv.id]
+
+        motif_loads = 0
+        count_motif_loads = ->(event) { motif_loads += 1 if event.payload[:name] == "Motif Load" && !event.payload[:cached] }
+        ActiveSupport::Notifications.subscribed(count_motif_loads, "sql.active_record") do
+          get "/api/v1/rdvs", headers:, params: { id: ids, include: %w[agents] }
+        end
+
+        rdvs = parsed_response_body["rdvs"]
+        expect(rdvs.pluck("id")).to eq(ids)
+        expect(rdvs).to all(include("agents"))
+        rdvs.each { |rdv| expect(rdv).not_to have_key("motif") }
+        expect(motif_loads).to be <= 1
+      end
+
       it "makes the api response smaller" do
         get "/api/v1/rdvs", headers: headers, params: { include: %w[lieu motif agents] }
         rdv = parsed_response_body["rdvs"].first
