@@ -4,7 +4,7 @@ class ZoneForm {
     if (!this.formElt) return
 
     this.canonicalPath = this.formElt.dataset.canonicalPath
-    this.spinnerOverlayElt = document.querySelector(".js-spinner-overlay")
+    this.loadingOverlayElt = document.querySelector(".js-loading-overlay")
     this.formElt.
       querySelectorAll('input[name="zone[level]"]').
       forEach(i => i.addEventListener("change", this.onLevelChange))
@@ -16,11 +16,11 @@ class ZoneForm {
   changeGetParamAndRefresh = (name, value) => {
     const urlSearchParams = new URLSearchParams(window.location.search)
     urlSearchParams.set(name, value)
-    this.displaySpinner()
+    this.displayLoading()
     window.location = `${this.canonicalPath}?${urlSearchParams}`
   }
 
-  displaySpinner = () => this.spinnerOverlayElt.classList.remove("d-none")
+  displayLoading = () => this.loadingOverlayElt.classList.remove("fr-hidden")
 }
 
 export { ZoneForm };
