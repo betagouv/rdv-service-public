@@ -1,6 +1,4 @@
-# Toute la connaissance métier sur les réponses 401 d’un serveur CalDAV est regroupée ici.
-#
-# Le serveur n’accepte plus le mot de passe (changé ou révoqué, compte supprimé, etc.) : la config est cassée.
+# Réponse 401 : le serveur CalDAV n’accepte plus le mot de passe (changé ou révoqué, compte supprimé, etc.) : la config est cassée.
 # L’agent est prévenu par mail et les jobs d’import et d’export sont ignorés
 # jusqu’à ce qu’il enregistre des identifiants qui fonctionnent.
 module CaldavConfig::UnauthorizedConcern
