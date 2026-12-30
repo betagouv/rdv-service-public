@@ -12,7 +12,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
   context "quand l'agent n'existe pas" do
     it "ne fait rien" do
       expect(caldav_events).not_to receive(:create)
-      described_class.new.perform(agents_rdv.id, -1)
+      described_class.perform_now(agents_rdv.id, -1)
     end
   end
 
@@ -21,7 +21,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
 
     it "ne fait rien" do
       expect(caldav_client).not_to receive(:events)
-      described_class.new.perform(agents_rdv.id, agent.id)
+      described_class.perform_now(agents_rdv.id, agent.id)
     end
   end
 
