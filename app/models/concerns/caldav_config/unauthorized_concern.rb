@@ -21,11 +21,9 @@ module CaldavConfig::UnauthorizedConcern
   def flag_as_unauthorized!
     rejected_password = caldav_password
 
-    transaction do
-      # Plusieurs jobs peuvent échouer en même temps : le verrou garantit qu’on n’envoie qu’un seul mail.
-      # On recharge la config, que l’agent a pu modifier pendant l’exécution du job.
-      reload(lock: true)
-
+    # Plusieurs jobs peuvent échouer en même temps : le verrou garantit qu’on n’envoie qu’un seul mail.
+    # Il recharge aussi la config, que l’agent a pu modifier pendant l’exécution du job.
+    with_lock do
       next if broken? || disconnect_in_progress?
       next if caldav_password != rejected_password
 
