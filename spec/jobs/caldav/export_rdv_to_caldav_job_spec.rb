@@ -12,8 +12,9 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
   context "quand l'agent n'existe pas" do
     it "ne fait rien" do
       expect(caldav_events).not_to receive(:create)
-      described_class.perform_now(agents_rdv.id, -1)
-      expect(described_class).not_to have_been_enqueued # une erreur programmerait un nouvel essai
+      agents_rdv # sa création programme elle-même un export
+      # Une erreur dans perform_now programmerait un nouvel essai
+      expect { described_class.perform_now(agents_rdv.id, -1) }.not_to have_enqueued_job(described_class)
     end
   end
 
@@ -22,8 +23,8 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
 
     it "ne fait rien" do
       expect(caldav_client).not_to receive(:events)
-      described_class.perform_now(agents_rdv.id, agent.id)
-      expect(described_class).not_to have_been_enqueued
+      agents_rdv
+      expect { described_class.perform_now(agents_rdv.id, agent.id) }.not_to have_enqueued_job(described_class)
     end
   end
 
