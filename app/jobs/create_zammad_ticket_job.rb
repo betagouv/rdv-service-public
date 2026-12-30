@@ -17,7 +17,7 @@ class CreateZammadTicketJob < ApplicationJob
       ZammadCustomer::Augmenter.new(zammad_customer).run
     end
 
-    created_zammad_customer = ZammadApiClient.upsert_customer(email:, **zammad_customer.attributes)
+    created_zammad_customer = ZammadApiClient.upsert_customer(zammad_customer)
     ZammadApiClient.create_ticket(customer_id: created_zammad_customer["id"], sender_role:, subject:, body:, tags:)
   end
 end

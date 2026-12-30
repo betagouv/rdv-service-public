@@ -11,8 +11,7 @@ dialog id="#{id}" class="fr-modal" aria-labelledby="#{id}-title"
             h1.fr-modal__title id="#{id}-title"
               span aria-hidden="true"
               | Confirmation
-            p
-              = body_message
+            = body_message
           .fr-modal__footer
             .fr-btns-group.fr-btns-group--right.fr-btns-group--inline-reverse.fr-btns-group--inline-lg.fr-btns-group--icon-left
               = link_to confirm_message, confirm_path, class: "fr-btn", **confirm_link_options

@@ -67,3 +67,16 @@
         = link_to("Voir mon agenda", admin_organisation_planning_agenda_path(current_agent.organisations.first), class: "fr-btn fr-btn--secondary")
       = form_tag agents_calendar_sync_caldav_sync_path, method: :delete do
         = submit_tag "Supprimer la configuration CalDAV", class: "fr-btn fr-btn--tertiary", data: { confirm: "Êtes-vous sûr de vouloir supprimer vos identifiants CalDAV ?" }
+
+- unless config.disconnect_in_progress?
+  .card.fr-mt-3w
+    .card-body
+      h5.card-title Mettre à jour le mot de passe
+      p
+        |> Si le mot de passe de votre agenda CalDAV a changé, saisissez le nouveau.
+        = external_link_to "Où trouver ce mot de passe ?", "https://aide.rdv-service-public.fr/fonctionnalites/synchronisation-agenda#synchronisation-avec-la-suite-numerique-caldav"
+      = form_tag update_password_agents_calendar_sync_caldav_sync_path, method: :patch do
+        .fr-input-group
+          label.fr-label for="caldav_password" Nouveau mot de passe de l’agenda CalDAV
+          input#caldav_password.fr-input[type="password" name="caldav_password" required]
+        = submit_tag "Mettre à jour le mot de passe", class: "fr-btn"

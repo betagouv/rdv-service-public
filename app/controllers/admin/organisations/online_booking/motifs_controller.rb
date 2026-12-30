@@ -25,7 +25,7 @@ class Admin::Organisations::OnlineBooking::MotifsController < AgentAuthControlle
   def edit_instructions; end
 
   def update_instructions
-    @motif.assign_attributes(params.require(:motif).permit(:restriction_for_rdv, :instruction_for_rdv))
+    @motif.assign_attributes(params.require(:motif).permit(:restriction_for_rdv, :instruction_for_rdv, :custom_cancel_warning_message))
 
     if @motif.save
       flash[:success] = "Les consignes pour les usagers ont été mises à jour."

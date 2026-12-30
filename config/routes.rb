@@ -166,6 +166,7 @@ Rails.application.routes.draw do
       resource :preferences, only: %i[show update]
       resource :calendar_sync, only: %i[show], controller: :calendar_sync do
         resource :caldav_sync, only: %i[show edit update destroy], controller: :caldav_sync do
+          patch :update_password
           post :calendar_selection
           patch :update_display
         end
@@ -415,6 +416,7 @@ Rails.application.routes.draw do
           get :link_to_organisation
           get :responsible_candidates
           patch :change_responsible
+          patch :detach_from_responsible
         end
         collection do
           get :search

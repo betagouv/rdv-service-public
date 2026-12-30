@@ -7,6 +7,6 @@ div
     = render "rdv_invitations/details", rdv_invitation: @rdv_invitation
 
   .btn-wrapper
-    = link_to "Prendre rendez-vous", rdv_invitations_url(@rdv_invitation.token), class:"btn btn-primary"
+    = link_to "Prendre rendez-vous", rdv_invitations_url(@rdv_invitation.token), class:"fr-btn"
 
   = t("mailers.common.farewell_html", domain_name: domain.name)

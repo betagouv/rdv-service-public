@@ -123,11 +123,16 @@ RSpec.describe "Migration depuis RDV Aide Numérique vers RDV Service Public", j
                        text: "Je suis Proconnecté automatiquement et redirigé vers RDV Aide Numérique, je clique sur Copier les données",
                        wait_for: "Ces données vont être copiées")
 
-    click_on "Copier les données"
+    # La copie est faite de façon synchrone dans la requête (appels d'API vers le serveur de test),
+    # ce qui peut prendre plus que le timeout par défaut de Capybara (2s) sur la CI.
+    # Playwright attend la fin de la navigation avant de rendre la main après le clic.
+    using_wait_time(30) do
+      click_on "Copier les données"
 
-    doc.add_screenshot(page,
-                       text: "La migration est réussie. Mes usagers sont maintenant disponibles sur RDV Service Public",
-                       wait_for: "Vos données ont été copiées dans RDV Service Public")
+      doc.add_screenshot(page,
+                         text: "La migration est réussie. Mes usagers sont maintenant disponibles sur RDV Service Public",
+                         wait_for: "Vos données ont été copiées dans RDV Service Public")
+    end
 
     created_organisation = Organisation.last
     expect(created_organisation.external_references.last.external_id).to eq organisation_rdv_aide_num.id.to_s

@@ -95,17 +95,41 @@ class Admin::UsersController < AgentAuthController
   def responsible_candidates
     term = params[:term].to_s.strip
     @candidates = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: @user.id)
-    @candidates = term.present? ? @candidates.search_by_text(term).limit(5) : User.none
+    # On ne propose pas les proches pour éviter les chaînes de responsabilité
+    @candidates = term.present? ? @candidates.responsible.search_by_text(term).limit(5) : User.none
     @term = term
   end
 
   def change_responsible
     new_responsible = policy_scope(User, policy_scope_class: Agent::UserPolicy::Scope).where.not(id: @user.id).find_by(id: params[:responsible_id])
+    had_no_responsible = @user.responsible?
 
     if new_responsible.nil?
       flash[:error] = "Vous n'avez pas accès à cet usager."
+    elsif had_no_responsible && @user.relatives.any?
+      flash[:error] = "#{@user.full_name} a des proches et ne peut donc pas être rattaché à un responsable."
+    elsif new_responsible.relative?
+      flash[:error] = "#{new_responsible.full_name} a déjà un responsable et ne peut donc pas être responsable."
     elsif @user.update(responsible: new_responsible)
-      flash[:success] = "Le responsable de #{@user.full_name} est maintenant #{new_responsible.full_name}."
+      flash[:success] = if had_no_responsible
+                          "#{@user.full_name} est maintenant rattaché à #{new_responsible.full_name}."
+                        else
+                          "Le responsable de #{@user.full_name} est maintenant #{new_responsible.full_name}."
+                        end
+    else
+      flash[:error] = @user.errors.full_messages.to_sentence
+    end
+    redirect_to admin_organisation_user_path(current_organisation, @user)
+  end
+
+  def detach_from_responsible
+    former_responsible = @user.responsible
+    contact_params = params.permit(:email, :phone_number)
+
+    if contact_params.values.all?(&:blank?)
+      flash[:error] = "Veuillez saisir une adresse e-mail ou un numéro de téléphone."
+    elsif @user.update(contact_params.to_h.merge(responsible: nil))
+      flash[:success] = "#{@user.full_name} n’est plus rattaché à #{former_responsible.full_name}."
     else
       flash[:error] = @user.errors.full_messages.to_sentence
     end

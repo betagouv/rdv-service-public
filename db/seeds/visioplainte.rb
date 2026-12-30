@@ -25,7 +25,6 @@ superviseur_gendarmerie = Agent.new(
   first_name: "Superviseur",
   last_name: "Fictif",
   email: SeedAccounts.yaml_config.dig(:agents, :superviseur_visioplainte, :email),
-  uid: SeedAccounts.yaml_config.dig(:agents, :superviseur_visioplainte, :email),
   password: ENV["DB_SEEDS_USERS_AND_AGENTS_PASSWORD"],
   display_saturdays: true,
   services: [service_gendarmerie],

@@ -81,6 +81,7 @@ RSpec.describe "API authentication" do
       subject
       expect(response.status).to eq(200)
       expect(parsed_response_body["data"]["email"]).to eq("agent.api@example.fr")
+      expect(parsed_response_body["data"]["uid"]).to eq("agent.api@example.fr")
     end
   end
 

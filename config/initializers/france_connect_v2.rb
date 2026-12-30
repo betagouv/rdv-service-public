@@ -1,5 +1,3 @@
-require_relative "sentry"
-
 Rails.configuration.x.france_connect_v2_unreachable_at_boot_time = false
 
 if ENV["FRANCECONNECT_V2_BASE_URL"].present?

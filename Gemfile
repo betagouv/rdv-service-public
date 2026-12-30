@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "3.4.13"
+ruby "4.1.0"
 
 # Full-stack web application framework.
 gem "rails", "8.1.4.1"
@@ -27,7 +27,8 @@ gem "sentry-ruby"
 # A gem that provides Rails integration for the Sentry error logger
 gem "sentry-rails"
 # Skylight is a smart profiler for Rails, Sinatra, and other Ruby apps.
-gem "skylight"
+# Chargé uniquement par les serveurs web, voir config/application.rb
+gem "skylight", require: false
 # Block & throttle abusive requests
 gem "rack-attack"
 # Dépendance interne pour anonymiser les records AR
@@ -144,7 +145,7 @@ gem "montrose"
 # Supplies TimeOfDay and Shift class
 gem "tod"
 # A ruby implementation of the iCalendar specification (RFC-5545).
-gem "icalendar", "~> 2.12"
+gem "icalendar", "2.14.0" # On fixe la version pour s'inciter à lire le changelog avant une MAJ
 # Easy recurrence expansion for iCalendar
 gem "icalendar-recurrence"
 # ice_cube est utilisée par icalendar-recurrence pour calculer les occurrences des événements externes (Caldav)
@@ -165,6 +166,9 @@ gem "lograge"
 
 # Utilisée pour les imports
 gem "csv"
+
+# Fixée pour ne pas utiliser la version vulnérable livrée avec Ruby
+gem "psych", ">= 5.5.4"
 
 # Pour tester les performances en review app, et parfois dans des workers one-off de production
 gem "benchmark-ips", require: false

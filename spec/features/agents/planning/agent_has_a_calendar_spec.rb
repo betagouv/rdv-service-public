@@ -203,7 +203,7 @@ RSpec.describe "Agent calendar displays rdvs and plages" do
       # Je ne sais pas comment faire cliquer la spec sur la colonne du lundi, elle clique au milieu de l'élément donc sur le mercredi.
       wednesday = Time.zone.now.beginning_of_week.to_date + 2
       page.driver.with_playwright_page do |pw|
-        slot = pw.locator('[data-time="08:30:00"]').first
+        slot = pw.locator('[data-time="08:30:00"]').last
         box = slot.bounding_box
         pw.mouse.click(box["x"] + (box["width"] / 2), box["y"] + (box["height"] / 2))
       end
@@ -215,7 +215,7 @@ RSpec.describe "Agent calendar displays rdvs and plages" do
       visit admin_organisation_planning_agenda_path(organisation, agent_id: agent.id)
       click_button "Jour"
       page.driver.with_playwright_page do |pw|
-        slot = pw.locator('[data-time="08:30:00"]').first
+        slot = pw.locator('[data-time="08:30:00"]').last
         box = slot.bounding_box
         pw.mouse.click(box["x"] + (box["width"] / 2), box["y"] + (box["height"] / 2))
       end
@@ -271,13 +271,13 @@ RSpec.describe "Agent calendar displays rdvs and plages" do
 
         # vue semaine
         expected_header = ["lun. 9", "mar. 10", "mer. 11", "jeu. 12", "ven. 13"]
-        actual_headers = find_all("[role='columnheader']").map(&:text)
+        actual_headers = find_all("[role='columnheader']").map { _1.text.lines.last.strip }
         expect(actual_headers).to eq(expected_header)
 
         # vue mois
         click_on("Mois")
         expected_header = %w[lundi mardi mercredi jeudi vendredi]
-        actual_headers = find_all("[role='columnheader']").map(&:text)
+        actual_headers = find_all("[role='columnheader']").map { _1.text.lines.last.strip }
         expect(actual_headers).to eq(expected_header)
       end
     end

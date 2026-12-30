@@ -36,7 +36,7 @@ Côté web, on est aussi intéressés par les erreurs 404 qui sont liées à des
 En revanche, les liens venant de l’extérieur qui mènent vers des 404 sont beaucoup moins intéressantes.
 Il peut s’agir de liens obsolètes qui ont été partagés par mail, ou qui sont dans les favoris de l’utilisateur.
 
-On a configuré [sentry](https://github.com/betagouv/rdv-service-public/blob/production/config/initializers/sentry.rb) pour ignorer les erreurs `ActiveRecord::RecordNotFound` de requêtes web venant de l’extérieur.
+On a configuré [sentry](https://github.com/betagouv/rdv-service-public/blob/production/config/initializers/00_sentry.rb) pour ignorer les erreurs `ActiveRecord::RecordNotFound` de requêtes web venant de l’extérieur.
 
 ## GoodJob
 

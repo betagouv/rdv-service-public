@@ -45,8 +45,8 @@ RSpec.describe PrescripteurRdvWizard do
 
       email_to_agent = ActionMailer::Base.deliveries.find { |email| email.to == [agent.email] }
 
-      expect(email_to_agent.html_part.to_s).not_to include("La participation de Pres CRIPTEUR au RDV collectif")
-      expect(email_to_agent.html_part.to_s).to include("La participation de Lea BOUBAKAR au RDV collectif")
+      expect(email_to_agent.html_part.body.to_s).not_to include("La participation de Pres CRIPTEUR au RDV collectif")
+      expect(email_to_agent.html_part.body.to_s).to include("La participation de Lea BOUBAKAR au RDV collectif")
     end
   end
 

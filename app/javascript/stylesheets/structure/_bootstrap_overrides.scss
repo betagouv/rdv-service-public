@@ -1,14 +1,9 @@
 // Ces règles sont temporaires, on les supprimera une fois qu’on aura complètement remplacé
 // Bootstrap par le DSFR.
 
-.btn:hover {
-  color: inherit;
-}
-
-a.btn[href],
 a.stretched-link[href] {
   background-image: none;
-  // pour éviter le soulignement des boutons et liens bootstrap
+  // pour éviter le soulignement des liens bootstrap
 }
 
 // ces règles sont nécessaires pour corriger certains défauts venant du bootstrap reset
