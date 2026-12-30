@@ -8,6 +8,25 @@
   text-align: left;
 }
 
+// fr-raw-list supprime aussi les espacements DSFR.
+// On les restaure pour conserver le rendu des anciennes listes Bootstrap.
+.rdv-list-spacing {
+  --xl-block: 0.5rem;
+  --li-bottom: 0.25rem;
+}
+
+.rdv-list-inline-item {
+  display: inline-block;
+
+  &:not(:last-child) {
+    margin-right: $list-inline-padding;
+  }
+}
+
+.rdv-text-monospace {
+  font-family: $font-family-monospace !important;
+}
+
 .rdv-justify-content-center {
   justify-content: center;
 }

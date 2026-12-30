@@ -10,7 +10,7 @@
   .col-md-6
     .card
       .card-body.d-flex.justify-content-between
-        ul.list-unstyled
+        ul.fr-raw-list.rdv-list-spacing
           li
             span> Nom:
             b= @sector.name
@@ -141,7 +141,7 @@
       #js-zones-map-small-legend
         .hovered-city-container
           #js-hovered-city>
-        ul.list-unstyled
+        ul.fr-raw-list.rdv-list-spacing
           li.mb-1[
             data-color=sector_zone_color(@sector)
             data-city-codes-json={colors: @sector.zones.pluck(:city_code)}.to_json

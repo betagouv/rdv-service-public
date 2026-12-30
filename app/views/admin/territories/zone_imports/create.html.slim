@@ -50,10 +50,10 @@
             - @res[:counts][:errors].each do |case_name, count|
               li
                 span>= count
-                span.text-monospace= case_name
+                span.rdv-text-monospace= case_name
           p
             | Détail ligne par ligne
-            ul.list-unstyled
+            ul.fr-raw-list.rdv-list-spacing
               - @res[:row_errors].each do |row_index, message|
                 li
                   b>= "l. #{row_index} :"

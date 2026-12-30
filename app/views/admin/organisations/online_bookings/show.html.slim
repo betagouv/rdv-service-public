@@ -67,7 +67,7 @@
       h3.fr-h4 Motifs ouverts à la réservation en ligne
       - if policy(@organisation, policy_class: Agent::OrganisationPolicy).edit?
         = link_to "Modifier", edit_admin_organisation_online_booking_path(@organisation), class: "fr-btn fr-btn--secondary"
-    ul.list-unstyled.my-1
+    ul.fr-raw-list.rdv-list-spacing.my-1
       - @open_motifs.each do |motif|
         li = render "motif_card", motif:
 
@@ -78,6 +78,6 @@
         h3.fr-h4 Motifs fermés à la réservation en ligne
         - if policy(@organisation, policy_class: Agent::OrganisationPolicy).edit?
           = link_to "Modifier", edit_admin_organisation_online_booking_path(@organisation), class: "fr-btn fr-btn--secondary"
-      ul.list-unstyled.my-1
+      ul.fr-raw-list.rdv-list-spacing.my-1
         - @closed_motifs.each do |motif|
           li = render "motif_card", motif:

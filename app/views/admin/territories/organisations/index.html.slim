@@ -40,6 +40,6 @@
           p Ces organisations sont fermées et ne peuvent plus assurer de nouveaux rendez-vous.
           p Vous pouvez les rouvrir si nécessaire.
 
-          ul.list-unstyled
+          ul.fr-raw-list.rdv-list-spacing
             - @closed_organisations.each do |organisation|
               li= link_to organisation.name, confirm_reopen_admin_territory_organisation_path(current_territory, organisation.id)

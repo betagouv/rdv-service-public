@@ -26,7 +26,7 @@
               td= link_to sector.name, admin_territory_sector_path(current_territory, sector)
               td= human_id(sector)
               td
-                ul.list-unstyled
+                ul.fr-raw-list.rdv-list-spacing
                   - if sector.zones.cities.any?
                     li
                       = sector.zones.cities.count

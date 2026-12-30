@@ -4,7 +4,7 @@
   / est supérieur 0 mais qu’on ne retrouve aucun RDV effectivement à renseigner
   - organisation_id = organisation&.id || current_agent.rdvs.a_renseigner.first&.organisation_id
   - if organisation_id
-    li.list-inline-item.fr-mr-2w
+    li.rdv-list-inline-item.fr-mr-2w
       = link_to a_renseigner_admin_organisation_rdvs_path(organisation_id), class: "fr-btn fr-btn--tertiary-no-outline fr-btn--sm link-dsfr" do
         span.fr-icon--sm.fr-mr-1v.fr-icon-warning-fill[aria-hidden="true"]
         = "#{current_agent.unknown_past_rdv_count} RDV à renseigner"

@@ -5,7 +5,7 @@ div
     |> proche de
     = user_to_link(user.responsible)
 div
-  ul.list-unstyled
+  ul.fr-raw-list.rdv-list-spacing
     li= object_attribute_tag(user, :birth_date, birth_date_and_age(user))
     li= object_attribute_tag(user, :phone_number, clickable_user_phone_number(user))
     li= object_attribute_tag(user, :address)

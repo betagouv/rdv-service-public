@@ -26,7 +26,7 @@ ruby:
 
         - else
           h2.card-title.mb-3 Informations de votre proche
-          ul.list-unstyled
+          ul.fr-raw-list.rdv-list-spacing
             li= object_attribute_tag(@user, :first_name)
             li= object_attribute_tag(@user, :last_name)
             - if current_organisation.motifs.requires_ants_predemande_number.any?
@@ -51,7 +51,7 @@ ruby:
       .card
         .card-header(id="agents-referents") Agents référents
         .card-body
-          ul.list-unstyled.mb-2
+          ul.fr-raw-list.rdv-list-spacing.mb-2
             - @referent_agents.each do |referent_agent|
               li.mb-2 = referent_agent.full_name_and_service
             - if @referent_agents.empty?
@@ -99,7 +99,7 @@ ruby:
       .card
         .card-header Agents référents du responsable
         .card-body
-          ul.list-unstyled.mb-2
+          ul.fr-raw-list.rdv-list-spacing.mb-2
             - policy_scope(@user.responsible.referent_agents.includes([:services]), policy_scope_class: Agent::AgentPolicy::Scope).each do |agent|
               li.mb-2
               | #{agent.full_name_and_service}
@@ -134,7 +134,7 @@ ruby:
       .card
         .card-header Proches
         .card-body
-          ul.list-unstyled.mb-2
+          ul.fr-raw-list.rdv-list-spacing.mb-2
             - if @user.relatives.merge(current_organisation.users).empty?
               li
                 i.fr-text-mention--grey Aucun proche
