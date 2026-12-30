@@ -12,7 +12,7 @@ class RestrictedAuthSessionState
     state = new(session)
     return unless state.authenticated?
 
-    session[:restricted_auth][:rdv_id] = rdv_id
+    session[:restricted_auth] = session[:restricted_auth].symbolize_keys.merge(rdv_id:)
   end
 
   def self.clean_session!(session)
@@ -25,7 +25,7 @@ class RestrictedAuthSessionState
   end
 
   def user_name_verification_successful!
-    @session[:restricted_auth] = @session[:restricted_auth].merge(expires_at: 10.minutes.from_now, authenticated: true)
+    @session[:restricted_auth] = @session[:restricted_auth].symbolize_keys.merge(expires_at: 10.minutes.from_now, authenticated: true)
   end
 
   def authenticated?
