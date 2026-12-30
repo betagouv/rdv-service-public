@@ -1,7 +1,7 @@
 class Agents::CaldavSyncController < AgentAuthController
   layout "application_agent_config"
   before_action { @active_agent_preferences_menu_item = :synchronisation }
-  before_action :set_editable_caldav_config, only: %i[edit update_display]
+  before_action :set_editable_caldav_config, only: %i[edit update_display update_password]
 
   def show
     skip_authorization
@@ -49,9 +49,7 @@ class Agents::CaldavSyncController < AgentAuthController
     error = caldav_config_error
     if error.nil?
       flash[:success] = "La synchronisation avec votre agenda CalDAV #{caldav_config.caldav_username} est activée."
-      caldav_config.save!
-      Caldav::ImportAbsencesFromCaldavJob.perform_later(current_agent)
-      Caldav::MassExportEventToCaldavJob.perform_later(current_agent)
+      save_and_start_sync!
     else
       flash[:alert] = error
     end
@@ -72,6 +70,22 @@ class Agents::CaldavSyncController < AgentAuthController
     redirect_to agents_calendar_sync_caldav_sync_path
   end
 
+  # Le nouveau mot de passe n’est enregistré que s’il permet d’accéder au calendrier.
+  def update_password
+    skip_authorization
+    @caldav_config.caldav_password = params.expect(:caldav_password)
+    error = caldav_config_error
+
+    if error.nil?
+      flash[:success] = "Votre mot de passe CalDAV a été mis à jour."
+      save_and_start_sync!
+    else
+      flash[:alert] = error
+    end
+
+    redirect_to agents_calendar_sync_caldav_sync_path
+  end
+
   def destroy
     skip_authorization
     Caldav::MassDestroyEventsAndAbsencesJob.perform_later(current_agent)
@@ -79,6 +93,13 @@ class Agents::CaldavSyncController < AgentAuthController
   end
 
   private
+
+  def save_and_start_sync!
+    caldav_config.save!
+    Caldav::ImportAbsencesFromCaldavJob.perform_later(current_agent.id)
+    # Rattrape aussi les RDV qui n’ont pas pu être exportés avec l’ancien mot de passe
+    Caldav::MassExportEventToCaldavJob.perform_later(current_agent)
+  end
 
   def permitted_params
     params.permit(:caldav_agenda_url, :caldav_username, :caldav_password, :caldav_include_sensitive_data, :caldav_calendar_name, :caldav_calendar_color)
@@ -97,7 +118,7 @@ class Agents::CaldavSyncController < AgentAuthController
   # Retourne nil si tout est OK, ou un message d’erreur décrivant l’étape qui a échoué.
   def caldav_config_error
     client = caldav_config.caldav_client
-    agenda_url = params[:caldav_agenda_url]
+    agenda_url = caldav_config.caldav_agenda_url
 
     begin
       client.principal_url

@@ -50,6 +50,9 @@
       div.alignright
         - if for_role == :prescripteur
           | Le lien de visioconférence sera communiqué à l’usager.
+        - elsif for_role == :user
+          .btn-wrapper style="margin: 16px 0 8px;"
+            = link_to("Rejoindre la visioconférence", local_assigns[:visio_url] || rdv.visio_url, class: "fr-btn")
         - else
           = link_to("rejoindre la visioconférence", local_assigns[:visio_url] || rdv.visio_url)
   - else
@@ -58,7 +61,7 @@
       span.float-right
         = rdv.full_address
       .clear
-  - if rdv.motif.instruction_for_rdv.present? && for_role.in?(%i[user prescripteur])
-    .div.row-result.no-border
-      span.title Informations supplémentaires&nbsp;:
-      = auto_link_text(rdv.motif.instruction_for_rdv)
+- if rdv.motif.instruction_for_rdv.present? && for_role.in?(%i[user prescripteur])
+  .mail-callout
+    h3 À lire avant votre rendez-vous
+    = auto_link_text(rdv.motif.instruction_for_rdv)

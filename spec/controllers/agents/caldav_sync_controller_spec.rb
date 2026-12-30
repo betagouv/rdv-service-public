@@ -148,6 +148,36 @@ RSpec.describe Agents::CaldavSyncController, type: :controller do
     end
   end
 
+  describe "#update_password" do
+    let(:agent) { create(:agent, :with_caldav_config) }
+
+    def update_password
+      patch :update_password, params: { caldav_password: "nouveau_mot_de_passe" }
+      agent.caldav_config.reload
+    end
+
+    it "enregistre le mot de passe et relance la synchro quand il fonctionne" do
+      expect { update_password }
+        .to have_enqueued_job(Caldav::ImportAbsencesFromCaldavJob).with(agent.id)
+        .and have_enqueued_job(Caldav::MassExportEventToCaldavJob).with(agent)
+
+      expect(agent.caldav_config.caldav_password).to eq("nouveau_mot_de_passe")
+    end
+
+    it "ne change rien quand il est refusé" do
+      allow(caldav_client).to receive(:principal_url).and_raise(StandardError.new("401 Unauthorized"))
+      update_password
+
+      expect(agent.caldav_config.caldav_password).to eq("mot_de_passe_factice")
+      expect(flash[:alert]).to include("L’authentification a échoué")
+    end
+
+    it "est proposé sur la page de configuration" do
+      get :show
+      expect(response.body).to include("Mettre à jour le mot de passe")
+    end
+  end
+
   describe "#destroy" do
     let(:agent) { create(:agent, :with_caldav_config) }
 
