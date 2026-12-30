@@ -32,6 +32,8 @@ RSpec.describe "Agent can update a proche" do
     let!(:new_responsible) { create(:user, first_name: "Nadia", last_name: "NOUVELLE", organisations: [organisation]) }
     let!(:other_organisation_user) { create(:user, first_name: "Nadine", last_name: "NOUVELLE-AILLEURS") }
 
+    let!(:other_proche) { create(:user, :relative, responsible: responsable, first_name: "Noa", last_name: "NOUVELLE", organisations: [organisation]) }
+
     before { visit admin_organisation_user_path(organisation, proche) }
 
     it "permet de choisir un autre usager de l’organisation comme responsable" do
@@ -43,6 +45,7 @@ RSpec.describe "Agent can update a proche" do
         expect(page).to have_content("NOUVELLE Nadia")
         expect(page).to have_button("Changer le responsable")
         expect(page).to have_no_content("Nadine")
+        expect(page).to have_no_content("Noa")
         choose "NOUVELLE Nadia", allow_label_click: true
         click_button "Changer le responsable"
       end
@@ -91,6 +94,39 @@ RSpec.describe "Agent can update a proche" do
       expect(page).to have_content("Mimi LEGENDE n’est plus rattaché à Fiona LEGENDE")
       expect(proche.reload.responsible).to be_nil
       expect(proche.email).to eq("mimi.corrige@example.com")
+    end
+  end
+
+  describe "rattacher à un responsable" do
+    let!(:usager) { create(:user, first_name: "Sacha", last_name: "SEUL", email: "sacha@example.com", organisations: [organisation]) }
+
+    it "rattache un usager sans responsable à un autre usager", js: true do
+      create(:user, first_name: "Nadine", last_name: "LEGENDE-AILLEURS")
+      visit admin_organisation_user_path(organisation, usager)
+
+      click_button "Rattacher à un responsable"
+      within("#attach-responsible-modal") do
+        expect(page).to have_content("non plus à ses propres coordonnées")
+        fill_in "Rechercher un usager par nom, e-mail ou téléphone", with: "legende"
+        click_button "Rechercher"
+        expect(page).to have_content("LEGENDE Fiona")
+        expect(page).to have_content("E-mail : jean@legende.com")
+        expect(page).to have_no_content("Mimi")
+        expect(page).to have_no_content("Nadine")
+        choose "LEGENDE Fiona", allow_label_click: true
+        click_button "Rattacher à ce responsable"
+      end
+
+      expect(page).to have_content("Sacha SEUL est maintenant rattaché à Fiona LEGENDE")
+      expect(usager.reload.responsible).to eq(responsable)
+      expect(usager.email).to eq("sacha@example.com")
+    end
+
+    it "n’est pas proposé pour un usager qui a des proches" do
+      visit admin_organisation_user_path(organisation, responsable)
+
+      expect(find("#spec-attach-responsible-card")).to have_content("a des proches et ne peut donc pas être rattaché")
+      expect(page).to have_no_button("Rattacher à un responsable")
     end
   end
 end

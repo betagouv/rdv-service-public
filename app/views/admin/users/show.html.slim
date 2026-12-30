@@ -76,14 +76,7 @@ ruby:
               button.fr-btn.fr-btn--tertiary.fr-ml-1w type="button" data-fr-opened="false" aria-controls="detach-responsible-modal" Détacher ce responsable
 
       - if policy(@user, policy_class: Agent::UserPolicy).change_responsible?
-        - change_form = capture do
-          = form_with url: responsible_candidates_admin_organisation_user_path(current_organisation, @user), method: :get, data: { turbo: true, turbo_frame: "responsible-candidates" } do |f|
-            = f.label :term, "Rechercher un usager par nom, e-mail ou téléphone", class: "fr-label"
-            .fr-search-bar role="search"
-              = f.search_field :term, class: "fr-input", autocomplete: "off", placeholder: "Rechercher"
-              = button_tag "Rechercher", type: :submit, class: "fr-btn fr-btn--secondary", title: "Rechercher"
-          = turbo_frame_tag "responsible-candidates"
-        = render "common/modal", id: "change-responsible-modal", title: "Changer le responsable", body: change_form, footer: false
+        = render "common/modal", id: "change-responsible-modal", title: "Changer le responsable", body: render("responsible_search_form"), footer: false
 
         - detach_form = capture do
           = form_with url: detach_from_responsible_admin_organisation_user_path(current_organisation, @user), method: :patch do |f|
@@ -113,6 +106,29 @@ ruby:
             - if @user.responsible.referent_agents.empty?
               li.mb-2
                 i.fr-text-mention--grey Aucun référent
+
+    - if @user.responsible? && policy(@user, policy_class: Agent::UserPolicy).change_responsible?
+      .card#spec-attach-responsible-card
+        .card-header Usager responsable
+        .card-body
+          - if @user.relatives.any?
+            i.fr-text-mention--grey #{@user.full_name} a des proches et ne peut donc pas être rattaché à un responsable.
+          - else
+            p
+              i.fr-text-mention--grey Aucun responsable
+            .text-right
+              button.fr-btn.fr-btn--secondary.fr-icon-links-line.fr-btn--icon-left type="button" data-fr-opened="false" aria-controls="attach-responsible-modal" Rattacher à un responsable
+
+      - if @user.relatives.empty?
+        - attach_form = capture do
+          span.rdv-display-block.fr-mb-2w
+            | Les notifications pour les rendez-vous de #{@user.full_name} seront envoyées à son / sa responsable
+            - own_contacts = [@user.phone_number, @user.email].compact_blank.join(", ")
+            - if own_contacts.present?
+              |  et non plus à ses propres coordonnées (#{own_contacts}), qui restent enregistrées
+            | .
+          = render "responsible_search_form"
+        = render "common/modal", id: "attach-responsible-modal", title: "Rattacher à un responsable", body: attach_form, footer: false
 
     - if @user.responsible?
       .card
