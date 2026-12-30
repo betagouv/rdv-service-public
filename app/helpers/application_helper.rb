@@ -1,19 +1,4 @@
 module ApplicationHelper
-  def alert_class_for(alert)
-    case alert
-    when :success
-      "alert-success"
-    when :alert
-      "alert-warning"
-    when :error
-      "alert-danger"
-    when :notice
-      "alert-info"
-    else
-      alert.to_s
-    end
-  end
-
   def alert_dsfr_type_for(alert)
     {
       success: :success,
