@@ -17,6 +17,10 @@ module Caldav
       Redis.with_connection { _1.set("latest_caldav_import:#{agent_id}", Time.zone.now, ex: 1.minute) }
     end
 
+    def self.clear_latest_run_timestamp(agent_id:)
+      Redis.with_connection { _1.del("latest_caldav_import:#{agent_id}") }
+    end
+
     def self.synced_during_last_minute?(agent_id:)
       Redis.with_connection { _1.get("latest_caldav_import:#{agent_id}") }&.to_time&.after?(1.minute.ago)
     end

@@ -30,6 +30,8 @@ module CaldavConfig::UnauthorizedConcern
       next if caldav_password != rejected_password
 
       update!(remote_access_status: "unauthorized")
+      # Pour que l’import lancé à la réparation ne soit pas ignoré si une synchro a réussi il y a moins d’une minute
+      Caldav::ImportAbsencesFromCaldavJob.clear_latest_run_timestamp(agent_id:)
       Agents::CaldavSyncMailer.with(agent:).password_rejected.deliver_later
     end
   end

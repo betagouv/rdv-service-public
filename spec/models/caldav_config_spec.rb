@@ -29,6 +29,16 @@ RSpec.describe CaldavConfig do
       expect(caldav_config.reload).to be_broken
     end
 
+    it "permet de relancer un import dès la réparation, même après une synchro très récente" do
+      Caldav::ImportAbsencesFromCaldavJob.store_latest_run_timestamp(agent_id: caldav_config.agent_id)
+
+      caldav_config.flag_as_unauthorized!
+      caldav_config.update!(remote_access_status: "ok")
+
+      expect { Caldav::ImportAbsencesFromCaldavJob.perform_later(caldav_config.agent_id) }
+        .to have_enqueued_job(Caldav::ImportAbsencesFromCaldavJob)
+    end
+
     it "ne prévient l’agent qu’une fois quand plusieurs jobs échouent" do
       other_job_config = described_class.find(caldav_config.id)
 
