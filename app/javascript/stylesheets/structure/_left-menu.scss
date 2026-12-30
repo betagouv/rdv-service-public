@@ -69,29 +69,6 @@ $agent-navbar-height: calc(0.2rem + #{$logo-dsfr-max-height});
 
   .current-organisation {
     font-weight: 500;
-
-    // Ce contrôle ouvre la modale de changement d'organisation : c'est un <button> (pas de
-    // navigation, pas de href) mais on veut qu'il ait le même rendu visuel qu'un lien fr-link.
-    // Le soulignement (et son épaississement au survol, icône comprise) est généré par le DSFR
-    // via un dégradé en arrière-plan appliqué au sélecteur [href], qui ne cible que les <a>.
-    // On réplique cette mécanique pour notre <button>, qui n'a pas d'attribut href.
-    button.fr-link {
-      background-image: var(--underline-img), var(--underline-img);
-      background-position:
-        var(--underline-x) 100%,
-        var(--underline-x) calc(100% - var(--underline-thickness));
-      background-repeat: no-repeat, no-repeat;
-      background-size:
-        var(--underline-hover-width) calc(var(--underline-thickness) * 2),
-        var(--underline-idle-width) var(--underline-thickness);
-      transition: background-size 0s;
-
-      &:hover {
-        color: $link-hover-color;
-        background-color: transparent;
-        --underline-hover-width: var(--underline-max-width);
-      }
-    }
   }
 
   a:not(.fr-btn):not(.fr-sidemenu__link):not(.fr-link) {
