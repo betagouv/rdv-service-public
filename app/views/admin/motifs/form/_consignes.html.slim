@@ -7,31 +7,18 @@ fieldset.fr-fieldset
             label: "Instructions à accepter avant la prise du RDV",
             placeholder: "Laissez vide si vous ne souhaitez pas donner d’instruction.",
             rows: 5,
-            hint: safe_join([ \
-              "Ce message s'affiche dans le parcours de prise de rendez-vous sous forme d’une modale à accepter par les usagers et participants. ",
-              tag.button("Voir un aperçu de la modale", type: "button", class: "fr-link fr-link--xs", aria: { controls: "restriction-for-rdv-example-modal" }, data: { fr_opened: "false" }),
-            ])
+            hint: motif_consigne_hint(:restriction_for_rdv)
   .fr-fieldset__element.fr-mt-2w
     = f.dsfr_text_area :instruction_for_rdv,
             label: sanitize("Instructions affichées après la prise du RDV"),
             placeholder: "Laissez vide si vous ne souhaitez pas donner d’instruction.",
             rows: 5,
-            hint: safe_join([ \
-              "Ce message s'affiche dans les e-mails de confirmation, de modification et de rappel, ainsi que sur la page du rendez-vous. ",
-              tag.button("Voir un aperçu de l’e-mail", type: "button", class: "fr-link fr-link--xs", aria: { controls: "instruction-for-rdv-example-modal" }, data: { fr_opened: "false" }),
-            ])
+            hint: motif_consigne_hint(:instruction_for_rdv)
   .fr-fieldset__element.fr-mt-2w
     = f.dsfr_text_area :custom_cancel_warning_message,
             label: sanitize("Message d’avertissement en cas d’annulation"),
             placeholder: "Laissez vide si vous ne souhaitez pas afficher de message d’avertissement.",
             rows: 5,
-            hint: safe_join([ \
-              "Ce message s'affiche sous forme d’une modale de confirmation lorsque l’usager demande à annuler son rendez-vous. ",
-              tag.button("Voir un aperçu de la modale", type: "button", class: "fr-link fr-link--xs", aria: { controls: "cancel-rdv-example-modal" }, data: { fr_opened: "false" }),
-            ])
+            hint: motif_consigne_hint(:custom_cancel_warning_message)
 
-= render "common/restriction_for_rdv_modal", id: "restriction-for-rdv-example-modal", restriction_for_rdv: "Voici un texte d’exemple d’instructions à accepter avant la prise de rendez-vous du côté de l’usager."
-
-= render "admin/motifs/form/instruction_for_rdv_preview", id: "instruction-for-rdv-example-modal"
-
-= render "common/cancel_rdv_modal", id: "cancel-rdv-example-modal", cancellation_warning: "Voici un exemple de message d’avertissement qui s’affiche lorsque l’usager souhaite annuler son rendez-vous."
+= render "admin/motifs/form/consignes_previews"

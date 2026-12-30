@@ -256,6 +256,17 @@ RSpec.describe "territory admin can manage motifs", type: :feature do
       end
     end
 
+    it "permet d'ouvrir un aperçu de chaque consigne", js: true do
+      motif = create(:motif, organisation: organisation_a)
+      visit batch_edit_admin_territory_motifs_path(territory_id: territory.id, motif_ids: [motif.id])
+
+      %w[restriction-for-rdv-example-modal instruction-for-rdv-example-modal cancel-rdv-example-modal].each do |modal_id|
+        find("button[aria-controls='#{modal_id}'][data-fr-opened]").click
+        within("##{modal_id}") { find(".fr-modal__footer button.fr-btn--secondary").click }
+        expect(page).to have_no_css("##{modal_id}")
+      end
+    end
+
     describe "updating restriction_for_rdv" do
       let!(:motif_a) { create(:motif, organisation: organisation_a, restriction_for_rdv: "toto") }
       let!(:motif_b) { create(:motif, organisation: organisation_b, restriction_for_rdv: "tata") }

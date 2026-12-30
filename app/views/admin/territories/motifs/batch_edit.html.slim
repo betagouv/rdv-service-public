@@ -90,6 +90,7 @@ h1 Modification en masse de #{@motifs.size} motifs
       .form-group
         - unique_values = @motifs.map(&instruction_attr_name).tally
         = f.label t("activerecord.attributes.motif.#{instruction_attr_name}"), for: instruction_attr_name, class: "text-bold"
+        span.fr-hint-text.fr-mb-1w = motif_consigne_hint(instruction_attr_name)
         - if unique_values.size > 1
           p.mb-1 Ces motifs ont des textes différents :
           ul.mt-0
@@ -103,11 +104,11 @@ h1 Modification en masse de #{@motifs.size} motifs
         - else
           small.form-text.fr-text-mention--grey.mb-2 Ces #{@motifs.size} motifs ont le même texte
         = f.text_area instruction_attr_name, value: (unique_values.size > 1 ? nil : unique_values.keys.first), class: "form-control"
-        .mt-1
-          = link_to "Voir un exemple", image_path("motif_form/#{instruction_attr_name}.png"), target: "_blank", class: "fr-link"
 
       .float-right
         = f.submit "Appliquer à ces #{@motifs.size} motifs", class: "fr-btn"
+
+= render "admin/motifs/form/consignes_previews"
 
 .rdv-text-align-center
     = link_to("Retour", admin_territory_motifs_path, class: "fr-btn fr-btn--secondary fr-mb-3w")
