@@ -13,6 +13,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
     it "ne fait rien" do
       expect(caldav_events).not_to receive(:create)
       described_class.perform_now(agents_rdv.id, -1)
+      expect(described_class).not_to have_been_enqueued # une erreur programmerait un nouvel essai
     end
   end
 
@@ -22,6 +23,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
     it "ne fait rien" do
       expect(caldav_client).not_to receive(:events)
       described_class.perform_now(agents_rdv.id, agent.id)
+      expect(described_class).not_to have_been_enqueued
     end
   end
 
