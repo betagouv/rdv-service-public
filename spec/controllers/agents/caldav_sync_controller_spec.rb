@@ -172,6 +172,35 @@ RSpec.describe Agents::CaldavSyncController, type: :controller do
       expect(flash[:alert]).to include("L’authentification a échoué")
     end
 
+    context "quand la config est cassée" do
+      before { agent.caldav_config.update!(remote_access_status: "unauthorized") }
+
+      it "la répare quand le nouveau mot de passe fonctionne" do
+        expect { update_password }.to have_enqueued_job(Caldav::ImportAbsencesFromCaldavJob).with(agent.id)
+
+        expect(agent.caldav_config.remote_access_status).to eq("ok")
+      end
+
+      it "la laisse cassée quand le nouveau mot de passe est refusé" do
+        allow(caldav_client).to receive(:principal_url).and_raise(StandardError.new("401 Unauthorized"))
+        update_password
+
+        expect(agent.caldav_config.remote_access_status).to eq("unauthorized")
+      end
+
+      it "la répare aussi quand l’agent reconfigure la synchro" do
+        put :update, params: caldav_params
+
+        expect(agent.caldav_config.reload.remote_access_status).to eq("ok")
+      end
+
+      it "affiche la synchronisation comme interrompue" do
+        get :show
+
+        expect(response.body).to include("Synchronisation interrompue")
+      end
+    end
+
     it "est proposé sur la page de configuration" do
       get :show
       expect(response.body).to include("Mettre à jour le mot de passe")

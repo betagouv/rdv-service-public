@@ -8,6 +8,9 @@ module Caldav
       perform_limit: 1
     )
 
+    before_enqueue { |job| throw :abort if CaldavConfig.find_by(agent_id: job.arguments.second)&.broken? }
+    before_perform { |job| throw :abort if CaldavConfig.find_by(agent_id: job.arguments.second)&.broken? }
+
     def perform(agents_rdv_id, agent_id, caldav_event_url: nil)
       @agents_rdv_id = agents_rdv_id
       @agent_id = agent_id
@@ -24,6 +27,10 @@ module Caldav
       elsif caldav_event_url
         delete_event(caldav_event_url)
       end
+    rescue Calendav::RequestError => e
+      raise unless CaldavConfig.unauthorized_error?(e)
+
+      caldav_config.flag_as_unauthorized!
     end
 
     private

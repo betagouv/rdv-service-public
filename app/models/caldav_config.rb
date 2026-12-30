@@ -1,4 +1,6 @@
 class CaldavConfig < ApplicationRecord
+  include UnauthorizedConcern
+
   has_paper_trail
 
   encrypts :caldav_password, deterministic: true
@@ -31,7 +33,7 @@ class CaldavConfig < ApplicationRecord
     sync_executions.successful.order(:ended_at).last
   end
 
-  def broken?
+  def no_recent_successful_sync?
     latest_successful_execution && latest_successful_execution.ended_at < 6.hours.ago
   end
 

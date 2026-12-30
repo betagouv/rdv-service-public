@@ -8,6 +8,8 @@ module Caldav
       total_limit: 1
     )
 
+    before_enqueue { |job| throw :abort if CaldavConfig.find_by(agent_id: job.arguments.first)&.broken? }
+    before_perform { |job| throw :abort if CaldavConfig.find_by(agent_id: job.arguments.first)&.broken? }
     before_enqueue { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
     before_perform { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
 
@@ -45,7 +47,9 @@ module Caldav
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
-      raise
+      raise unless CaldavConfig.unauthorized_error?(e)
+
+      caldav_config.flag_as_unauthorized!
     end
 
     private
