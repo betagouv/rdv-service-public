@@ -3,7 +3,7 @@ class SectorAttributionForm {
     this.formElt = document.querySelector('.js-sector-attribution-form')
     if (!this.formElt) return
 
-    this.spinnerOverlayElt = document.querySelector(".js-spinner-overlay")
+    this.loadingOverlayElt = document.querySelector(".js-loading-overlay")
     this.$organisationSelect = $(this.formElt).find('select[name="sector_attribution[organisation_id]"]')
 
     this.formElt.
@@ -23,7 +23,7 @@ class SectorAttributionForm {
   changeGetParamAndRefresh = (name, value) => {
     const urlSearchParams = new URLSearchParams(window.location.search)
     urlSearchParams.set(name, value)
-    this.displaySpinner()
+    this.displayLoading()
     window.location = `${window.location.pathname}?${urlSearchParams}`
   }
 
@@ -32,7 +32,7 @@ class SectorAttributionForm {
       querySelector('input[name="sector_attribution[level]"]:checked').
       value
 
-  displaySpinner = () => this.spinnerOverlayElt.classList.remove("d-none")
+  displayLoading = () => this.loadingOverlayElt.classList.remove("fr-hidden")
 }
 
 export { SectorAttributionForm };

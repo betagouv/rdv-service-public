@@ -3,8 +3,8 @@
 .row.justify-content-center
   .col-md-8
     .card[style="position: relative;"]
-      .card-overlay-spinner.js-spinner-overlay.d-none
-        .spinner.spinner-border
+      .card-overlay-loading.js-loading-overlay.fr-hidden[role="status" aria-live="polite"]
+        .fr-background-alt--grey.fr-p-2w.fr-text--bold Chargement…
       .card-body
         = render "model_errors", model: @zone
         = render "form", zone: @zone, sector: @sector
