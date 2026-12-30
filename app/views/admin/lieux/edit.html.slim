@@ -3,8 +3,8 @@
 
 = render "admin/lieux/fil_ariane", current_page_title: content_for(:title)
 
-.fr-grid-row.justify-content-center
-  .fr-col-md-12.fr-col-lg-8
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     .card.card-body
       = form_for [:admin, @lieu.organisation, @lieu], builder: Dsfr::FormBuilder, display_required_tags: false do |f|
         = render "model_errors", model: @lieu, f: f
@@ -14,8 +14,8 @@
           = link_to t("helpers.cancel"), admin_organisation_lieux_path(@lieu.organisation), class: "fr-btn fr-btn--tertiary-no-outline fr-mr-1w"
           = f.submit "Enregistrer", class: "fr-btn"
 
-.fr-grid-row.justify-content-center
-  .fr-col-md-12.fr-col-lg-8
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     .card.card-body
       - if @lieu.enabled?
         h2.fr-h6 Ce lieu est ouvert aux nouveaux rendez-vous
@@ -31,8 +31,8 @@
         = link_to "Réouvrir ce lieu", reopen_admin_organisation_lieu_path(current_organisation, @lieu), method: :post, class: "fr-btn fr-btn--secondary"
 
 - if @lieu.disabled?
-  .fr-grid-row.justify-content-center
-    .fr-col-md-12.fr-col-lg-8
+  .fr-grid-row
+    .fr-col-12.fr-col-lg-8
       .card.card-body
         - lieu_is_referenced = @lieu.plage_ouvertures.any? || @lieu.rdvs.any?
         - if lieu_is_referenced
@@ -47,6 +47,6 @@
           p Vous pouvez supprimer ce lieu
           = link_to t("helpers.delete"), admin_organisation_lieu_path(@lieu.organisation, @lieu), method: :delete, class: "fr-btn fr-btn--tertiary", data: { confirm: "Confirmez-vous la suppression de ce lieu ?" }
 
-.fr-grid-row.justify-content-center
-  .fr-col-md-12.fr-col-lg-8
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     = render "admin/versions/resource_versions_row", resource_policy: @lieu_policy, resource: @lieu

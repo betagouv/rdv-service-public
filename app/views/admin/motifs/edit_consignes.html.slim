@@ -10,8 +10,8 @@
     = form_for @motif, url: update_consignes_admin_organisation_motif_path, builder: Dsfr::FormBuilder, html: { "data-controller": "motif-form" } do |f|
       = render "model_errors", model: @motif, f: f
 
-      .fr-grid-row.justify-content-center
-        .fr-col-md-12.fr-col-lg-8
+      .fr-grid-row
+        .fr-col-12.fr-col-lg-8
           .card
             .card-body
               = render "admin/motifs/form/consignes", f: f, motif: @motif, rdvi_mode: current_organisation.rdv_insertion?

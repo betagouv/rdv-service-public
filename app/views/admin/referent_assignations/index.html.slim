@@ -3,8 +3,8 @@
 - content_for :fil_ariane do
     = render "common/fil_ariane", titles_and_paths: [["Usagers", admin_organisation_users_path(current_organisation)], [@user.full_name, admin_organisation_user_path(current_organisation, @user)]], current_page_title: yield(:title)
 
-.fr-grid-row.justify-content-center
-  .fr-col-lg-10
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     - if @referents.any?
       .card.card-body
           table.table
@@ -17,8 +17,8 @@
               - @referents.order(:last_name).each do |agent|
                 = render partial: "admin/referent_assignations/referent_assignation_row", locals: { agent: agent, action: :remove }
 
-.fr-grid-row.justify-content-center
-  .fr-col-lg-10
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     .card.card-body
       .d-flex.justify-content-between
         h2.fr-h4 Agents de l'organisation

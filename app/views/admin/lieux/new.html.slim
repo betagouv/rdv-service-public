@@ -3,8 +3,8 @@
 
 = render "admin/lieux/fil_ariane", current_page_title: content_for(:title)
 
-.row.justify-content-center
-  .col-md-12.col-lg-8
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     .card
       .card-body
         = form_for [:admin, @lieu.organisation, @lieu], builder: Dsfr::FormBuilder, display_required_tags: false do |f|

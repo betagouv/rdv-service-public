@@ -3,8 +3,8 @@
 - content_for :title do
   | Modifier les informations de contact
 
-.fr-grid-row.justify-content-center
-  .fr-col-12.fr-col-md-10.fr-col-lg-8.fr-col-xl-6
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     .card
       .card-body
         = simple_form_for [:admin, @organisation]  do |f|

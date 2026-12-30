@@ -3,8 +3,8 @@
 - content_for :fil_ariane do
   = render "common/fil_ariane", titles_and_paths: [["RDV collectifs", admin_organisation_rdvs_collectifs_path(current_organisation)], [@rdv.motif_name, admin_organisation_rdv_path(current_organisation, @rdv)]], current_page_title: "Ajouter un participant"
 
-.row.justify-content-md-center
-  .col-md-12.col-lg-8
+.fr-grid-row
+  .fr-col-12.fr-col-lg-8
     = form_for(@rdv, url: admin_organisation_rdvs_collectif_path(current_organisation), method: :put, builder: Dsfr::FormBuilder) do |f|
       = hidden_field_tag :return_to_form_id, @return_to_form_id if @return_to_form_id
       .card
