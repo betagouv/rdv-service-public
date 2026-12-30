@@ -25,8 +25,7 @@ import {
   calendarTimeRange,
 } from './calendar/utils'
 
-import Bowser from "bowser";
-const browser = Bowser.getParser(window.navigator.userAgent);
+const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
 
 export class AgendaMonoAgent {
 
@@ -81,7 +80,7 @@ export class AgendaMonoAgent {
 
   getDefaultView = () => {
     let defaultView = "timeGridOneDay";
-    if (!browser.is("mobile")) {
+    if (!isMobile()) {
       let viewFromLocalStorage = localStorage.getItem("calendarDefaultView");
 
       defaultView = ['dayGridMonth', 'timeGridWeek', 'timeGridOneDay', 'listWeek'].includes(viewFromLocalStorage) ? viewFromLocalStorage : "timeGridWeek";
