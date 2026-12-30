@@ -14,7 +14,7 @@ module CaldavConfig::UnauthorizedConcern
     end
   end
 
-  def broken?
+  def unreachable?
     remote_access_status == "unauthorized"
   end
 
@@ -24,12 +24,14 @@ module CaldavConfig::UnauthorizedConcern
     # Plusieurs jobs peuvent échouer en même temps : le verrou garantit qu’on n’envoie qu’un seul mail.
     # Il recharge aussi la config, que l’agent a pu modifier pendant l’exécution du job.
     with_lock do
-      next if broken? || disconnect_in_progress?
+      next if remote_access_status == "unauthorized" || disconnect_in_progress?
       next if caldav_password != rejected_password
 
       update!(remote_access_status: "unauthorized")
+
       # Pour que l’import lancé à la réparation ne soit pas ignoré si une synchro a réussi il y a moins d’une minute
       Caldav::ImportAbsencesFromCaldavJob.clear_latest_run_timestamp(agent_id:)
+
       Agents::CaldavSyncMailer.with(agent:).password_rejected.deliver_later
     end
   end
