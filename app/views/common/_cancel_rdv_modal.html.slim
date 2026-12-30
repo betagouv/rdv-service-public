@@ -1,0 +1,4 @@
+/# locals: (id:, cancellation_warning:, confirm_message: "Oui, annuler le rendez-vous", confirm_path: nil)
+/ Partagée entre le parcours usager et l’exemple montré aux agents. Sans confirm_path, le bouton de confirmation ferme simplement la modale.
+
+= render "common/modal_confirmation", id:, body_message: auto_link_text(cancellation_warning), cancel_message: "Non", confirm_path:, confirm_message:, confirm_link_options: { method: :put }

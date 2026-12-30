@@ -1,0 +1,4 @@
+/# locals: (id:, restriction_for_rdv:, confirm_path: nil)
+/ Partagée entre le parcours usager et l’exemple montré aux agents. Sans confirm_path, « Accepter » ferme simplement la modale.
+
+= render "common/modal", id:, title: "À lire avant de prendre un rendez-vous", body: auto_link_text(restriction_for_rdv), confirm_path:, confirm_message: "Accepter", cancel_message: "Annuler"
