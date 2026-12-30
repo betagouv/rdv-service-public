@@ -28,9 +28,11 @@ module Caldav
         delete_event(caldav_event_url)
       end
     rescue Calendav::RequestError => e
-      raise unless CaldavConfig.unauthorized_error?(e)
-
-      caldav_config.flag_as_unauthorized!
+      if e.response.status.code == 401
+        caldav_config.flag_as_unauthorized!
+      else
+        raise
+      end
     end
 
     private

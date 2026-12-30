@@ -9,18 +9,6 @@ RSpec.describe CaldavConfig do
     expect(build(:caldav_config, caldav_calendar_color: "#003399")).to be_valid
   end
 
-  describe ".unauthorized_error?" do
-    def request_error(status)
-      Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(status)))
-    end
-
-    it "ne reconnaît que les réponses 401" do
-      expect(described_class.unauthorized_error?(request_error(401))).to be(true)
-      expect(described_class.unauthorized_error?(request_error(403))).to be(false)
-      expect(described_class.unauthorized_error?(StandardError.new)).to be(false)
-    end
-  end
-
   describe "#flag_as_unauthorized!" do
     let(:caldav_config) { create(:caldav_config) }
 

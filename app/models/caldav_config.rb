@@ -3,10 +3,14 @@ class CaldavConfig < ApplicationRecord
 
   has_paper_trail
 
+  # Attributes
   encrypts :caldav_password, deterministic: true
+  enum :remote_access_status, { ok: "ok", unauthorized: "unauthorized" }, scopes: false, instance_methods: false
 
+  # Relations
   belongs_to :agent
 
+  # Validations
   validates :caldav_calendar_color, css_hex_color: true, allow_blank: true
 
   # Passed to Http#timeout, see https://github.com/httprb/http/blob/v5.3.1/lib/http/chainable.rb#L85
@@ -39,6 +43,31 @@ class CaldavConfig < ApplicationRecord
 
   def disconnect_in_progress?
     caldav_disconnect_started_at.present?
+  end
+
+  def unreachable?
+    remote_access_status == "unauthorized"
+  end
+
+  # Réponse 401 : le serveur CalDAV n’accepte plus le mot de passe (changé ou révoqué, compte supprimé, etc.) : la config est cassée.
+  # L’agent est prévenu par mail et les jobs d’import et d’export sont ignorés
+  # jusqu’à ce qu’il enregistre des identifiants qui fonctionnent.
+  def flag_as_unauthorized!
+    rejected_password = caldav_password
+
+    # Plusieurs jobs peuvent échouer en même temps : le verrou garantit qu’on n’envoie qu’un seul mail.
+    # Il recharge aussi la config, que l’agent a pu modifier pendant l’exécution du job.
+    with_lock do
+      next if remote_access_status == "unauthorized" || disconnect_in_progress?
+      next if caldav_password != rejected_password
+
+      update!(remote_access_status: "unauthorized")
+
+      # Pour que l’import lancé à la réparation ne soit pas ignoré si une synchro a réussi il y a moins d’une minute
+      Caldav::ImportAbsencesFromCaldavJob.clear_latest_run_timestamp(agent_id:)
+
+      Agents::CaldavSyncMailer.with(agent:).password_rejected.deliver_later
+    end
   end
 
   private

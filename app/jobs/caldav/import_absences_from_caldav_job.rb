@@ -51,9 +51,12 @@ module Caldav
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
-      raise unless CaldavConfig.unauthorized_error?(e)
 
-      caldav_config.flag_as_unauthorized!
+      if e.is_a?(Calendav::RequestError) && e.response.status.code == 401
+        caldav_config.flag_as_unauthorized!
+      else
+        raise
+      end
     end
 
     private
