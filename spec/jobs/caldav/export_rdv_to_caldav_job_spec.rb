@@ -13,7 +13,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
     it "ne fait rien" do
       expect(caldav_events).not_to receive(:create)
       agents_rdv # sa création programme elle-même un export
-      # Une erreur dans perform_now programmerait un nouvel essai
+      # Teste le before_perform : sans lui, perform planterait et retry_on programmerait un nouvel essai
       expect { described_class.perform_now(agents_rdv.id, -1) }.not_to have_enqueued_job(described_class)
     end
   end
