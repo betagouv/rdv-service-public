@@ -8,8 +8,8 @@ module Caldav
       total_limit: 1
     )
 
-    before_enqueue { |job| throw :abort if CaldavConfig.find_by(agent_id: job.arguments.first)&.unreachable? }
-    before_perform { |job| throw :abort if CaldavConfig.find_by(agent_id: job.arguments.first)&.unreachable? }
+    before_enqueue { |job| throw :abort unless CaldavConfig.find_by(agent_id: job.arguments.first)&.ready_to_sync? }
+    before_perform { |job| throw :abort unless CaldavConfig.find_by(agent_id: job.arguments.first)&.ready_to_sync? }
     before_enqueue { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
     before_perform { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
 
@@ -31,8 +31,6 @@ module Caldav
     def perform(agent_id)
       @agent = Agent.find(agent_id)
       Sentry.set_user({ id: @agent.id, role: "Agent", email: @agent.email })
-      return unless @agent.caldav_configured?
-      return if caldav_config.caldav_disconnect_started_at
 
       sync_logger.start!
 
