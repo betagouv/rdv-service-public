@@ -26,7 +26,7 @@ RSpec.describe CaldavConfig do
 
     it "marque la config et prévient l’agent" do
       expect { caldav_config.flag_as_unauthorized! }.to have_enqueued_mail(Agents::CaldavSyncMailer, :password_rejected).once
-      expect(caldav_config.reload).to be_broken
+      expect(caldav_config.reload).to be_unreachable
     end
 
     it "permet de relancer un import dès la réparation, même après une synchro très récente" do
@@ -52,14 +52,14 @@ RSpec.describe CaldavConfig do
       described_class.find(caldav_config.id).update!(caldav_password: "nouveau_mot_de_passe")
 
       expect { caldav_config.flag_as_unauthorized! }.not_to have_enqueued_mail
-      expect(caldav_config.reload).not_to be_broken
+      expect(caldav_config.reload).not_to be_unreachable
     end
 
     it "ne fait rien si la config est en cours de suppression" do
       caldav_config.update!(caldav_disconnect_started_at: Time.zone.now)
 
       expect { caldav_config.flag_as_unauthorized! }.not_to have_enqueued_mail
-      expect(caldav_config.reload).not_to be_broken
+      expect(caldav_config.reload).not_to be_unreachable
     end
   end
 end

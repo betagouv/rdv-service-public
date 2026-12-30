@@ -236,7 +236,7 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
       stub_fetch_error(403)
 
       expect { described_class.new.perform(agent.id) }.to raise_error(Calendav::RequestError)
-      expect(agent.caldav_config.reload).not_to be_broken
+      expect(agent.caldav_config.reload).not_to be_unreachable
     end
   end
 

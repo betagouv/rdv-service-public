@@ -100,7 +100,7 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
 
         it "raises the exception sans marquer la config" do
           expect { described_class.new.perform(-1, agent.id, caldav_event_url:) }.to raise_error(Calendav::RequestError)
-          expect(agent.caldav_config.reload).not_to be_broken
+          expect(agent.caldav_config.reload).not_to be_unreachable
         end
       end
 
