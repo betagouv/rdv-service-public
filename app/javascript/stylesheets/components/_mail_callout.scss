@@ -1,0 +1,22 @@
+// Encart d'instructions des e-mails de RDV, aussi affiché aux agents dans l'aperçu du formulaire de motif.
+// Les styles de texte sont explicites pour que le rendu soit le même dans l'e-mail et dans l'application.
+.mail-callout {
+  background-color: #eeeeee;
+  border-left: 3px solid #6a6af4;
+  margin: 0 0 40px;
+  padding: 20px 20px 10px;
+
+  h3 {
+    color: #161616;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2em;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 14px;
+    line-height: 1.6em;
+    margin-bottom: 10px;
+  }
+}

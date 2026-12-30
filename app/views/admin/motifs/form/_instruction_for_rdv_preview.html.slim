@@ -1,0 +1,14 @@
+/# locals: (id:)
+
+- email_excerpt = capture do
+  .rdv-mail-preview
+    .rdv-mail-preview__blurred aria-hidden="true"
+      div Motif : Premier rendez-vous
+      div Durée : 30 minutes
+      div Adresse : 1 rue de la République, 75001 Paris
+    = render "mailers/common/instruction_for_rdv", instruction_for_rdv: "Voici un texte d’exemple d’instructions affichées après la prise de rendez-vous du côté de l’usager."
+    .rdv-mail-preview__blurred aria-hidden="true"
+      div Vous pouvez annuler ou déplacer ce rendez-vous en ligne.
+      div À bientôt,
+      div L’équipe
+= render "common/modal", id:, title: "Extrait de l’e-mail envoyé à l’usager", body: email_excerpt, cancel_message: "Fermer"

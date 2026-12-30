@@ -1,0 +1,13 @@
+.rdv-mail-preview {
+  border: 1px solid #e5e5e5;
+  padding: 20px;
+
+  .mail-callout {
+    margin: 20px 0;
+  }
+}
+
+.rdv-mail-preview__blurred {
+  filter: blur(4px);
+  user-select: none;
+}

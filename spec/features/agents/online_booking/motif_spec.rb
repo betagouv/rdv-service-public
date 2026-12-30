@@ -64,6 +64,13 @@ RSpec.describe "Réservation en ligne pour un motif en particulier" do
     end
     expect(page).to have_no_content("À lire avant de prendre un rendez-vous")
 
+    click_button "Voir un aperçu de l’e-mail"
+    within("#instruction-for-rdv-example-modal") do
+      expect(page).to have_css(".mail-callout", text: "À lire avant votre rendez-vous")
+      find(".fr-modal__footer button").click
+    end
+    expect(page).to have_no_css(".mail-callout")
+
     find("button[aria-controls='cancel-rdv-example-modal'][data-fr-opened]").click
     within("#cancel-rdv-example-modal") do
       expect(page).to have_button("Non")
