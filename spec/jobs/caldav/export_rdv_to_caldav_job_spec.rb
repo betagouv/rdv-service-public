@@ -89,9 +89,14 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
         let(:response_status) { 401 }
 
         it "marque la config et prévient l’agent" do
-          expect { described_class.new.perform(-1, agent.id, caldav_event_url:) }
+          expect { described_class.perform_now(-1, agent.id, caldav_event_url:) }
             .to change { agent.caldav_config.reload.remote_access_status }.to("unauthorized")
             .and(have_enqueued_mail(Agents::CaldavSyncMailer, :password_rejected))
+        end
+
+        it "abandonne le job sans le réessayer" do
+          expect(described_class.perform_now(-1, agent.id, caldav_event_url:)).to be_a(Caldav::BaseJob::UnauthorizedError)
+          expect(described_class).not_to have_been_enqueued
         end
       end
 

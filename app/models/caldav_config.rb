@@ -1,6 +1,4 @@
 class CaldavConfig < ApplicationRecord
-  include UnauthorizedConcern
-
   has_paper_trail
 
   # Attributes

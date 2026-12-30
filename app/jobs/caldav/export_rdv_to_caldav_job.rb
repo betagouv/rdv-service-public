@@ -30,6 +30,7 @@ module Caldav
     rescue Calendav::RequestError => e
       if e.response.status.code == 401
         caldav_config.flag_as_unauthorized!
+        raise UnauthorizedError, e.message
       else
         raise
       end

@@ -226,10 +226,17 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
     it "marque la config et prévient l’agent en cas de 401" do
       stub_fetch_error(401)
 
-      expect { described_class.new.perform(agent.id) }
+      expect { described_class.perform_now(agent.id) }
         .to change { agent.caldav_config.reload.remote_access_status }.to("unauthorized")
         .and(have_enqueued_mail(Agents::CaldavSyncMailer, :password_rejected))
       expect(ExternalCalendarSyncExecution.last.successful).to be(false)
+    end
+
+    it "abandonne le job sans le réessayer en cas de 401" do
+      stub_fetch_error(401)
+
+      expect(described_class.perform_now(agent.id)).to be_a(Caldav::BaseJob::UnauthorizedError)
+      expect(described_class).not_to have_been_enqueued
     end
 
     it "remonte l’erreur sans marquer la config en cas de 403" do
