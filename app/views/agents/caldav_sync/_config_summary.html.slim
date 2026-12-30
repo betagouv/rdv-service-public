@@ -4,12 +4,7 @@
     .fr-grid-row.fr-grid-row--gutters
       .fr-col-4 Statut
       .fr-col-8
-        - if config.disconnect_in_progress?
-          .fr-badge.fr-badge--warning Synchronisation en cours de suppression
-        - elsif config.broken? || config.no_recent_successful_sync?
-          .fr-badge.fr-badge--error Synchronisation interrompue
-        - else
-          .fr-badge.fr-badge--success Synchronisation active
+        = render "agents/caldav_sync/status_badge", config: config
 
         - latest_successful_ended_at = config.latest_successful_execution&.ended_at
 

@@ -1,0 +1,6 @@
+- if config.disconnect_in_progress?
+  span.fr-badge.fr-badge--warning Synchronisation en cours de suppression
+- elsif config.broken? || config.no_recent_successful_sync?
+  span.fr-badge.fr-badge--error Synchronisation interrompue
+- else
+  span.fr-badge.fr-badge--success Synchronisation active
