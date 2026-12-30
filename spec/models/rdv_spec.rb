@@ -409,6 +409,36 @@ RSpec.describe Rdv, type: :model do
     end
   end
 
+  describe ".status" do
+    let!(:organisation) { create(:organisation) }
+    let!(:agent) { create(:agent, basic_role_in_organisations: [organisation]) }
+    let!(:honore) { create(:rdv, :past, organisation:, agents: [agent], status: "seen") }
+    let!(:excuse) { create(:rdv, :past, organisation:, agents: [agent], status: "excused") }
+    let!(:a_renseigner) { create(:rdv, :past, organisation:, agents: [agent], status: "unknown") }
+    let!(:a_venir) { create(:rdv, organisation:, agents: [agent], status: "unknown", starts_at: 2.days.from_now) }
+
+    it "accepte un statut seul" do
+      expect(described_class.status("seen")).to contain_exactly(honore)
+    end
+
+    it "accepte une liste de statuts" do
+      expect(described_class.status(%w[seen excused])).to contain_exactly(honore, excuse)
+    end
+
+    it "ignore les valeurs vides, envoyées par les selects multiples" do
+      expect(described_class.status(["", "seen"])).to contain_exactly(honore)
+    end
+
+    it "gère les pseudo-statuts unknown_past et unknown_future" do
+      expect(described_class.status("unknown_past")).to contain_exactly(a_renseigner)
+      expect(described_class.status("unknown_future")).to contain_exactly(a_venir)
+    end
+
+    it "combine statuts et pseudo-statuts" do
+      expect(described_class.status(%w[excused unknown_future])).to contain_exactly(excuse, a_venir)
+    end
+  end
+
   describe "#search_for" do
     it "returns allowed rdvs even with blank option" do
       organisation = create(:organisation)

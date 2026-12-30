@@ -66,3 +66,6 @@ lib/**/*.gem
 
 # Added by ggshield
 .cache_ggshield
+
+# Dump Redis local, créé dans le répertoire courant quand redis-server est lancé depuis le dépôt
+/dump.rdb

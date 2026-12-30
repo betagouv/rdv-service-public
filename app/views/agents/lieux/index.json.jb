@@ -1,0 +1,9 @@
+{
+  results: @lieux.map do |lieu|
+    {
+      id: lieu.id,
+      text: lieu.name,
+      group: lieu.organisation.name,
+    }
+  end,
+}

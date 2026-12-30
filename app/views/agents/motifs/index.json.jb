@@ -1,0 +1,9 @@
+{
+  results: @motifs.map do |motif|
+    {
+      id: motif.id,
+      text: motif_name_with_location_type_and_status(motif),
+      group: motif.service_name,
+    }
+  end,
+}

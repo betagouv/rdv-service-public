@@ -35,11 +35,6 @@ class Admin::RdvsController < AgentAuthController
     ).load # chargement anticipé pour que PaginationCoherenceMonitor.size n'émette pas de requête COUNT supplémentaire
 
     @form = Admin::RdvSearchForm.new(parsed_params.merge(pundit_user:))
-    @lieux = Lieu.joins(:organisation).where(organisations: { id: @scoped_organisations.select(:id) }).enabled.ordered_by_name
-    @motifs = Agent::MotifPolicy::ScopeForRdvsList.new(
-      current_agent,
-      Motif.joins(:organisation).where(organisations: { id: @scoped_organisations.select(:id) }).ordered_by_name
-    ).resolve
   end
 
   def a_renseigner
@@ -220,7 +215,7 @@ class Admin::RdvsController < AgentAuthController
 
   def parsed_params
     params.permit(:organisation_id, :agent_id, :user_id, :status, :start, :end, :per,
-                  lieu_attributes: %i[name address latitude longitude], motif_ids: [], lieu_ids: [], scoped_organisation_ids: []).to_hash.to_h do |param_name, param_value|
+                  lieu_attributes: %i[name address latitude longitude], status: [], motif_ids: [], lieu_ids: [], scoped_organisation_ids: []).to_hash.to_h do |param_name, param_value|
       case param_name
       when "start", "end"
         [param_name, parse_date_from_params(param_value)]

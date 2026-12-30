@@ -6,9 +6,9 @@
     - if @breadcrumb_page == "agenda" && @form.agent.present?
       = render "common/fil_ariane", titles_and_paths: [["Agenda de #{@form.agent.full_name}", admin_organisation_planning_agenda_path(current_organisation, agent_id: @form.agent.id, date: @form.start)]], current_page_title: "Liste des RDV"
     - if @breadcrumb_page == "user" && @form.user.present?
-      = render "common/fil_ariane", titles_and_paths: [["Usagers", admin_organisation_users_path(current_organisation)], [@form.user.full_name, admin_organisation_user_path(current_organisation, @form.user)]], current_page_title: "RDV #{Rdv.human_attribute_value(:status, @form.status, disable_cast: true)&.downcase}"
+      = render "common/fil_ariane", titles_and_paths: [["Usagers", admin_organisation_users_path(current_organisation)], [@form.user.full_name, admin_organisation_user_path(current_organisation, @form.user)]], current_page_title: "RDV #{@form.status_labels.to_sentence.downcase}"
     - if @breadcrumb_page == "organisation_stats"
-      = render "common/fil_ariane", titles_and_paths: [["Statistiques de l'organisation", admin_organisation_stats_path(current_organisation)]], current_page_title: "RDV #{Rdv.human_attribute_value(:status, @form.status, disable_cast: true)&.downcase}"
+      = render "common/fil_ariane", titles_and_paths: [["Statistiques de l'organisation", admin_organisation_stats_path(current_organisation)]], current_page_title: "RDV #{@form.status_labels.to_sentence.downcase}"
 
   .card
     .card-body
@@ -91,8 +91,10 @@
           div
             |> Motif#{"s" if @form.motifs.many?}
             | : #{@form.motifs.map(&:name).to_sentence}
-        - if @form.status.present?
-          div Statut: #{Rdv.human_attribute_value(:status, @form.status)}
+        - if @form.statuses.any?
+          div
+            |> Statut#{"s" if @form.statuses.many?}
+            | : #{@form.status_labels.to_sentence}
         - if dates_interval.present?
           div Dates : #{dates_interval}
     div[class=(@form.applied_filters.any? ? "fr-col-6": "fr-col-12")]
