@@ -73,6 +73,8 @@ class Motif < ApplicationRecord
 
   # Hooks
 
+  before_validation :reset_sectorisation_level_for_follow_up
+
   after_initialize { self.public_link_id ||= SecureRandom.base58(8) }
   DSFR_ILLUSTRATION_COLORS = [
     "#B7A73F", "#68A532", "#00A95F", "#009081", "#009099", "#465F9D", "#417DC4", "#A558A0",
@@ -289,6 +291,13 @@ class Motif < ApplicationRecord
   end
 
   private
+
+  def reset_sectorisation_level_for_follow_up
+    return unless follow_up?
+    return unless sectorisation_level.in?([SECTORISATION_LEVEL_AGENT, SECTORISATION_LEVEL_ORGANISATION])
+
+    self.sectorisation_level = SECTORISATION_LEVEL_DEPARTEMENT
+  end
 
   def booking_delay_validation
     return if min_public_booking_delay.zero? && max_public_booking_delay.zero?
