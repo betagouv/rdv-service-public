@@ -16,6 +16,29 @@ RSpec.describe Motif, type: :model do
     expect(build(:motif, for_secretariat: true, follow_up: true)).to be_invalid
   end
 
+  describe "sectorisation for follow-up motifs" do
+    it "normalizes agent and organisation sectorisation to department level" do
+      [described_class::SECTORISATION_LEVEL_AGENT, described_class::SECTORISATION_LEVEL_ORGANISATION].each do |level|
+        motif = build(:motif, follow_up: true, sectorisation_level: level)
+
+        expect { motif.valid? }.to change { motif.sectorisation_level }
+          .from(level).to(described_class::SECTORISATION_LEVEL_DEPARTEMENT)
+      end
+    end
+
+    it "keeps department-level sectorisation for follow-up motifs" do
+      motif = build(:motif, follow_up: true, sectorisation_level: described_class::SECTORISATION_LEVEL_DEPARTEMENT)
+
+      expect { motif.valid? }.not_to change { motif.sectorisation_level }
+    end
+
+    it "does not change sectorisation for motifs without follow-up" do
+      motif = build(:motif, follow_up: false, sectorisation_level: described_class::SECTORISATION_LEVEL_AGENT)
+
+      expect { motif.valid? }.not_to change { motif.sectorisation_level }
+    end
+  end
+
   describe "uniqueness" do
     subject { motif.dup }
 

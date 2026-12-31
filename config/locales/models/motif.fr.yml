@@ -29,6 +29,7 @@ fr:
         follow_up_short: RDV de suivi
         follow_up_warning: Les rendez-vous de suivi sont réservés aux usagers ayant un agent référent associé sur la fiche usager. Ces rendez-vous de suivi ne sont pas visibles lors de la réservation en ligne pour les usagers sans compte et sans référent. Seuls les usagers avec un référent pourront prendre rendez-vous depuis leur espace personnel.
         follow_up_hint: Ce motif est réservé uniquement aux usagers bénéficiant d'un accompagnement
+        follow_up_sectorisation_hint: Pour les RDV de suivi, la recherche utilise le département de l’usager. Le niveau de sectorisation départemental est donc automatiquement appliqué.
         default_duration_in_min: Durée par défaut en minutes
         default_duration_in_min_short: Durée par défaut
         default_duration: Durée par défaut
