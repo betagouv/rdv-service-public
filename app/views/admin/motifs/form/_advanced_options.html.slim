@@ -18,6 +18,7 @@ ruby:
       span.fr-hint-text
         = Motif.human_attribute_name("follow_up_warning")
     = f.dsfr_check_box :follow_up, "data-action": "change->motif-form#refreshSections", "data-motif-form-target": "followUpCheckbox"
+    p.fr-hint-text= t("activerecord.attributes.motif.follow_up_sectorisation_hint")
 
 .card.card-body.fr-pb-0
   fieldset.fr-fieldset.fr-mb-0 [data-motif-form-target="secretariatSection"]
