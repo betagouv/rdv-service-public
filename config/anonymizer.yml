@@ -156,6 +156,9 @@ tables:
       - status
       - minutes_after_rdv
 
+  - table_name: deleted_rdvs
+    truncated: true
+
   - table_name: receipts
     anonymized_column_names:
       - sms_phone_number

@@ -134,6 +134,7 @@ class Admin::RdvsController < AgentAuthController
 
   def destroy
     authorize(@rdv, policy_class: Agent::RdvPolicy)
+    @rdv.deleted_by_agent = current_agent
     # L'agent qui supprime le RDV n'est jamais notifié, même avec le niveau de notification "all"
     agents_to_notify = (@rdv.agents.to_a - [current_agent]).select do |agent|
       Notifiers::AgentsConcern.should_notify_agent?(@rdv, agent, current_agent)
