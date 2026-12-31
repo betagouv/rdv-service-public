@@ -73,6 +73,15 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
       end
     end
 
+    it "supprime les événements locaux qui n’existent plus sur le serveur" do
+      stale_event = create(:external_calendar_event, agent:, url: "#{agent.caldav_config.caldav_agenda_url}/deleted-on-server.ics")
+
+      VCR.use_cassette("caldav/event_list_weekly_and_daily") { described_class.new.perform(agent.id) }
+
+      expect(ExternalCalendarEvent.where(id: stale_event.id)).to be_empty
+      expect(ExternalCalendarEvent.count).to eq(2)
+    end
+
     it "ne crée pas d'événements si l'URL externe correspond à un Rdv local" do
       url_of_local_event = "https://ox8-oidc.ox8-oidc.osprod.dimail1.numerique.gouv.fr/dav/caldav/1234_calendar_id/fa75d9fe-2063-465e-a323-dd8ae7589746.ics"
       url_of_legit_event = "https://ox8-oidc.ox8-oidc.osprod.dimail1.numerique.gouv.fr/dav/caldav/1234_calendar_id/6a54e0b7-93cf-43e4-a854-afd8e3d3f2c4.ics"
@@ -135,6 +144,32 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
         end
 
         expect(ExternalCalendarEvent.where(url: "https://ox8-oidc.ox8-oidc.osprod.dimail1.numerique.gouv.fr/dav/caldav/1234_calendar_id/event_signaled_as_deleted.ics")).to be_empty
+      end
+    end
+  end
+
+  context "quand le serveur répond une 500 à la synchro par sync token" do
+    let(:agenda_url) { "https://messagerie.numerique.gouv.fr/dav/calendar" }
+
+    before do
+      agent.caldav_config.update!(caldav_agenda_url: agenda_url, caldav_sync_token: "token_refuse")
+      stub_request(:report, agenda_url).to_return(status: 500)
+    end
+
+    it "supprime le token et relance le job" do
+      expect { described_class.perform_now(agent.id) }
+        .to change { agent.caldav_config.reload.caldav_sync_token }.to(nil)
+
+      expect(described_class).to have_been_enqueued.with(agent.id)
+      expect(ExternalCalendarSyncExecution.last.successful).to be(false)
+    end
+
+    context "sur un autre serveur que messagerie.numerique.gouv.fr" do
+      let(:agenda_url) { "https://caldav.example.com/dav/calendar" }
+
+      it "remonte l’erreur en conservant le token" do
+        expect { described_class.new.perform(agent.id) }.to raise_error(Calendav::RequestError)
+        expect(agent.caldav_config.reload.caldav_sync_token).to eq("token_refuse")
       end
     end
   end
