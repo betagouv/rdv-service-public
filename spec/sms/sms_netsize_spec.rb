@@ -53,7 +53,7 @@ RSpec.describe "using netsize to send an SMS" do
 
     breadcrumbs = sentry_events.last.breadcrumbs.compact
     expect(breadcrumbs[0]).to have_attributes(message: "HTTP request")
-    expect(breadcrumbs[1]).to have_attributes(message: "HTTP response", data: { code: 500, return_code: nil })
+    expect(breadcrumbs[1]).to have_attributes(message: "HTTP response", data: { code: 500, return_code: :ok })
   end
 
   it "warns Sentry when netsize responds with a business error" do
@@ -69,6 +69,6 @@ RSpec.describe "using netsize to send an SMS" do
 
     breadcrumbs = sentry_events.last.breadcrumbs.compact
     expect(breadcrumbs[0]).to have_attributes(message: "HTTP request")
-    expect(breadcrumbs[1]).to have_attributes(message: "HTTP response", data: { code: 200, return_code: nil })
+    expect(breadcrumbs[1]).to have_attributes(message: "HTTP response", data: { code: 200, return_code: :ok })
   end
 end

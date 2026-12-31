@@ -18,7 +18,7 @@ RSpec.describe "ProConnect initializer" do # rubocop:disable RSpec/DescribeClass
   context "when ProConnect is accessible" do
     before do
       stub_request(:get, "https://fca.integ01.dev-agentconnect.fr/api/v2/.well-known/openid-configuration")
-        .to_return(status: 200, body: File.read(Rails.root.join("spec/fixtures/pro_connect/openid-configuration.json").to_s), headers: {})
+        .to_return(status: 200, body: File.read(Rails.root.join("spec/fixtures/pro_connect/openid-configuration.json").to_s), headers: { "Content-Type" => "application/json" })
     end
 
     it "starts the application normally" do

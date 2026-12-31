@@ -26,9 +26,9 @@ RSpec.describe FranceConnectV2OpenIdClient::Callback do
     expect(breadcrumbs).to match(
       [
         ["HTTP request", { method: :post, url: "#{base_url}/token" }],
-        ["HTTP response", { code: 200, return_code: nil }],
+        ["HTTP response", { code: 200, return_code: :ok }],
         ["HTTP request", { method: :get, url: "#{base_url}/userinfo?schema=openid" }],
-        ["HTTP response", { code: 200, return_code: nil }],
+        ["HTTP response", { code: 200, return_code: :ok }],
       ]
     )
 
