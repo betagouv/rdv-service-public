@@ -5,12 +5,12 @@ ruby:
   end
   if motif.service && motif.organisation
     attributions_group = SectorAttribution.level_agent_grouped_by_service(motif.organisation).fetch(motif.service_id, {agents_count: 0, attributions: []})
-    level_agent_hint = t( \\
-      "motifs.form.sectorisation_level.sectors_attributed_to_agents", \\
-      count: attributions_group[:agents_count], \\
-      service: motif.service.name, \\
-      sectors_count_human: t("motifs.index.sectorisation_level_organisation", count: attributions_group[:sectors_count]), \\
-      sectors: attributions_group[:attributions].map { "#{_1.agent.full_name_or_email} -> #{_1.sector.name}" }.to_sentence.truncate(100) \\
+    level_agent_hint = t( \
+      "motifs.form.sectorisation_level.sectors_attributed_to_agents", \
+      count: attributions_group[:agents_count], \
+      service: motif.service.name, \
+      sectors_count_human: t("motifs.index.sectorisation_level_organisation", count: attributions_group[:sectors_count]), \
+      sectors: attributions_group[:attributions].map { "#{_1.agent.full_name_or_email} -> #{_1.sector.name}" }.to_sentence.truncate(100) \
     )
   end
   sectorisation_level_options = [
