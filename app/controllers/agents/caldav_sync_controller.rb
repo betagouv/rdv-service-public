@@ -94,7 +94,9 @@ class Agents::CaldavSyncController < AgentAuthController
 
   private
 
+  # À n’appeler qu’avec des identifiants vérifiés par #caldav_config_error
   def save_and_start_sync!
+    caldav_config.remote_access_status = "ok"
     caldav_config.save!
     Caldav::ImportAbsencesFromCaldavJob.perform_later(current_agent.id)
     # Rattrape aussi les RDV qui n’ont pas pu être exportés avec l’ancien mot de passe

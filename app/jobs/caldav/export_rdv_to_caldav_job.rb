@@ -8,10 +8,12 @@ module Caldav
       perform_limit: 1
     )
 
+    before_enqueue { |job| throw :abort unless CaldavConfig.find_by(agent_id: job.arguments.second)&.ready_to_sync? }
+    before_perform { |job| throw :abort unless CaldavConfig.find_by(agent_id: job.arguments.second)&.ready_to_sync? }
+
     def perform(agents_rdv_id, agent_id, caldav_event_url: nil)
       @agents_rdv_id = agents_rdv_id
       @agent_id = agent_id
-      return unless agent&.caldav_configured?
 
       Sentry.set_user({ id: agent.id, role: "Agent", email: agent.email })
 
@@ -23,6 +25,13 @@ module Caldav
         end
       elsif caldav_event_url
         delete_event(caldav_event_url)
+      end
+    rescue Calendav::RequestError => e
+      if e.response.status.code == 401
+        caldav_config.flag_as_unauthorized!
+        raise UnauthorizedError, e.message
+      else
+        raise
       end
     end
 

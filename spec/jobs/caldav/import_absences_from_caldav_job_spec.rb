@@ -217,6 +217,49 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
     end
   end
 
+  describe "réponses en erreur du serveur" do
+    def stub_fetch_error(status)
+      error = Calendav::RequestError.new(instance_double(HTTP::Response, status: HTTP::Response::Status.new(status)))
+      allow(Caldav::FetchEvents).to receive(:new).and_raise(error)
+    end
+
+    it "marque la config et prévient l’agent en cas de 401" do
+      stub_fetch_error(401)
+
+      expect { described_class.perform_now(agent.id) }
+        .to change { agent.caldav_config.reload.remote_access_status }.to("unauthorized")
+        .and(have_enqueued_mail(Agents::CaldavSyncMailer, :password_rejected))
+      expect(ExternalCalendarSyncExecution.last.successful).to be(false)
+    end
+
+    it "abandonne le job sans le réessayer en cas de 401" do
+      stub_fetch_error(401)
+
+      expect(described_class.perform_now(agent.id)).to be_a(Caldav::BaseJob::UnauthorizedError)
+      expect(described_class).not_to have_been_enqueued
+    end
+
+    it "remonte l’erreur sans marquer la config en cas de 403" do
+      stub_fetch_error(403)
+
+      expect { described_class.new.perform(agent.id) }.to raise_error(Calendav::RequestError)
+      expect(agent.caldav_config.reload).not_to be_unreachable
+    end
+  end
+
+  context "quand la config est cassée" do
+    before { agent.caldav_config.update!(remote_access_status: "unauthorized") }
+
+    it "n’est pas enqueuée" do
+      expect { described_class.perform_later(agent.id) }.not_to have_enqueued_job(described_class)
+    end
+
+    it "n’est pas exécutée si elle était déjà enqueuée" do
+      expect(Caldav::FetchEvents).not_to receive(:new)
+      described_class.perform_now(agent.id)
+    end
+  end
+
   # Zimbra ne supporte pas le report sync-collection (RFC 6578) et ne renvoie pas de sync-token.
   # On se base alors sur le ctag du calendrier pour savoir s'il a changé depuis la dernière synchro,
   # puis sur les etags des événements pour ne télécharger que ceux qui sont nouveaux ou modifiés.

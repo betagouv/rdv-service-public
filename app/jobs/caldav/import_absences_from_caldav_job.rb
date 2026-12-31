@@ -8,11 +8,17 @@ module Caldav
       total_limit: 1
     )
 
+    before_enqueue { |job| throw :abort unless CaldavConfig.find_by(agent_id: job.arguments.first)&.ready_to_sync? }
+    before_perform { |job| throw :abort unless CaldavConfig.find_by(agent_id: job.arguments.first)&.ready_to_sync? }
     before_enqueue { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
     before_perform { |job| throw :abort if job.class.synced_during_last_minute?(agent_id: job.arguments.first) }
 
     def self.store_latest_run_timestamp(agent_id:)
       Redis.with_connection { _1.set("latest_caldav_import:#{agent_id}", Time.zone.now, ex: 1.minute) }
+    end
+
+    def self.clear_latest_run_timestamp(agent_id:)
+      Redis.with_connection { _1.del("latest_caldav_import:#{agent_id}") }
     end
 
     def self.synced_during_last_minute?(agent_id:)
@@ -25,8 +31,6 @@ module Caldav
     def perform(agent_id)
       @agent = Agent.find(agent_id)
       Sentry.set_user({ id: @agent.id, role: "Agent", email: @agent.email })
-      return unless @agent.caldav_configured?
-      return if caldav_config.caldav_disconnect_started_at
 
       sync_logger.start!
 
@@ -45,7 +49,13 @@ module Caldav
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
-      raise
+
+      if e.is_a?(Calendav::RequestError) && e.response.status.code == 401
+        caldav_config.flag_as_unauthorized!
+        raise UnauthorizedError, e.message
+      else
+        raise
+      end
     end
 
     private

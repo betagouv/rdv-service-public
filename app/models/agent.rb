@@ -385,4 +385,8 @@ class Agent < ApplicationRecord
   def caldav_configured?
     caldav_config.present?
   end
+
+  def caldav_configured_and_ready_to_sync?
+    caldav_config&.ready_to_sync?
+  end
 end

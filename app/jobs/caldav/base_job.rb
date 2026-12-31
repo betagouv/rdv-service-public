@@ -1,4 +1,9 @@
 class Caldav::BaseJob < ApplicationJob
+  # Le serveur a répondu 401 : inutile de réessayer tant que l’agent n’a pas saisi un nouveau mot de passe.
+  class UnauthorizedError < StandardError; end
+
+  discard_on UnauthorizedError
+
   around_perform do |_job, block|
     block.call
   rescue Calendav::RequestError => e

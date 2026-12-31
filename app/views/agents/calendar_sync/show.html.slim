@@ -9,7 +9,7 @@ div.d-flex.justify-content-center.align-items-center.flex-wrap
       h5.card-title
         span CalDAV
         - if current_agent.caldav_configured?
-          span.ml-2.fr-badge.fr-badge--success Synchronisation active
+          span.ml-2 = render "agents/caldav_sync/status_badge", config: current_agent.caldav_config
       p.fr-badge.fr-badge--pink-tuile Beta
       p
         |> Vos rendez-vous RDV Service Public s’ajoutent automatiquement à votre agenda externe.

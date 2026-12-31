@@ -12,7 +12,9 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
   context "quand l'agent n'existe pas" do
     it "ne fait rien" do
       expect(caldav_events).not_to receive(:create)
-      described_class.new.perform(agents_rdv.id, -1)
+      agents_rdv # sa création programme elle-même un export
+      # Teste le before_perform : sans lui, perform planterait et retry_on programmerait un nouvel essai
+      expect { described_class.perform_now(agents_rdv.id, -1) }.not_to have_enqueued_job(described_class)
     end
   end
 
@@ -21,7 +23,8 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
 
     it "ne fait rien" do
       expect(caldav_client).not_to receive(:events)
-      described_class.new.perform(agents_rdv.id, agent.id)
+      agents_rdv
+      expect { described_class.perform_now(agents_rdv.id, agent.id) }.not_to have_enqueued_job(described_class)
     end
   end
 
@@ -85,6 +88,30 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
         end
       end
 
+      context "401" do
+        let(:response_status) { 401 }
+
+        it "marque la config et prévient l’agent" do
+          expect { described_class.perform_now(-1, agent.id, caldav_event_url:) }
+            .to change { agent.caldav_config.reload.remote_access_status }.to("unauthorized")
+            .and(have_enqueued_mail(Agents::CaldavSyncMailer, :password_rejected))
+        end
+
+        it "abandonne le job sans le réessayer" do
+          expect(described_class.perform_now(-1, agent.id, caldav_event_url:)).to be_a(Caldav::BaseJob::UnauthorizedError)
+          expect(described_class).not_to have_been_enqueued
+        end
+      end
+
+      context "403" do
+        let(:response_status) { 403 }
+
+        it "raises the exception sans marquer la config" do
+          expect { described_class.new.perform(-1, agent.id, caldav_event_url:) }.to raise_error(Calendav::RequestError)
+          expect(agent.caldav_config.reload).not_to be_unreachable
+        end
+      end
+
       context "500" do
         let(:response_status) { 500 }
 
@@ -99,6 +126,21 @@ RSpec.describe Caldav::ExportRdvToCaldavJob do
     it "ne fait rien" do
       expect(caldav_client).not_to receive(:events)
       described_class.new.perform(-1, agent.id)
+    end
+  end
+
+  context "quand la config est cassée" do
+    before { agent.caldav_config.update!(remote_access_status: "unauthorized") }
+
+    it "n’est pas enqueuée" do
+      agents_rdv
+      expect { described_class.perform_later(agents_rdv.id, agent.id) }.not_to have_enqueued_job(described_class)
+    end
+
+    it "n’est pas exécutée si elle était déjà enqueuée" do
+      expect(caldav_client).not_to receive(:events)
+      stub_client
+      described_class.perform_now(agents_rdv.id, agent.id)
     end
   end
 end

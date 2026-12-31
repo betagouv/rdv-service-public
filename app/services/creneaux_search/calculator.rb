@@ -61,7 +61,7 @@ class CreneauxSearch::Calculator
 
   def import_absences_from_caldav
     plage_ouvertures.map(&:agent).uniq.each do |agent|
-      if agent.caldav_configured?
+      if agent.caldav_configured_and_ready_to_sync?
         Caldav::ImportAbsencesFromCaldavJob.perform_later(agent.id)
       end
     end
