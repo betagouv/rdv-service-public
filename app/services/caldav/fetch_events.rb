@@ -1,4 +1,7 @@
 class Caldav::FetchEvents
+  # Le serveur messagerie.numerique.gouv.fr a répondu 500 à la synchro par sync token.
+  class SyncReportServerError < StandardError; end
+
   def initialize(agent, sync_logger)
     @agent = agent
     @sync_logger = sync_logger
@@ -16,7 +19,8 @@ class Caldav::FetchEvents
     if calendar.sync_token.present?
       sync_logger.log("First sync: loading all events (paginated)")
       @updated_events = initial_fetch
-      @deleted_event_urls = []
+      # Des événements peuvent déjà exister localement si le sync token a été abandonné
+      @deleted_event_urls = ExternalCalendarEvent.where(agent: @agent).pluck(:url) - updated_events.map(&:url)
       @new_sync_token = calendar.sync_token
       return
     end
@@ -88,6 +92,10 @@ class Caldav::FetchEvents
     deleted_event_urls += collection.deletions
 
     [updated_events, deleted_event_urls, new_sync_token]
+  rescue Calendav::RequestError => e
+    raise unless e.response.status.code == 500 && caldav_config.caldav_agenda_url.include?("messagerie.numerique.gouv.fr")
+
+    raise SyncReportServerError, e.message
   end
 
   def initial_fetch

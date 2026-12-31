@@ -46,6 +46,13 @@ module Caldav
       sync_logger.finalize!(successful: true)
       self.class.store_latest_run_timestamp(agent_id:)
       AgendaChannel.broadcast_to(agent_id, model: "ExternalCalendarEvent") if fetch_events_service.any_changes?
+    rescue Caldav::FetchEvents::SyncReportServerError => e
+      sync_logger.log("Error: #{e.message}. Sync token supprimé, relance d’une synchro complète.")
+      sync_logger.finalize!(successful: false)
+
+      caldav_config.update!(caldav_sync_token: nil)
+      # retry_job et non perform_later : la limite de concurrence rejetterait un nouveau job tant que celui-ci tourne
+      retry_job
     rescue StandardError => e
       sync_logger.log("Error: #{e.message}")
       sync_logger.finalize!(successful: false)
