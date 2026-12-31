@@ -102,6 +102,27 @@ RSpec.describe "un prescripteur peut prendre rendez-vous pour un usager" do
     expect(enqueued_jobs.first["arguments"][0]["phone_number"]).to eq("+33611223344")
   end
 
+  it "permet de revenir en arrière pour corriger les coordonnées du prescripteur" do
+    visit "http://www.rdv-aide-numerique-test.localhost/org/#{organisation.id}"
+
+    click_on "Formation emails"
+    click_on lieu.name
+    click_on "08:00"
+    click_on "Je suis un prescripteur qui oriente un bénéficiaire"
+
+    fill_in "Votre prénom", with: "Alex"
+    fill_in "Votre nom", with: "Prescripteur"
+    fill_in "Votre email professionnel", with: "alex@prescripteur.fr"
+    fill_in "Votre numéro de téléphone", with: "0611223344"
+    click_on "Continuer"
+
+    visit "http://www.rdv-aide-numerique-test.localhost/prescripteur/new_prescripteur"
+    fill_in "Votre prénom", with: "Camille"
+    click_on "Continuer"
+
+    expect(page).to have_content("Prescripteur : Camille PRESCRIPTEUR")
+  end
+
   def fill_address_form
     fill_in :search_where, with: "21 rue des Ardennes, 75019 Paris"
 

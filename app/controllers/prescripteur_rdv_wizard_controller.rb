@@ -35,7 +35,7 @@ class PrescripteurRdvWizardController < ApplicationController
     if valid_prescripteur_form
       session[:autocomplete_prescripteur_attributes] = prescripteur_attributes
 
-      session[:rdv_wizard_attributes][:prescripteur] = prescripteur_attributes
+      session[:rdv_wizard_attributes]["prescripteur"] = prescripteur_attributes
 
       redirect_to prescripteur_new_beneficiaire_path
     else
@@ -55,7 +55,7 @@ class PrescripteurRdvWizardController < ApplicationController
     @beneficiaire = BeneficiaireForm.new(beneficiaire_params.merge(motif_id: session[:rdv_wizard_attributes]["motif_id"]))
 
     if @beneficiaire.valid?
-      session[:rdv_wizard_attributes][:user] = beneficiaire_params.except("ants_meeting_point_id")
+      session[:rdv_wizard_attributes]["user"] = beneficiaire_params.except("ants_meeting_point_id")
 
       rdv_wizard = PrescripteurRdvWizard.new(session[:rdv_wizard_attributes], current_domain)
       rdv_wizard.create!
