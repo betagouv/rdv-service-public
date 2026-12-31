@@ -14,6 +14,7 @@ class RdvDashboard < Administrate::BaseDashboard
     organisation: Field::BelongsTo,
     lieu: Field::BelongsTo,
     motif: Field::BelongsTo,
+    created_at: Field::DateTime.with_options(format: "le %d/%m/%Y à %H:%M"),
     created_by: Field::Polymorphic.with_options(classes: [Agent, User]),
     starts_at: Field::DateTime.with_options(format: "le %d/%m/%Y à %H:%M"),
     ends_at: Field::DateTime.with_options(format: "le %d/%m/%Y à %H:%M"),
@@ -51,6 +52,7 @@ class RdvDashboard < Administrate::BaseDashboard
     organisation
     lieu
     motif
+    created_at
     created_by
     cancelled_at
     name
