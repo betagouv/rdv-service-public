@@ -204,8 +204,6 @@ group :development do
   # Slim template linting tool
   gem "slim_lint", require: false
 
-  gem "bundle_update_interactive", require: false
-
   #  Debug
 
   # help to kill N+1 queries and unused eager loading.
@@ -231,6 +229,8 @@ group :development do
   gem "rails-erd", require: false # Keeps docs/domain_model.svg up-to-date. See .erdconfig
   # Patch-level verification for Bundler
   gem "bundler-audit"
+  # A stylish interactive mode for Bundler, inspired by `yarn upgrade-interactive`
+  gem "bundle_update_interactive", require: false
 end
 
 group :development, :test do
