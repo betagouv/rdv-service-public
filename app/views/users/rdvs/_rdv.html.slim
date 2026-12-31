@@ -1,3 +1,9 @@
+- if rdv.motif.instruction_for_rdv.present?
+  .fr-callout.fr-icon-information-line.fr-mb-3w
+    h2.fr-callout__title.fr-h6 Consignes
+    .fr-callout__text
+      = auto_link_text(rdv.motif.instruction_for_rdv)
+
 ul.fr-raw-list.fr-mb-3w.fr-mt-0
   li.fr-mb-4w
     h2.fr-h6.fr-mb-1w
@@ -10,13 +16,6 @@ ul.fr-raw-list.fr-mb-3w.fr-mt-0
       = t("rdvs.date", starts_at: l(rdv.starts_at, format: :human))
     div
       = t("rdvs.duration", duration: rdv.duration_in_min)
-
-  - if rdv.motif.restriction_for_rdv.present?
-    li.fr-mb-4w
-      h2.fr-h6.fr-mb-1w
-        span.fr-icon-warning-fill.fr-mr-1w[aria-hidden="true"]
-        | Consignes
-      = auto_link_text(rdv.motif.restriction_for_rdv)
 
   - if rdv.home?
     li.fr-mb-4w
@@ -79,13 +78,6 @@ ul.fr-raw-list.fr-mb-3w.fr-mt-0
         span.fr-icon-booklet-fill.fr-mr-1w[aria-hidden="true"]
         | Motif
       = rdv.motif_name
-
-  - if rdv.motif.instruction_for_rdv.present?
-    li.fr-mb-4w
-      h2.fr-h6.fr-mb-1w
-        span.fr-icon-information-fill.fr-mr-1w[aria-hidden="true"]
-        | Informations
-      = auto_link_text(rdv.motif.instruction_for_rdv)
 
   = render "/users/rdvs/file_attente", rdv: rdv
 
