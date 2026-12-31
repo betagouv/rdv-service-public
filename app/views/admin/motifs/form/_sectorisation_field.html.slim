@@ -5,12 +5,12 @@ ruby:
   end
   if motif.service && motif.organisation
     attributions_group = SectorAttribution.level_agent_grouped_by_service(motif.organisation).fetch(motif.service_id, {agents_count: 0, attributions: []})
-    level_agent_hint = t( \
-      "motifs.form.sectorisation_level.sectors_attributed_to_agents", \
-      count: attributions_group[:agents_count], \
-      service: motif.service.name, \
-      sectors_count_human: t("motifs.index.sectorisation_level_organisation", count: attributions_group[:sectors_count]), \
-      sectors: attributions_group[:attributions].map { "#{_1.agent.full_name_or_email} -> #{_1.sector.name}" }.to_sentence.truncate(100) \
+    level_agent_hint = t( \\
+      "motifs.form.sectorisation_level.sectors_attributed_to_agents", \\
+      count: attributions_group[:agents_count], \\
+      service: motif.service.name, \\
+      sectors_count_human: t("motifs.index.sectorisation_level_organisation", count: attributions_group[:sectors_count]), \\
+      sectors: attributions_group[:attributions].map { "#{_1.agent.full_name_or_email} -> #{_1.sector.name}" }.to_sentence.truncate(100) \\
     )
   end
   sectorisation_level_options = [
@@ -32,6 +32,4 @@ ruby:
       checked: motif.sectorisation_level == Motif::SECTORISATION_LEVEL_AGENT,
     },
   ]
-- if motif.follow_up?
-  p.fr-hint-text= t("activerecord.attributes.motif.follow_up_sectorisation_hint")
 = f.dsfr_radio_buttons :sectorisation_level, sectorisation_level_options, label: Motif.human_attribute_name("sectorisation_level_title"), hint: sanitize("#{Motif.human_attribute_name('sectorisation_level_hint')} #{link_to('Voir la documentation concernant la sectorisation', 'https://doc.rdv-solidarites.fr/guide-utilisation/pour-un-territoire/sectorisation-geographique/', target: '_blank')}")
