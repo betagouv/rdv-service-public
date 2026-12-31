@@ -204,6 +204,8 @@ group :development do
   # Slim template linting tool
   gem "slim_lint", require: false
 
+  gem "bundle_update_interactive", require: false
+
   #  Debug
 
   # help to kill N+1 queries and unused eager loading.
