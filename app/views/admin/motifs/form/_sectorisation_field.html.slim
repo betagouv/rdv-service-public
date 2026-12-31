@@ -32,4 +32,6 @@ ruby:
       checked: motif.sectorisation_level == Motif::SECTORISATION_LEVEL_AGENT,
     },
   ]
+- if motif.follow_up?
+  p.fr-hint-text= t("activerecord.attributes.motif.follow_up_sectorisation_hint")
 = f.dsfr_radio_buttons :sectorisation_level, sectorisation_level_options, label: Motif.human_attribute_name("sectorisation_level_title"), hint: sanitize("#{Motif.human_attribute_name('sectorisation_level_hint')} #{link_to('Voir la documentation concernant la sectorisation', 'https://doc.rdv-solidarites.fr/guide-utilisation/pour-un-territoire/sectorisation-geographique/', target: '_blank')}")
