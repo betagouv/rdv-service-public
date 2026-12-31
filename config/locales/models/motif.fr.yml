@@ -16,7 +16,7 @@ fr:
         booking_delay_hint: "Vous pouvez définir une “fenêtre de réservation” pour la prise d’un rendez-vous : il s’agit du délai maximum et minimum possible, entre le moment où l’usager prend rendez-vous, et le rendez-vous en lui même. Ces délais ne s'appliquent pas à la prise de rendez-vous par d'autres agents."
         custom_cancel_warning_message: Message d’avertissement en cas d’annulation
         custom_cancel_warning_message_hint: Ce message sera affiché à l'usager au moment où il lui sera demandé de confirmer l’annulation de son RDV. Si l’annulation du rendez-vous a des conséquences particulières pour l’usager, vous pouvez lui indiquer dans ce message. Cela peut être le cas, par exemple, pour une convocation pour l’ouverture de droits sociaux.
-        default_cancel_warning_message: Voulez-vous vraiment annuler ce RDV ?
+        default_cancel_warning_message: Voulez-vous vraiment annuler ce RDV ?
         sectorisation_level: Sectorisation
         sectorisation_level_title: Sectorisation géographique
         sectorisation_level_hint: Seules les recherches des usagers sont concernées par ces règles de sectorisation. Elles n'ont donc pas d'effet si le motif n'est pas réservable en ligne.
@@ -51,6 +51,67 @@ fr:
           Vous pouvez permettre aux prescripteurs d’autres organisations peuvent ajouter des rendez-vous à votre agenda. Voir la
           <a href="https://aide.rdv-service-public.fr/toutes-les-notions/utiliser-la-prescription-externe" target="_blank">documentation</a>
           pour plus d’informations.
+      motif/collectifs:
+        true: RDV collectif
+        false: RDV individuel
+      motif/collectifs/hint:
+        true: Le rendez-vous est destiné à plusieurs usagers. Chaque participant est notifié individuellement.
+        false: Le rendez-vous est réservé pour un usager en particulier. Cet usager peut être accompagné (parent, tuteur, traducteur, …) pour la consultation individuelle.
+      motif/visibility_types/html:
+        visible_and_notified: RDV visible et notifié
+        visible_and_not_notified: RDV visible et non notifié
+        invisible: RDV non visible
+      motif/visibility_types/hint:
+        visible_and_notified: L’usager sera notifié de la création et modification du rendez-vous par SMS et/ou e-mail. Ce dernier sera visible dans son espace personnel.
+        visible_and_not_notified: L’usager ne sera pas notifié du rendez-vous, mais il sera visible dans son espace personnel.
+        invisible: Le rendez-vous ne sera pas visible dans l’espace personnel de l’usager, et il ne recevra aucune notification.
+      motif/visibility_types/hint_rdv_insertion:
+        visible_and_notified: ""
+        visible_and_not_notified: "Les notifications peuvent être envoyées d'une application externe (ex : Motif de Convocation avec RDV-Insertion)"
+        invisible: "Les notifications peuvent être envoyées d'une application externe (ex : Motif de Convocation avec RDV-Insertion)"
+      motif/visibility_types/hint_checkbox:
+        visible_and_notified: ""
+        visible_and_not_notified: "Les notifications peuvent être envoyées d'une application externe (ex : Motif de Convocation avec RDV-Insertion). Dans ce cas vous pouvez laisser cette case décochée"
+        invisible: "Les notifications peuvent être envoyées d'une application externe (ex : Motif de Convocation avec RDV-Insertion). Dans ce cas vous pouvez laisser cette case décochée"
+      # --------------------------------------------
+      motif/sectorisation_levels:
+        agent: Sectorisation à l'agent
+        organisation: Sectorisation à l'organisation
+        departement: Sectorisation au département
+      motif/sectorisation_levels/hint:
+        agent: Réservable par les usagers uniquement dans les secteurs attribués à des agents spécifiques
+        organisation: Réservable par les usagers uniquement dans les secteurs attribués à l'organisation
+        departement: Réservable par les usagers dans l'ensemble du département
+      motif/location_types:
+        home: À domicile
+        phone: Par téléphone
+        public_office: Sur place
+        visio: Par visioconférence
+      motif/location_types/hint:
+        public_office: L'agent reçoit l'usager sur place, au lieu sélectionné (MDS…).
+        visio: L’agent et l’usager se retrouvent sur un lien de visioconférence unique pour chaque RDV, via le service Visio.
+        phone: L’agent appelle le numéro indiqué sur la fiche de l'usager.
+        home: L’agent se rend à l'adresse indiquée sur la fiche de l'usager.
+      motif/bookable_by/radio_label_html:
+        agents: >
+          Agents de l’organisation
+        agents_and_prescripteurs: >
+          Agents de l’organisation et prescripteurs
+        agents_and_prescripteurs_and_invited_users: >
+          Agents de l’organisation, prescripteurs et usagers via une invitation
+        everyone: >
+          Agents de l’organisation, prescripteurs et usagers
+      motif/bookable_by/hint:
+        agents: >
+          Seuls vous et les agents de votre organisation peuvent ajouter des rendez-vous à votre agenda.
+        agents_and_prescripteurs: >
+          Les agents et prescripteurs d’autres organisations peuvent ajouter des rendez-vous à votre agenda. Voir la
+          <a href="https://aide.rdv-service-public.fr/toutes-les-notions/utiliser-la-prescription-externe" target="_blank">documentation</a>
+          pour plus d’informations.
+        agents_and_prescripteurs_and_invited_users: >
+          Les agents, prescripteurs, et usagers peuvent ajouter des rendez-vous dans votre agenda.
+        everyone: >
+          Les agents, prescripteurs, et usagers peuvent ajouter des rendez-vous dans votre agenda.
     errors:
       models:
         motif:
