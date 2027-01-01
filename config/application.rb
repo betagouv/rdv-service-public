@@ -26,10 +26,10 @@ module Lapin
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
-    # À partir de Rails 7.2, YJIT est activé par défaut avec Ruby 3.3
-    # Compte tenu de notre environnement mémoire contraint sur Scalingo, on le désactive pour l'instant.
-    # Au besoin, nous pourrons le réactiver plus tard si nous avons + de mémoire ou en modifiant la mémoire allouée à YJIT.
-    Rails.application.config.yjit = false
+    # YJIT accélère l'app mais consomme de la mémoire, qui est contrainte sur Scalingo.
+    # On l'active donc instance par instance avec ENABLE_YJIT=true.
+    # YJIT_MEM_SIZE plafonne, en Mo et par processus, la mémoire qu'il alloue (code compilé et métadonnées).
+    config.yjit = ENV["ENABLE_YJIT"] == "true" && { mem_size: Integer(ENV.fetch("YJIT_MEM_SIZE", "64")) }
 
     # Configuration for the application, engines, and railties goes here.
     #
