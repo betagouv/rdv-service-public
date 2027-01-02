@@ -18,7 +18,7 @@ L'objectif de cet ADR est donc de définir une politique de MAJ des librairies e
 
 ## Décision
 
-Voici les cas dans lesquels nous mettons à jour à jour une librairie spécifique :
+Voici les cas dans lesquels nous mettons à jour une librairie spécifique :
 - une version plus récente corrige une faille de sécurité (nous utilisons Dependabot pour être prévenu⋅es)
 - une version plus récente permet de répondre à un besoin technique ou fonctionnel
 - une montée de version est requises par une librairie correspondant aux critères ci-dessus (autrement dit, nous devons mettre à jour de manière indirecte)

@@ -1,9 +1,12 @@
 module ProConnectStubs
   extend RSpec::Mocks::ExampleMethods # pour appeler #allow et #receive dans des méthodes de module
 
+  # swd/openid_connect v2 passent par Faraday, qui ne parse le JSON que si le Content-Type l'indique
+  JSON_HEADERS = { "Content-Type" => "application/json" }.freeze
+
   def self.stub_and_run_discover_request
     WebMock.stub_request(:get, "https://fca.integ01.dev-agentconnect.fr/api/v2/.well-known/openid-configuration")
-      .to_return(status: 200, body: File.read(Rails.root.join("spec/fixtures/pro_connect/openid-configuration.json").to_s), headers: {})
+      .to_return(status: 200, body: File.read(Rails.root.join("spec/fixtures/pro_connect/openid-configuration.json").to_s), headers: JSON_HEADERS)
     load Rails.root.join("config/initializers/pro_connect.rb").to_s
   end
 
@@ -21,7 +24,7 @@ module ProConnectStubs
     stub_userinfo_request(userinfo_encoded_response_body)
 
     jwks_json = File.read(Rails.root.join("spec/fixtures/pro_connect/jwks.json").to_s)
-    WebMock.stub_request(:get, "https://fca.integ01.dev-agentconnect.fr/api/v2/jwks").to_return(status: 200, body: jwks_json, headers: {})
+    WebMock.stub_request(:get, "https://fca.integ01.dev-agentconnect.fr/api/v2/jwks").to_return(status: 200, body: jwks_json, headers: JSON_HEADERS)
 
     jwks = JSON.parse(jwks_json)
 
